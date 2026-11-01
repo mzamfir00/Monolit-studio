@@ -1,4 +1,5 @@
 import { Check, Truck } from "lucide-react";
+import { courierTrackingUrl } from "@/lib/courier/tracking";
 import { cn } from "@/lib/format";
 import type { OrderStatus } from "@/lib/types";
 import { WORKFLOW_STEPS } from "@/lib/workshop";
@@ -22,12 +23,15 @@ export function OrderTracker({
   events,
   courierName,
   awbNumber,
+  courierProvider = null,
 }: {
   status: OrderStatus;
   events: TrackerEvent[];
   courierName: string | null;
   awbNumber: string | null;
+  courierProvider?: string | null;
 }) {
+  const trackingUrl = courierTrackingUrl(courierName, awbNumber, courierProvider);
   const current = WORKFLOW_STEPS.findIndex((step) => step.status === status);
   const reachedAt = (stepStatus: OrderStatus) => events.find((event) => event.status === stepStatus)?.createdAt;
 
@@ -90,6 +94,11 @@ export function OrderTracker({
             Predată către <strong className="font-medium">{courierName}</strong> · AWB{" "}
             <span className="font-mono">{awbNumber}</span>
           </span>
+          {trackingUrl && (
+            <a href={trackingUrl} target="_blank" rel="noreferrer" className="font-medium underline underline-offset-4">
+              Urmărește coletul la curier
+            </a>
+          )}
         </p>
       )}
     </div>

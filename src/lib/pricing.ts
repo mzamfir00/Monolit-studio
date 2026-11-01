@@ -2,19 +2,35 @@
 // later, server-side checkout (which recomputes from the catalogue instead of trusting the client).
 
 import type { EngravingConfig } from "./engraving";
-import type { CatalogProduct, VolumeTier } from "./types";
+import type { CatalogProduct, ShippingMethod, VolumeTier } from "./types";
 
 /** Vectorising a customer sketch or logo — charged once per cart line, not per piece. */
 export const SKETCH_VECTORIZATION_FEE_BANI = 6900;
 /** Rigid workshop box with velvet insert + Mechanical Engraving Certificate, per piece. */
 export const GIFT_BOX_FEE_BANI = 5900;
 
-/** Courier delivery with AWB, free from FREE_SHIPPING_FROM_BANI. */
+/** Courier delivery with AWB, free from FREE_SHIPPING_FROM_BANI (any method). */
 export const SHIPPING_FEE_BANI = 2500;
 export const FREE_SHIPPING_FROM_BANI = 50000;
 
-export function shippingFor(subtotalBani: number): number {
-  return subtotalBani >= FREE_SHIPPING_FROM_BANI ? 0 : SHIPPING_FEE_BANI;
+export const SHIPPING_METHODS: Record<ShippingMethod, { label: string; detail: string; feeBani: number }> = {
+  COURIER_STANDARD: {
+    label: "Livrare la domiciliu prin Curier Rapid",
+    detail: "La adresa ta, cu AWB, în 1–2 zile lucrătoare de la expediere.",
+    feeBani: SHIPPING_FEE_BANI,
+  },
+  LOCKER_EASYBOX: {
+    label: "Livrare în Sameday Easybox",
+    detail: "Ridici coletul când vrei, 24/7, cu codul primit prin SMS.",
+    feeBani: 1800,
+  },
+};
+
+export const isShippingMethod = (value: unknown): value is ShippingMethod =>
+  typeof value === "string" && value in SHIPPING_METHODS;
+
+export function shippingFor(subtotalBani: number, method: ShippingMethod = "COURIER_STANDARD"): number {
+  return subtotalBani >= FREE_SHIPPING_FROM_BANI ? 0 : SHIPPING_METHODS[method].feeBani;
 }
 
 /** Everything needed to re-price a cart line when its quantity changes. */

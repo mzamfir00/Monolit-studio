@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { Check, ChevronRight, PawPrint } from "lucide-react";
 import { lowestUnitPrice } from "@/components/product/ProductCard";
+import { SizeGuideModal } from "@/components/product/SizeGuideModal";
 import { ATELIERS } from "@/lib/branches";
 import { cn, formatGrams, formatMm, formatRon } from "@/lib/format";
 import type { Branch, CatalogProduct } from "@/lib/types";
@@ -75,6 +76,18 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
   const atelier = ATELIERS[product.branch];
   const lowStock = product.stockQuantity <= product.lowStockThreshold;
   const seriesNote = product.volumeTiers.length > 0 ? ` · de la ${formatRon(lowestUnitPrice(product))} / buc. în serie` : "";
+  const sizeGuide = (
+    <SizeGuideModal
+      product={{
+        branch: product.branch,
+        name: product.name,
+        visual: product.visual,
+        widthMm: product.widthMm,
+        heightMm: product.heightMm,
+      }}
+      className={product.branch === "vault" ? "font-mono text-xs uppercase tracking-[0.1em]" : undefined}
+    />
+  );
 
   switch (product.branch) {
     case "pet":
@@ -95,6 +108,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
               Mai avem doar {product.stockQuantity} semifabricate în atelier
             </p>
           )}
+          {sizeGuide}
         </header>
       );
     case "jewelry":
@@ -115,6 +129,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
               Ultimele {product.stockQuantity} piese din atelier
             </p>
           )}
+          {sizeGuide}
         </header>
       );
     case "vault":
@@ -137,6 +152,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
               Stoc: {product.stockQuantity} buc // redus
             </p>
           )}
+          {sizeGuide}
         </header>
       );
     case "corporate":
@@ -170,6 +186,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
               Mai avem doar {product.stockQuantity} semifabricate în atelier
             </p>
           )}
+          <div className="border-b border-r border-grid px-5 py-3">{sizeGuide}</div>
         </header>
       );
   }

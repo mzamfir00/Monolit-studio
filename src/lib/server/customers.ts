@@ -184,6 +184,7 @@ export async function customerOrders(userId: string) {
     orderBy: { createdAt: "desc" },
     include: {
       items: { orderBy: { id: "asc" }, include: { product: { select: { slug: true, branch: true } } } },
+      addons: { orderBy: { id: "asc" } },
     },
   });
 }

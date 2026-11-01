@@ -186,6 +186,10 @@ model Order {
   shippingCity       String
   shippingCounty     String
   shippingPostalCode String
+  shippingMethod     ShippingMethod @default(COURIER_STANDARD)
+  /// Sameday easybox chosen at checkout (LOCKER_EASYBOX only); the address fields then hold the locker's.
+  lockerId           String?
+  lockerName         String?
 
   subtotalBani Int
   shippingBani Int
@@ -200,15 +204,35 @@ model Order {
   stripePaymentIntentId   String?   @unique
   paidAt                  DateTime?
 
-  courierName  String?
-  awbNumber    String?
-  shippedAt    DateTime?
+  courierName     String?
+  awbNumber       String?
+  /// Courier integration that issued the AWB ("sameday", "mock"); null for an AWB typed in by hand.
+  courierProvider String?
+  shippedAt       DateTime?
+
+  /// Fiscal invoice issued after payment through src/lib/invoicing ("smartbill", "mock").
+  invoiceProvider  String?
+  invoiceSeries    String?
+  invoiceNumber    String?
+  /// Our download route for the PDF; the provider's own link may need credentials.
+  invoicePdfUrl    String?
+  invoiceIssuedAt  DateTime?
+  /// Set while an invoice is being issued, so the webhook and the success page never issue two.
+  invoiceClaimedAt DateTime?
+  invoiceError     String?
+
+  /// Transactional e-mails already sent; each goes out once.
+  confirmationEmailAt DateTime?
+  productionEmailAt   DateTime?
+  shippedEmailAt      DateTime?
+  reviewEmailAt       DateTime?
   /// Message the customer left for the workshop at checkout.
-  customerNote String?
+  customerNote        String?
   /// Internal owner notes.
-  notes        String?
+  notes               String?
 
   items        OrderItem[]
+  addons       OrderAddon[]
   statusEvents OrderStatusEvent[]
 
   createdAt DateTime @default(now())
@@ -338,4 +362,31 @@ model PasswordResetToken {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+enum ShippingMethod {
+  /// Door-to-door courier with AWB.
+  COURIER_STANDARD
+  /// Sameday easybox parcel locker.
+  LOCKER_EASYBOX
+}
+
+/// Non-personalised accessory added from the cart (src/lib/addons.ts). Not engraved, so not in the M20 queue.
+model OrderAddon {
+  id            String @id @default(cuid())
+  orderId       String
+  order         Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  code          String
+  name          String
+  quantity      Int
+  unitPriceBani Int
+  lineTotalBani Int
+
+  @@index([orderId])
+}
+
+/// Addresses that asked not to receive review requests (the only non-essential e-mail the shop sends).
+model EmailOptOut {
+  email     String   @id
+  createdAt DateTime @default(now())
 }

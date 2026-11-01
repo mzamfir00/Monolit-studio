@@ -33,6 +33,7 @@ const itemProductSelect = {
 
 export const adminOrderInclude = {
   items: { orderBy: { id: "asc" }, include: { product: { select: itemProductSelect } } },
+  addons: { orderBy: { id: "asc" } },
   statusEvents: { orderBy: { createdAt: "asc" } },
 } satisfies Prisma.OrderInclude;
 
@@ -247,11 +248,26 @@ export async function shipOrder(orderId: string, courierName: string, awbNumber:
   if (!/^[A-Za-z0-9-]{6,30}$/.test(awb))
     throw new AdminActionError("AWB-ul are între 6 și 30 de caractere (litere, cifre, cratimă).");
   const { count } = await db().order.updateMany({
-    where: { id: orderId, status: "PACKAGING" },
-    data: { status: "SHIPPED", courierName: courier, awbNumber: awb, shippedAt: new Date() },
+    // An AWB generated through a courier integration is shipped with confirmShipment (or cancelled first).
+    where: { id: orderId, status: "PACKAGING", OR: [{ awbNumber: null }, { courierProvider: null }] },
+    data: { status: "SHIPPED", courierName: courier, awbNumber: awb, courierProvider: null, shippedAt: new Date() },
   });
   if (count === 0) throw new AdminActionError("Doar comenzile aflate în ambalare pot fi expediate.");
   await db().orderStatusEvent.create({ data: { orderId, status: "SHIPPED", note: `${courier} · AWB ${awb}` } });
+}
+
+/** Ships an order with the AWB already generated through the courier integration (the parcel was handed over). */
+export async function confirmShipment(orderId: string) {
+  const order = await db().order.findUnique({ where: { id: orderId }, select: { courierName: true, awbNumber: true } });
+  const { count } = await db().order.updateMany({
+    where: { id: orderId, status: "PACKAGING", awbNumber: { not: null } },
+    data: { status: "SHIPPED", shippedAt: new Date() },
+  });
+  if (count === 0 || !order?.awbNumber)
+    throw new AdminActionError("Generează mai întâi AWB-ul (comanda trebuie să fie în ambalare).");
+  await db().orderStatusEvent.create({
+    data: { orderId, status: "SHIPPED", note: `${order.courierName ?? "Curier"} · AWB ${order.awbNumber}` },
+  });
 }
 
 export async function assignMachine(itemId: string, machine: Machine) {

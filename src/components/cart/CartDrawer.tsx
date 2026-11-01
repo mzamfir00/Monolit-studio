@@ -8,6 +8,7 @@ import { ATELIERS } from "@/lib/branches";
 import { formatRon } from "@/lib/format";
 import { BRANCHES } from "@/lib/types";
 import { cartSubtotal, lineQuote, useCartStore, useHydrated, type CartItem } from "@/store/useCartStore";
+import { CartAddons } from "./CartAddons";
 
 function CartLine({ item, onNavigate }: { item: CartItem; onNavigate: () => void }) {
   const { updateQuantity, removeItem } = useCartStore();
@@ -85,6 +86,7 @@ function CartLine({ item, onNavigate }: { item: CartItem; onNavigate: () => void
 export function CartDrawer() {
   const hydrated = useHydrated();
   const items = useCartStore((state) => state.items);
+  const addons = useCartStore((state) => state.addons);
   const isOpen = useCartStore((state) => state.isOpen);
   const close = useCartStore((state) => state.close);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -160,15 +162,18 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <ul className="flex-1 divide-y divide-line overflow-y-auto px-6">
-              {lines.map((item) => (
-                <CartLine key={item.id} item={item} onNavigate={close} />
-              ))}
-            </ul>
+            <div className="flex-1 overflow-x-hidden overflow-y-auto px-6">
+              <ul className="divide-y divide-line">
+                {lines.map((item) => (
+                  <CartLine key={item.id} item={item} onNavigate={close} />
+                ))}
+              </ul>
+              <CartAddons items={lines} />
+            </div>
             <footer className="grid gap-3 border-t border-line px-6 py-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-muted">Subtotal</span>
-                <span className="display text-2xl tabular-nums">{formatRon(cartSubtotal(lines))}</span>
+                <span className="display text-2xl tabular-nums">{formatRon(cartSubtotal(lines, addons))}</span>
               </div>
               <Link href="/checkout" onClick={close} className="btn btn-primary w-full">
                 Finalizează comanda

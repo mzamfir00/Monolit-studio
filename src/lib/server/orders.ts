@@ -1,13 +1,15 @@
 import "server-only";
 import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { Prisma, type OrderStatus } from "@/generated/prisma/client";
+import type { Addon } from "@/lib/addons";
 import { blankSpecOf } from "@/lib/blank-spec";
 import type { CheckoutLine, CustomerDetails } from "@/lib/checkout";
 import { charCount, sanitizeLine, validateEngraving } from "@/lib/engraving";
 import { formatRon } from "@/lib/format";
+import type { Locker } from "@/lib/courier/types";
 import { linePricing, quoteLine, shippingFor, type LineQuote } from "@/lib/pricing";
 import { db } from "@/lib/prisma";
-import type { CatalogProduct } from "@/lib/types";
+import type { CatalogProduct, ShippingMethod } from "@/lib/types";
 import { WORKFLOW_STEPS, machineForBranch } from "@/lib/workshop";
 import { loadProducts } from "./catalog-db";
 import { sketchExists } from "./sketches";
@@ -18,12 +20,19 @@ export interface PricedLine extends CheckoutLine {
   quote: LineQuote;
 }
 
+export interface AddonLine {
+  addon: Addon;
+  quantity: number;
+}
+
 export interface PendingOrder {
   id: string;
   number: string;
   accessToken: string;
   email: string;
   lines: PricedLine[];
+  addons: AddonLine[];
+  shippingMethod: ShippingMethod;
   subtotalBani: number;
   shippingBani: number;
   totalBani: number;
@@ -86,18 +95,34 @@ async function priceLines(lines: CheckoutLine[]): Promise<PricedLine[]> {
   return priced;
 }
 
-/** Creates the order in PENDING_PAYMENT; it enters the workshop queue only through markOrderPaid. */
+/**
+ * Creates the order in PENDING_PAYMENT; it enters the workshop queue only through markOrderPaid. Engraved pieces
+ * and accessories are priced from the server's catalogues; for easybox delivery the shipping address becomes the
+ * locker's (already confirmed with the courier by the caller).
+ */
 export async function createPendingOrder(
   customer: CustomerDetails,
   lines: CheckoutLine[],
   expectedTotalBani: number,
   /** Customer account placing the order; null for a guest checkout. */
   userId: string | null = null,
+  { addons = [], locker = null }: { addons?: AddonLine[]; locker?: Locker | null } = {},
 ): Promise<PendingOrder> {
+  if (customer.shippingMethod === "LOCKER_EASYBOX" && !locker) throw new CheckoutError("Alege easybox-ul pentru livrare.");
   const priced = await priceLines(lines);
-  const subtotalBani = priced.reduce((sum, line) => sum + line.quote.totalBani, 0);
-  const shippingBani = shippingFor(subtotalBani);
+  const addonsBani = addons.reduce((sum, line) => sum + line.addon.priceBani * line.quantity, 0);
+  const subtotalBani = priced.reduce((sum, line) => sum + line.quote.totalBani, 0) + addonsBani;
+  const shippingBani = shippingFor(subtotalBani, customer.shippingMethod);
   const totalBani = subtotalBani + shippingBani;
+  const shipping = locker
+    ? {
+        name: customer.billing.name,
+        address: locker.address,
+        city: locker.city,
+        county: locker.county,
+        postalCode: locker.postalCode || customer.billing.postalCode,
+      }
+    : customer.shipping;
   if (totalBani !== expectedTotalBani) {
     // The cart's price snapshot is out of date (catalogue changed since the items were added).
     throw new CheckoutError(
@@ -124,11 +149,14 @@ export async function createPendingOrder(
           companyName: customer.company?.name,
           companyCui: customer.company?.cui,
           companyRegCom: customer.company?.regCom,
-          shippingName: customer.shipping.name,
-          shippingAddress: customer.shipping.address,
-          shippingCity: customer.shipping.city,
-          shippingCounty: customer.shipping.county,
-          shippingPostalCode: customer.shipping.postalCode,
+          shippingName: shipping.name,
+          shippingAddress: shipping.address,
+          shippingCity: shipping.city,
+          shippingCounty: shipping.county,
+          shippingPostalCode: shipping.postalCode,
+          shippingMethod: customer.shippingMethod,
+          lockerId: locker?.id,
+          lockerName: locker?.name,
           customerNote: customer.customerNote,
           subtotalBani,
           shippingBani,
@@ -156,11 +184,30 @@ export async function createPendingOrder(
               blankSpec: { ...blankSpecOf(product) },
             })),
           },
+          addons: {
+            create: addons.map(({ addon, quantity }) => ({
+              code: addon.code,
+              name: addon.name,
+              quantity,
+              unitPriceBani: addon.priceBani,
+              lineTotalBani: addon.priceBani * quantity,
+            })),
+          },
           statusEvents: { create: { status: "PENDING_PAYMENT" } },
         },
         select: { id: true, number: true },
       });
-      return { ...order, accessToken, email: customer.email, lines: priced, subtotalBani, shippingBani, totalBani };
+      return {
+        ...order,
+        accessToken,
+        email: customer.email,
+        lines: priced,
+        addons,
+        shippingMethod: customer.shippingMethod,
+        subtotalBani,
+        shippingBani,
+        totalBani,
+      };
     } catch (error) {
       const numberTaken = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
       if (!numberTaken) throw error;
@@ -223,13 +270,15 @@ export async function cancelPendingOrder(orderId: string, note: string) {
   if (count > 0) await db().orderStatusEvent.create({ data: { orderId, status: "CANCELLED", note } });
 }
 
-const sameSecret = (a: string, b: string) => {
+/** Constant-time comparison for order secrets (tracking keys, e-mails used as a second factor). */
+export const sameSecret = (a: string, b: string) => {
   const [left, right] = [Buffer.from(a), Buffer.from(b)];
   return left.length === right.length && timingSafeEqual(left, right);
 };
 
 const customerOrderInclude = {
   items: { orderBy: { id: "asc" } },
+  addons: { orderBy: { id: "asc" } },
   statusEvents: { orderBy: { createdAt: "asc" } },
 } satisfies Prisma.OrderInclude;
 
@@ -263,8 +312,9 @@ export async function advanceOrderForDevelopment(orderId: string) {
     data: {
       status: next,
       ...(shipped && {
-        courierName: "FAN Courier (test)",
-        awbNumber: String(randomInt(1e9, 1e10)),
+        courierName: "Curier de test",
+        courierProvider: "mock",
+        awbNumber: `TEST${randomInt(1e9, 1e10)}`,
         shippedAt: new Date(),
       }),
       statusEvents: { create: { status: next, note: "Avansat manual (simulare)" } },

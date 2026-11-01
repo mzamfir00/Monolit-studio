@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { afterStatusChange } from "@/lib/server/fulfilment";
+import { notifyStatusChange } from "@/lib/server/notifications";
 import { advanceOrderForDevelopment, findAccessToken, findOrderForCustomer } from "@/lib/server/orders";
 import { isPaymentSimulationEnabled } from "@/lib/server/payments";
 
@@ -23,5 +25,6 @@ export async function advanceOrder(orderNumber: string, token: string) {
   const order = await findOrderForCustomer(orderNumber, token);
   if (!order) return;
   await advanceOrderForDevelopment(order.id);
+  afterStatusChange(order.id, notifyStatusChange);
   revalidatePath(`/comanda/${orderNumber}`);
 }

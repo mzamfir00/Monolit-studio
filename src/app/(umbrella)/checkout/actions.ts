@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { passwordError } from "@/lib/account";
+import { parseAddons } from "@/lib/addons";
 import { parseCheckoutLines, validateCustomer, type CheckoutErrors } from "@/lib/checkout";
 import { currentCustomer, startCustomerSession } from "@/lib/server/customer-auth";
 import {
@@ -13,7 +14,9 @@ import {
 } from "@/lib/server/customers";
 import { CheckoutError, attachCheckoutSession, cancelPendingOrder, createPendingOrder, markOrderPaid } from "@/lib/server/orders";
 import { isPaymentSimulationEnabled, isStripeEnabled } from "@/lib/server/payments";
+import { findLocker } from "@/lib/courier";
 import { invalidateCatalog } from "@/lib/server/catalog";
+import { afterOrderPaid } from "@/lib/server/fulfilment";
 import { clientAddress, requestOrigin } from "@/lib/server/request-origin";
 import { createCheckoutSession } from "@/lib/server/stripe-checkout";
 
@@ -47,8 +50,32 @@ export async function placeOrder(formData: FormData): Promise<CheckoutState> {
   } catch {
     // handled below
   }
-  if (!lines) return { formError: "Coșul nu a putut fi citit. Reîncarcă pagina și încearcă din nou." };
+  let addons = null;
+  try {
+    const raw = String(formData.get("addons") ?? "");
+    addons = parseAddons(raw ? JSON.parse(raw) : undefined);
+  } catch {
+    // handled below
+  }
+  if (!lines || !addons) return { formError: "Coșul nu a putut fi citit. Reîncarcă pagina și încearcă din nou." };
   if (!customer || errors.accountPassword) return { errors, formError: "Verifică câmpurile marcate mai sus." };
+
+  // The easybox must exist at the courier; its address becomes the delivery address.
+  let locker = null;
+  if (customer.lockerId) {
+    try {
+      locker = await findLocker(customer.lockerId);
+    } catch (error) {
+      console.error("Locker lookup failed", error);
+      return { formError: "Nu am putut verifica easybox-ul ales. Încearcă din nou sau alege livrarea prin curier." };
+    }
+    if (!locker) {
+      return {
+        errors: { lockerId: "Easybox-ul ales nu mai este disponibil. Alege altul din listă." },
+        formError: "Verifică câmpurile marcate mai sus.",
+      };
+    }
+  }
   if (createAccount) {
     if (await emailRegistered(customer.email)) {
       return {
@@ -68,7 +95,10 @@ export async function placeOrder(formData: FormData): Promise<CheckoutState> {
 
   let order;
   try {
-    order = await createPendingOrder(customer, lines, Number(formData.get("expectedTotal")), account?.id ?? null);
+    order = await createPendingOrder(customer, lines, Number(formData.get("expectedTotal")), account?.id ?? null, {
+      addons,
+      locker,
+    });
   } catch (error) {
     if (error instanceof CheckoutError) return { formError: error.message };
     console.error("Order creation failed", error);
@@ -78,11 +108,11 @@ export async function placeOrder(formData: FormData): Promise<CheckoutState> {
   // The order exists, so account bookkeeping never blocks the payment.
   try {
     if (account) {
-      await rememberAddress(account.id, customer.phone, customer.shipping);
+      await rememberAddress(account.id, customer.phone, locker ? customer.billing : customer.shipping);
     } else if (createAccount) {
       const created = await registerCustomer(
         { name: customer.billing.name, email: customer.email, password: accountPassword, phone: customer.phone },
-        customer.shipping,
+        locker ? customer.billing : customer.shipping,
       );
       if ("id" in created) {
         await attachOrderToCustomer(order.id, created.id);
@@ -98,6 +128,7 @@ export async function placeOrder(formData: FormData): Promise<CheckoutState> {
     try {
       await markOrderPaid(order.id, { simulated: true });
       invalidateCatalog();
+      afterOrderPaid(order.id);
     } catch (error) {
       console.error("Simulated payment failed", error);
       return { formError: "Simularea plății a eșuat. Încearcă din nou." };

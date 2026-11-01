@@ -12,6 +12,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: "weekly",
     priority: atelier === "umbrella" ? 1 : 0.9,
   }));
+  const legal: MetadataRoute.Sitemap = ["/termeni-si-conditii", "/politica-retur", "/politica-confidentialitate"].map((path) => ({
+    url: absoluteUrl(path),
+    changeFrequency: "yearly",
+    priority: 0.3,
+  }));
 
   try {
     const products = await db().product.findMany({
@@ -21,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
     return [
       ...ateliers,
+      ...legal,
       ...products.map((product) => ({
         url: absoluteUrl(`${ATELIERS[product.branch].href}/produs/${product.slug}`),
         lastModified: product.updatedAt,
@@ -31,6 +37,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   } catch (error) {
     // Without the database the atelier pages are still worth listing.
     console.error("Sitemap: catalogue unavailable", error);
-    return ateliers;
+    return [...ateliers, ...legal];
   }
 }

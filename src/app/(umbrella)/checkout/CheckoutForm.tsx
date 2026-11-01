@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { useState, useTransition, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
-import { Building2, CircleUserRound, CreditCard, FlaskConical, Loader2, Lock, ShoppingBag, User } from "lucide-react";
+import { Box, Building2, CircleUserRound, CreditCard, FlaskConical, Loader2, Lock, ShoppingBag, Truck, User } from "lucide-react";
 import { EngravingDetails } from "@/components/engraving/EngravingDetails";
 import { PASSWORD_MIN } from "@/lib/account";
+import { getAddon } from "@/lib/addons";
 import { ATELIERS } from "@/lib/branches";
 import { COUNTIES, type CheckoutErrors, type CheckoutField, type CustomerType } from "@/lib/checkout";
 import { cn, formatRon } from "@/lib/format";
-import { FREE_SHIPPING_FROM_BANI, shippingFor } from "@/lib/pricing";
+import { FREE_SHIPPING_FROM_BANI, SHIPPING_METHODS, shippingFor } from "@/lib/pricing";
+import type { ShippingMethod } from "@/lib/types";
 import { cartSubtotal, lineQuote, useCartStore, useHydrated } from "@/store/useCartStore";
 import { placeOrder, type CheckoutState } from "./actions";
+import { LockerPicker } from "./LockerPicker";
 
 const inputClass =
   "h-12 w-full rounded-branch border border-line-strong bg-bg px-4 text-ink placeholder:text-muted aria-invalid:border-metal-text";
@@ -176,6 +179,85 @@ function AddressFields({
   );
 }
 
+/** Sets a field the way typing would, so error-clearing and the form state follow. */
+function fillField(id: string, value: string) {
+  const field = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+  if (!field || !value) return;
+  field.value = value;
+  field.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+/** "Verifică CUI": fills the company and its registered address from ANAF's public register. */
+function CuiLookup() {
+  const [status, setStatus] = useState<{ tone: "info" | "error"; text: string } | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function lookup() {
+    const cui = (document.getElementById("companyCui") as HTMLInputElement | null)?.value.trim() ?? "";
+    if (!cui) {
+      setStatus({ tone: "error", text: "Scrie mai întâi CUI-ul firmei." });
+      return;
+    }
+    setLoading(true);
+    setStatus(null);
+    try {
+      const response = await fetch(`/api/anaf/lookup?cui=${encodeURIComponent(cui)}`);
+      const result = (await response.json()) as {
+        error?: string;
+        company?: {
+          name: string;
+          regCom: string;
+          address: string;
+          city: string;
+          county: string;
+          postalCode: string;
+          vatPayer: boolean;
+          active: boolean;
+          mock?: boolean;
+        };
+      };
+      if (!result.company) {
+        setStatus({ tone: "error", text: result.error ?? "Nu am găsit firma." });
+        return;
+      }
+      const company = result.company;
+      fillField("companyName", company.name);
+      fillField("companyRegCom", company.regCom);
+      fillField("billingAddress", company.address);
+      fillField("billingCity", company.city);
+      fillField("billingCounty", company.county);
+      fillField("billingPostalCode", company.postalCode);
+      setStatus({
+        tone: company.active ? "info" : "error",
+        text: [
+          `Completat din ANAF: ${company.name}`,
+          company.vatPayer ? "plătitor de TVA" : "neplătitor de TVA",
+          company.active ? null : "atenție: firma figurează radiată sau inactivă",
+          company.mock ? "date de test" : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      });
+    } catch {
+      setStatus({ tone: "error", text: "Verificarea nu a reușit. Completează datele manual." });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="grid gap-1.5">
+      <button type="button" onClick={lookup} disabled={loading} className="btn btn-ghost min-h-10 w-fit px-4 disabled:opacity-60">
+        {loading && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+        Verifică CUI
+      </button>
+      <p role="status" className={cn("text-xs", status?.tone === "error" ? "text-metal-text" : "text-muted")}>
+        {status?.text}
+      </p>
+    </div>
+  );
+}
+
 /** Saved details of the signed-in customer, used to prefill the form. */
 export interface CheckoutAccount {
   name: string;
@@ -200,7 +282,9 @@ export function CheckoutForm({
 }) {
   const hydrated = useHydrated();
   const items = useCartStore((state) => state.items);
+  const addons = useCartStore((state) => state.addons);
   const openCart = useCartStore((state) => state.open);
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("COURIER_STANDARD");
   const [customerType, setCustomerType] = useState<CustomerType>("INDIVIDUAL");
   const [sameShipping, setSameShipping] = useState(true);
   const [createAccount, setCreateAccount] = useState(false);
@@ -208,8 +292,13 @@ export function CheckoutForm({
   const [pending, startTransition] = useTransition();
   const [intent, setIntent] = useState<"stripe" | "simulate" | null>(null);
 
-  const subtotal = cartSubtotal(items);
-  const shipping = shippingFor(subtotal);
+  const subtotal = cartSubtotal(items, addons);
+  const shipping = shippingFor(subtotal, shippingMethod);
+  const addonLines = Object.entries(addons).flatMap(([code, quantity]) => {
+    const addon = getAddon(code);
+    return addon && quantity ? [{ addon, quantity }] : [];
+  });
+  const locker = shippingMethod === "LOCKER_EASYBOX";
   const total = subtotal + shipping;
   const errors = state.errors ?? {};
   const company = customerType === "COMPANY";
@@ -283,6 +372,7 @@ export function CheckoutForm({
               name="cart"
               value={JSON.stringify(items.map(({ slug, quantity, engraving }) => ({ slug, quantity, engraving })))}
             />
+            <input type="hidden" name="addons" value={JSON.stringify(addons)} />
             <input type="hidden" name="expectedTotal" value={total} />
 
             <Section index={1} title="Date de contact">
@@ -402,14 +492,17 @@ export function CheckoutForm({
                     error={errors.companyName}
                     className="sm:col-span-2"
                   />
-                  <Field
-                    name="companyCui"
-                    label="CUI / CIF"
-                    placeholder="RO12345678"
-                    autoCapitalize="characters"
-                    required
-                    error={errors.companyCui}
-                  />
+                  <div className="grid content-start gap-2">
+                    <Field
+                      name="companyCui"
+                      label="CUI / CIF"
+                      placeholder="RO12345678"
+                      autoCapitalize="characters"
+                      required
+                      error={errors.companyCui}
+                    />
+                    <CuiLookup />
+                  </div>
                   <Field
                     name="companyRegCom"
                     label="Nr. Reg. Com."
@@ -441,22 +534,61 @@ export function CheckoutForm({
             </Section>
 
             <Section index={3} title="Livrare">
-              <label className="flex cursor-pointer items-center gap-3 text-sm">
-                <input
-                  type="checkbox"
-                  name="shippingSame"
-                  checked={sameShipping}
-                  onChange={(event) => setSameShipping(event.target.checked)}
-                  className="size-5 accent-[var(--b-accent)]"
-                />
-                Livrez la adresa de facturare
-              </label>
-              {!sameShipping && (
-                <AddressFields prefix="shipping" errors={errors} nameLabel="Destinatar" addressLabel="Adresa de livrare" />
+              <div role="radiogroup" aria-label="Metoda de livrare" className="grid gap-2 sm:grid-cols-2">
+                {(
+                  [
+                    ["COURIER_STANDARD", Truck],
+                    ["LOCKER_EASYBOX", Box],
+                  ] as const
+                ).map(([value, Icon]) => {
+                  const method = SHIPPING_METHODS[value];
+                  const fee = shippingFor(subtotal, value);
+                  return (
+                    <label
+                      key={value}
+                      className="flex cursor-pointer items-start gap-3 rounded-branch border border-line bg-bg px-4 py-3 transition-colors hover:border-line-strong has-checked:border-ink has-checked:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+                    >
+                      <input
+                        type="radio"
+                        name="shippingMethod"
+                        value={value}
+                        checked={shippingMethod === value}
+                        onChange={() => setShippingMethod(value)}
+                        className="sr-only"
+                      />
+                      <Icon className="mt-0.5 size-5 shrink-0 text-metal" strokeWidth={1.5} aria-hidden="true" />
+                      <span className="grid flex-1 gap-0.5">
+                        <span className="flex items-baseline justify-between gap-3">
+                          <span className="font-medium">{method.label}</span>
+                          <span className="shrink-0 text-sm tabular-nums">{fee === 0 ? "Gratuit" : formatRon(fee)}</span>
+                        </span>
+                        <span className="text-xs text-muted">{method.detail}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              {locker ? (
+                <LockerPicker error={errors.lockerId} initialCounty={account?.county} />
+              ) : (
+                <>
+                  <label className="flex cursor-pointer items-center gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      name="shippingSame"
+                      checked={sameShipping}
+                      onChange={(event) => setSameShipping(event.target.checked)}
+                      className="size-5 accent-[var(--b-accent)]"
+                    />
+                    Livrez la adresa de facturare
+                  </label>
+                  {!sameShipping && (
+                    <AddressFields prefix="shipping" errors={errors} nameLabel="Destinatar" addressLabel="Adresa de livrare" />
+                  )}
+                </>
               )}
               <p className="text-sm text-muted">
-                Curier rapid cu AWB în toată România · {shipping === 0 ? "gratuit pentru această comandă" : formatRon(shipping)}.
-                Livrare gratuită de la {formatRon(FREE_SHIPPING_FROM_BANI)}.
+                Expediem cu AWB în toată România după gravare. Livrare gratuită de la {formatRon(FREE_SHIPPING_FROM_BANI)}.
               </p>
             </Section>
 
@@ -499,11 +631,26 @@ export function CheckoutForm({
                   className="mt-0.5 size-5 shrink-0 accent-[var(--b-accent)]"
                 />
                 <span>
-                  Am verificat textul gravurii și înțeleg că piesele personalizate sunt exceptate de la dreptul de retragere (OUG
-                  34/2014, art. 16 lit. c).
+                  Confirm că datele de personalizare introduse sunt corecte și înțeleg că produsele gravate/personalizate la
+                  comandă sunt exceptate de la dreptul de retragere conform art. 16 lit. c din O.U.G. 34/2014.
                 </span>
               </label>
               {errors.acceptTerms && <p className="-mt-3 text-sm text-metal-text">{errors.acceptTerms}</p>}
+              <p className="-mt-2 text-xs text-muted">
+                Plasând comanda accepți{" "}
+                <Link href="/termeni-si-conditii" className="underline underline-offset-4" target="_blank">
+                  Termenii și condițiile
+                </Link>
+                . Citește și{" "}
+                <Link href="/politica-retur" className="underline underline-offset-4" target="_blank">
+                  Politica de retur
+                </Link>{" "}
+                și{" "}
+                <Link href="/politica-confidentialitate" className="underline underline-offset-4" target="_blank">
+                  Politica de confidențialitate
+                </Link>
+                .
+              </p>
 
               {state.formError && (
                 <p id="checkout-error" role="alert" className="rounded-branch border border-metal/60 bg-bg px-4 py-3 text-sm">
@@ -601,6 +748,17 @@ export function CheckoutForm({
                     </li>
                   );
                 })}
+                {addonLines.map(({ addon, quantity }) => (
+                  <li key={addon.code} className="flex items-start justify-between gap-4 py-4 text-sm">
+                    <span className="grid gap-0.5">
+                      <span className="eyebrow text-[10px] text-muted">Accesoriu de atelier</span>
+                      <span>
+                        {quantity} × {addon.name}
+                      </span>
+                    </span>
+                    <span className="shrink-0 font-semibold tabular-nums">{formatRon(addon.priceBani * quantity)}</span>
+                  </li>
+                ))}
               </ul>
               <dl className="grid gap-2 text-sm">
                 <div className="flex justify-between">
@@ -608,7 +766,7 @@ export function CheckoutForm({
                   <dd className="tabular-nums">{formatRon(subtotal)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-muted">Livrare prin curier</dt>
+                  <dt className="text-muted">{locker ? "Livrare în easybox" : "Livrare prin curier"}</dt>
                   <dd className="tabular-nums">{shipping === 0 ? "Gratuită" : formatRon(shipping)}</dd>
                 </div>
                 <div className="flex items-baseline justify-between border-t border-line pt-3">

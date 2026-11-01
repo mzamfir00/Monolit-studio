@@ -5,12 +5,25 @@ import "server-only";
 
 export const isEmailConfigured = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
 
-export async function sendEmail({ to, subject, text, html }: { to: string; subject: string; text: string; html: string }) {
+export interface OutgoingEmail {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  /** Extra headers, e.g. List-Unsubscribe on the review request. */
+  headers?: Record<string, string>;
+}
+
+/** Replies go to the workshop's inbox (EMAIL_REPLY_TO, else COMPANY_EMAIL), not to the sending domain. */
+const replyTo = () => process.env.EMAIL_REPLY_TO?.trim() || process.env.COMPANY_EMAIL?.trim() || undefined;
+
+export async function sendEmail({ to, subject, text, html, headers }: OutgoingEmail) {
   if (!isEmailConfigured()) throw new Error("E-mail is not configured (RESEND_API_KEY / EMAIL_FROM).");
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM, to, subject, text, html }),
+    body: JSON.stringify({ from: process.env.EMAIL_FROM, to, subject, text, html, reply_to: replyTo(), headers }),
+    signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error(`Resend responded ${response.status}: ${await response.text()}`);
 }

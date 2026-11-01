@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Ban, CreditCard, ShieldCheck } from "lucide-react";
+import { ProofOfCraft } from "@/components/craft/ProofOfCraft";
 import { AtelierSelector, type AtelierEntry } from "@/components/home/AtelierSelector";
 import { EngravingDiagram } from "@/components/home/EngravingDiagram";
 import { Guilloche } from "@/components/home/Guilloche";
@@ -11,7 +12,7 @@ import { ATELIERS } from "@/lib/branches";
 import { getFeaturedProducts, getProduct, getProductsByBranch } from "@/lib/server/catalog";
 import { formatRon } from "@/lib/format";
 import { pageMetadata } from "@/lib/site";
-import { organizationLd, websiteLd } from "@/lib/structured-data";
+import { websiteLd } from "@/lib/structured-data";
 import { BRANCHES } from "@/lib/types";
 import { ENGRAVING_METHODS, MACHINES, MACHINE_ORDER, WORKFLOW_STEPS } from "@/lib/workshop";
 
@@ -216,6 +217,30 @@ async function Masterpieces() {
   );
 }
 
+function Craft() {
+  return (
+    <section id="dovada" className="scroll-mt-16 border-b border-line">
+      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
+        <ProofOfCraft
+          atelier="umbrella"
+          heading={
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="eyebrow text-metal-text">Dovada meșteșugului</p>
+                <h2 className="display mt-4 max-w-3xl text-h2">Nu ardem metalul. Îl tragem, îl frezăm și îl curățăm.</h2>
+              </div>
+              <p className="max-w-md text-muted">
+                Trei momente din atelier pe care o gravură laser nu le are: vârful de diamant, freza M20 și baia cu ultrasunete
+                prin care trece fiecare piesă înainte de ambalare.
+              </p>
+            </div>
+          }
+        />
+      </div>
+    </section>
+  );
+}
+
 function Process() {
   return (
     <section id="proces" className="scroll-mt-16 border-b border-line">
@@ -288,10 +313,11 @@ export const metadata: Metadata = pageMetadata({
 export default function HomePage() {
   return (
     <>
-      <JsonLd data={[organizationLd(), websiteLd()]} />
+      <JsonLd data={websiteLd()} />
       <Hero />
       <Ateliers />
       <Machines />
+      <Craft />
       <Masterpieces />
       <Process />
       <Payment />

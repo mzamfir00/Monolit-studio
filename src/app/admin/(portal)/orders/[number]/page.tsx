@@ -5,11 +5,17 @@ import { ArrowLeft, ExternalLink, FlaskConical } from "lucide-react";
 import { JobSheet } from "@/components/admin/JobSheet";
 import { JobSheetDialog } from "@/components/admin/JobSheetDialog";
 import { OrderControls } from "@/components/admin/OrderControls";
+import { OrderDocuments } from "@/components/admin/OrderDocuments";
 import { OrderItemRow } from "@/components/admin/OrderItemRow";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { awbIntegrationName } from "@/lib/courier";
 import { formatDay, formatDayTime } from "@/lib/admin-ui";
 import { formatRon } from "@/lib/format";
+import { invoicePath } from "@/lib/invoicing/types";
+import { SHIPPING_METHODS } from "@/lib/pricing";
 import { customerName, dueDate, getOrder } from "@/lib/server/admin";
+import { isEmailConfigured } from "@/lib/server/email";
+import { EMAIL_LABELS } from "@/lib/server/notifications";
 import { ORDER_STATUS_LABELS } from "@/lib/workshop";
 
 export const metadata: Metadata = { title: "Comandă" };
@@ -35,6 +41,20 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
   if (!order) notFound();
   const due = dueDate(order);
   const company = order.customerType === "COMPANY";
+  const locker = order.shippingMethod === "LOCKER_EASYBOX";
+  const stage = order.status;
+  const emailStages = {
+    confirmation: Boolean(order.paidAt),
+    production: stage === "ASSIGNED_TO_M20" || stage === "ENGRAVING",
+    shipped: stage === "SHIPPED" && Boolean(order.awbNumber),
+    review: stage === "SHIPPED",
+  };
+  const sentAt = {
+    confirmation: order.confirmationEmailAt,
+    production: order.productionEmailAt,
+    shipped: order.shippedEmailAt,
+    review: order.reviewEmailAt,
+  };
 
   return (
     <div className="grid gap-8">
@@ -92,13 +112,26 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
                 </div>
               ))}
             </div>
+            {order.addons.length > 0 && (
+              <div className="grid gap-1.5 border-t border-line pt-4 text-sm">
+                <h3 className="eyebrow text-[10px] text-muted">Accesorii (fără gravură, se pun în colet)</h3>
+                {order.addons.map((addon) => (
+                  <p key={addon.id} className="flex justify-between gap-4">
+                    <span>
+                      {addon.quantity} × {addon.name}
+                    </span>
+                    <span className="tabular-nums">{formatRon(addon.lineTotalBani)}</span>
+                  </p>
+                ))}
+              </div>
+            )}
             <dl className="grid gap-1 border-t border-line pt-4 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted">Subtotal</dt>
                 <dd className="tabular-nums">{formatRon(order.subtotalBani)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted">Livrare</dt>
+                <dt className="text-muted">{locker ? "Livrare easybox" : "Livrare prin curier"}</dt>
                 <dd className="tabular-nums">{order.shippingBani ? formatRon(order.shippingBani) : "Gratuită"}</dd>
               </div>
               <div className="flex justify-between font-semibold">
@@ -127,12 +160,42 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
         <aside className="grid content-start gap-6">
           <section className="grid gap-3 rounded-branch-lg border border-line bg-bg p-5">
             <h2 className="text-sm font-semibold">Etapa în atelier</h2>
-            <OrderControls orderId={order.id} status={order.status} isUrgent={order.isUrgent} />
-            {order.awbNumber && (
+            <OrderControls
+              orderId={order.id}
+              status={order.status}
+              isUrgent={order.isUrgent}
+              shipment={{
+                awbNumber: order.awbNumber,
+                courierName: order.courierName,
+                courierProvider: order.courierProvider,
+                integration: awbIntegrationName(order),
+              }}
+            />
+            {order.awbNumber && order.status !== "PACKAGING" && (
               <p className="text-sm">
                 {order.courierName} · AWB <span className="font-mono">{order.awbNumber}</span>
               </p>
             )}
+          </section>
+          <section className="grid gap-3 rounded-branch-lg border border-line bg-bg p-5">
+            <h2 className="text-sm font-semibold">Documente și e-mailuri</h2>
+            <OrderDocuments
+              orderId={order.id}
+              invoice={{
+                label: order.invoiceNumber ? `Seria ${order.invoiceSeries ?? "—"} nr. ${order.invoiceNumber}` : null,
+                href: order.invoiceNumber ? invoicePath(order.number) : null,
+                isTest: order.invoiceProvider === "mock",
+                error: order.invoiceError,
+                paid: Boolean(order.paidAt),
+              }}
+              emails={(["confirmation", "production", "shipped", "review"] as const).map((kind) => ({
+                kind,
+                label: EMAIL_LABELS[kind],
+                sentAt: sentAt[kind] ? formatDayTime(sentAt[kind]) : null,
+                ready: emailStages[kind],
+              }))}
+              emailConfigured={isEmailConfigured()}
+            />
           </section>
           <section className="grid gap-5 rounded-branch-lg border border-line bg-surface p-5">
             <Block
@@ -147,11 +210,13 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ num
               ]}
             />
             <Block
-              title="Livrare"
+              title={locker ? "Livrare · Sameday easybox" : "Livrare · curier la domiciliu"}
               lines={[
                 order.shippingName,
+                locker && order.lockerName && `${order.lockerName} (ID ${order.lockerId})`,
                 order.shippingAddress,
                 `${order.shippingPostalCode} ${order.shippingCity}, jud. ${order.shippingCounty}`,
+                SHIPPING_METHODS[order.shippingMethod].label,
               ]}
             />
             <Block title="Contact" lines={[order.email, order.phone]} />

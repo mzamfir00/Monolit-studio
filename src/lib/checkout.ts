@@ -2,6 +2,8 @@
 // the server action is still the authority and re-validates everything it receives.
 
 import { ENGRAVING_FONTS, type EngravingConfig, type EngravingSides, type UploadedSketch } from "./engraving";
+import { isShippingMethod } from "./pricing";
+import type { ShippingMethod } from "./types";
 import { SKETCH_ID } from "./uploads";
 
 export const COUNTIES = [
@@ -49,6 +51,21 @@ export const COUNTIES = [
   "Vrancea",
 ] as const;
 
+/** Upper case without diacritics, for matching names from external registers (ANAF, Sameday). */
+export const foldText = (value: string) =>
+  value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .trim();
+
+/** One of COUNTIES for a county name written any way ("JUD. ILFOV", "Bucuresti", "MUNICIPIUL BUCUREȘTI"), or "". */
+export function matchCounty(raw: string): string {
+  const folded = foldText(raw).replace(/^(JUD(ETUL|\.)?|MUNICIPIUL)\s+/, "");
+  if (folded.includes("BUCURESTI")) return "București";
+  return COUNTIES.find((county) => foldText(county) === folded) ?? "";
+}
+
 export type CustomerType = "INDIVIDUAL" | "COMPANY";
 
 export interface Address {
@@ -65,7 +82,11 @@ export interface CustomerDetails {
   phone: string;
   billing: Address;
   company: { name: string; cui: string; regCom: string } | null;
+  /** For LOCKER_EASYBOX this is the billing address until the server swaps in the chosen locker's. */
   shipping: Address;
+  shippingMethod: ShippingMethod;
+  /** Sameday easybox id (LOCKER_EASYBOX only); checked against the courier on the server. */
+  lockerId: string | null;
   customerNote: string | null;
 }
 
@@ -86,6 +107,8 @@ export type CheckoutField =
   | "shippingCity"
   | "shippingCounty"
   | "shippingPostalCode"
+  | "shippingMethod"
+  | "lockerId"
   | "customerNote"
   | "acceptTerms"
   | "accountPassword";
@@ -165,13 +188,19 @@ export function validateCustomer(form: FormSource): { customer: CustomerDetails 
     if (!isValidRegCom(companyDetails.regCom)) errors.companyRegCom = "Formatul corect este J40/1234/2020 sau J2024012345400.";
   }
 
-  const sameShipping = form.get("shippingSame") === "on";
+  const methodValue = text(form, "shippingMethod");
+  const shippingMethod: ShippingMethod = isShippingMethod(methodValue) ? methodValue : "COURIER_STANDARD";
+  const locker = shippingMethod === "LOCKER_EASYBOX";
+  const lockerId = locker ? text(form, "lockerId") : "";
+  if (locker && !/^[\w-]{1,40}$/.test(lockerId)) errors.lockerId = "Alege easybox-ul în care vrei să ridici coletul.";
+  const sameShipping = locker || form.get("shippingSame") === "on";
   const shipping = sameShipping ? billing : readAddress(form, "shipping", errors, "numele destinatarului");
 
   const note = text(form, "customerNote");
   if (note.length > 500) errors.customerNote = "Mențiunile pot avea cel mult 500 de caractere.";
   if (form.get("acceptTerms") !== "on") {
-    errors.acceptTerms = "Confirmă că ai înțeles că piesele gravate la comandă nu pot fi returnate.";
+    errors.acceptTerms =
+      "Bifează confirmarea: datele de personalizare sunt corecte, iar produsele gravate la comandă nu pot fi returnate.";
   }
 
   if (Object.keys(errors).length > 0 || !phone) return { customer: null, errors };
@@ -183,6 +212,8 @@ export function validateCustomer(form: FormSource): { customer: CustomerDetails 
       billing,
       company: companyDetails,
       shipping,
+      shippingMethod,
+      lockerId: locker ? lockerId : null,
       customerNote: note || null,
     },
     errors,

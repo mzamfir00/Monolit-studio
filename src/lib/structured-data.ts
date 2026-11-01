@@ -1,7 +1,7 @@
 // schema.org JSON-LD for search engines: the business, each atelier's collection and every product offer.
 
 import { ATELIERS } from "./branches";
-import { FREE_SHIPPING_FROM_BANI, SHIPPING_FEE_BANI } from "./pricing";
+import { SHIPPING_METHODS, shippingFor } from "./pricing";
 import { formatRon } from "./format";
 import { SITE_NAME, absoluteUrl, clampDescription } from "./site";
 import type { Branch, CatalogProduct } from "./types";
@@ -25,21 +25,67 @@ export function productMetaDescription(product: CatalogProduct): string {
   );
 }
 
-export function organizationLd(): Json {
+/** The seller as configured in the environment (src/lib/server/company.ts). */
+export interface SellerIdentity {
+  brand: string;
+  legalName: string;
+  cui: string;
+  address: string;
+  city: string;
+  county: string;
+  postalCode: string | null;
+  email: string;
+  phone: string;
+  complete: boolean;
+  geo: { latitude: number; longitude: number } | null;
+}
+
+/**
+ * The business, on every page (root layout). It becomes a LocalBusiness (the Bucharest atelier, with address,
+ * coordinates and contact) only once the company identity and COMPANY_LATITUDE / COMPANY_LONGITUDE are configured;
+ * an invented address would mislead both customers and Google.
+ */
+export function organizationLd(seller: SellerIdentity): Json {
+  const local = seller.complete && seller.geo;
   return {
     "@context": CONTEXT,
-    "@type": "Organization",
+    "@type": local ? ["Organization", "LocalBusiness"] : "Organization",
     "@id": absoluteUrl("/#organizatie"),
-    name: SITE_NAME,
+    name: seller.brand,
+    alternateName: SITE_NAME,
     url: absoluteUrl("/"),
     logo: absoluteUrl("/icon.svg"),
+    image: absoluteUrl("/opengraph-image"),
     description: ATELIERS.umbrella.seoDescription,
     areaServed: { "@type": "Country", name: "România" },
-    brand: (["pet", "jewelry", "vault", "corporate"] as const).map((branch) => ({
-      "@type": "Brand",
-      name: ATELIERS[branch].name,
-      url: absoluteUrl(ATELIERS[branch].href),
-    })),
+    brand: [
+      { "@type": "Brand", name: seller.brand },
+      ...(["pet", "jewelry", "vault", "corporate"] as const).map((branch) => ({
+        "@type": "Brand",
+        name: ATELIERS[branch].name,
+        url: absoluteUrl(ATELIERS[branch].href),
+      })),
+    ],
+    ...(seller.complete && {
+      legalName: seller.legalName,
+      vatID: seller.cui,
+      email: seller.email,
+      telephone: seller.phone,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: seller.address,
+        addressLocality: seller.city,
+        addressRegion: seller.county,
+        ...(seller.postalCode && { postalCode: seller.postalCode }),
+        addressCountry: "RO",
+      },
+    }),
+    ...(local && {
+      geo: { "@type": "GeoCoordinates", latitude: seller.geo!.latitude, longitude: seller.geo!.longitude },
+      priceRange: "RON",
+      currenciesAccepted: "RON",
+      paymentAccepted: "Card",
+    }),
   };
 }
 
@@ -91,11 +137,22 @@ export function collectionLd(branch: Branch, products: CatalogProduct[]): Json {
   };
 }
 
+/** Offers are re-priced from the catalogue on every visit; the stated validity is one year ahead. */
+function priceValidUntil(): string {
+  const date = new Date();
+  date.setFullYear(date.getFullYear() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
 /**
  * Product with its offer. Engraved pieces are made to order, so returns are not accepted
- * (OUG 34/2014 excepts personalised goods); shipping follows the checkout rule (free from 500 RON).
+ * (OUG 34/2014 excepts personalised goods); shipping lists both checkout methods (courier and Sameday easybox,
+ * free from 500 RON), with the workshop lead time as handling time.
+ *
+ * No AggregateRating: there is no review system yet, and ratings that customers did not give are both against
+ * Google's rules and a misleading commercial practice. Add it here from real reviews only.
  */
-export function productLd(product: CatalogProduct): Json {
+export function productLd(product: CatalogProduct, brand: string): Json {
   const atelier = ATELIERS[product.branch];
   const url = absoluteUrl(productPath(product));
   const size = (value: number, unitCode: string) => ({ "@type": "QuantitativeValue", value, unitCode });
@@ -107,8 +164,8 @@ export function productLd(product: CatalogProduct): Json {
     sku: product.blankSku,
     url,
     image: [absoluteUrl(`${productPath(product)}/opengraph-image`)],
-    brand: { "@type": "Brand", name: atelier.name },
-    category: atelier.category,
+    brand: { "@type": "Brand", name: brand },
+    category: `${atelier.name} · ${atelier.category}`,
     material: MATERIAL_LABELS[product.material],
     width: size(product.widthMm, "MMT"),
     height: size(product.heightMm, "MMT"),
@@ -127,6 +184,7 @@ export function productLd(product: CatalogProduct): Json {
       url,
       priceCurrency: "RON",
       price: ron(product.priceBani),
+      priceValidUntil: priceValidUntil(),
       availability: product.stockQuantity > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": absoluteUrl("/#organizatie") },
@@ -135,15 +193,17 @@ export function productLd(product: CatalogProduct): Json {
         applicableCountry: "RO",
         returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
       },
-      shippingDetails: {
+      shippingDetails: (["COURIER_STANDARD", "LOCKER_EASYBOX"] as const).map((method) => ({
         "@type": "OfferShippingDetails",
-        shippingRate: {
-          "@type": "MonetaryAmount",
-          value: ron(product.priceBani >= FREE_SHIPPING_FROM_BANI ? 0 : SHIPPING_FEE_BANI),
-          currency: "RON",
-        },
+        shippingLabel: SHIPPING_METHODS[method].label,
+        shippingRate: { "@type": "MonetaryAmount", value: ron(shippingFor(product.priceBani, method)), currency: "RON" },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "RO" },
-      },
+        deliveryTime: {
+          "@type": "ShippingDeliveryTime",
+          handlingTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: product.leadTimeDays, unitCode: "DAY" },
+          transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
+        },
+      })),
     },
   };
 }

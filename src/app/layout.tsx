@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { MaterialDefs } from "@/components/product/MaterialDefs";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { company } from "@/lib/server/company";
 import { SITE_NAME, siteUrl } from "@/lib/site";
+import { organizationLd } from "@/lib/structured-data";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -23,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ro" className={fontVariables}>
       <body>
+        <JsonLd data={organizationLd(company())} />
         <MaterialDefs />
         {children}
       </body>

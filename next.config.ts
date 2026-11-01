@@ -6,9 +6,12 @@ const nextConfig: NextConfig = {
   // initial <head> for all crawlers (Bing, social previews, AI crawlers), not only the ones Next.js lists as HTML-only.
   // Metadata comes from the cached catalogue, so the extra wait is negligible.
   htmlLimitedBots: /.*/,
-  // Share images read their fonts from disk at request time; make sure serverless bundles ship them.
+  // Share images and generated PDFs (test invoices, AWB labels) read their fonts from disk at request time; make
+  // sure serverless bundles ship them.
   outputFileTracingIncludes: {
     "/**/opengraph-image*": ["./assets/og-fonts/*.ttf"],
+    "/api/**/*": ["./assets/og-fonts/plus-jakarta-sans-*.ttf"],
+    "/admin/**/*": ["./assets/og-fonts/plus-jakarta-sans-*.ttf"],
   },
 };
 

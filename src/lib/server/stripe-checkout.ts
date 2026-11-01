@@ -1,7 +1,9 @@
 import "server-only";
 import type Stripe from "stripe";
 import { describeEngraving } from "@/lib/engraving";
+import { SHIPPING_METHODS } from "@/lib/pricing";
 import { db } from "@/lib/prisma";
+import { afterOrderPaid } from "./fulfilment";
 import { markOrderPaid, type PendingOrder } from "./orders";
 import { stripe } from "./payments";
 
@@ -33,6 +35,17 @@ export async function createCheckoutSession(order: PendingOrder, origin: string)
         ]
       : []),
   ]);
+  for (const { addon, quantity } of order.addons) {
+    lineItems.push({
+      quantity,
+      price_data: {
+        currency: "ron",
+        unit_amount: addon.priceBani,
+        product_data: { name: addon.name, description: addon.description },
+      },
+    });
+  }
+  const method = SHIPPING_METHODS[order.shippingMethod].label;
 
   return stripe().checkout.sessions.create(
     {
@@ -43,7 +56,7 @@ export async function createCheckoutSession(order: PendingOrder, origin: string)
         {
           shipping_rate_data: {
             type: "fixed_amount",
-            display_name: order.shippingBani === 0 ? "Curier cu AWB — gratuit" : "Curier cu AWB",
+            display_name: order.shippingBani === 0 ? `${method} — gratuit` : method,
             fixed_amount: { amount: order.shippingBani, currency: "ron" },
           },
         },
@@ -86,7 +99,11 @@ export async function settleCheckoutSession(session: Stripe.Checkout.Session) {
     return false;
   }
   const paymentIntentId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
-  return markOrderPaid(orderId, { paymentIntentId });
+  const transitioned = await markOrderPaid(orderId, { paymentIntentId });
+  // Invoice + confirmation e-mail. Scheduled on every matching delivery (they are idempotent), so a webhook
+  // retried after a lost background task still completes them.
+  afterOrderPaid(orderId);
+  return transitioned;
 }
 
 /** Success-page fallback: asks Stripe directly whether a still-pending order was paid. */

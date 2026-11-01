@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, Ban, Clock, Cpu, FlaskConical } from "lucide-react";
+import { ArrowRight, Ban, Clock, Cpu, FileText, FlaskConical } from "lucide-react";
 import { EngravingDetails } from "@/components/engraving/EngravingDetails";
 import { OrderTracker } from "@/components/orders/OrderTracker";
 import { ATELIERS } from "@/lib/branches";
 import { engravingFromOrderItem } from "@/lib/engraving";
 import { formatRon } from "@/lib/format";
+import { invoicePath } from "@/lib/invoicing/types";
+import { SHIPPING_METHODS } from "@/lib/pricing";
 import { ORDER_NUMBER_PATTERN, findOrderForCustomer, type CustomerOrder } from "@/lib/server/orders";
 import { isPaymentSimulationEnabled, isStripeEnabled } from "@/lib/server/payments";
 import { refreshFromStripe } from "@/lib/server/stripe-checkout";
@@ -136,6 +138,7 @@ export default async function OrderPage({
             events={order.statusEvents}
             courierName={order.courierName}
             awbNumber={order.awbNumber}
+            courierProvider={order.courierProvider}
           />
         </section>
       )}
@@ -181,6 +184,17 @@ export default async function OrderPage({
                 </li>
               );
             })}
+            {order.addons.map((addon) => (
+              <li key={addon.id} className="flex items-start justify-between gap-4 py-4 text-sm">
+                <span className="grid gap-0.5">
+                  <span className="eyebrow text-[10px] text-muted">Accesoriu de atelier</span>
+                  <span>
+                    {addon.quantity} × {addon.name}
+                  </span>
+                </span>
+                <span className="shrink-0 font-semibold tabular-nums">{formatRon(addon.lineTotalBani)}</span>
+              </li>
+            ))}
           </ul>
           <dl className="grid gap-2 text-sm">
             <div className="flex justify-between">
@@ -188,7 +202,7 @@ export default async function OrderPage({
               <dd className="tabular-nums">{formatRon(order.subtotalBani)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted">Livrare prin curier</dt>
+              <dt className="text-muted">{SHIPPING_METHODS[order.shippingMethod].label}</dt>
               <dd className="tabular-nums">{order.shippingBani === 0 ? "Gratuită" : formatRon(order.shippingBani)}</dd>
             </div>
             <div className="flex items-baseline justify-between border-t border-line pt-3">
@@ -209,10 +223,22 @@ export default async function OrderPage({
               `${order.billingPostalCode} ${order.billingCity}, jud. ${order.billingCounty}`,
             ]}
           />
+          {order.invoiceNumber && (
+            <a
+              href={`${invoicePath(order.number)}?cheie=${order.accessToken}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn btn-primary w-full"
+            >
+              <FileText className="size-4" aria-hidden="true" />
+              Descarcă Factura PDF
+            </a>
+          )}
           <AddressBlock
-            title="Livrare"
+            title={order.shippingMethod === "LOCKER_EASYBOX" ? "Livrare în Sameday easybox" : "Livrare"}
             lines={[
               order.shippingName,
+              order.shippingMethod === "LOCKER_EASYBOX" ? order.lockerName : null,
               order.shippingAddress,
               `${order.shippingPostalCode} ${order.shippingCity}, jud. ${order.shippingCounty}`,
             ]}

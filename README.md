@@ -66,6 +66,25 @@ stripe listen --forward-to localhost:3000/api/stripe/webhook
 
 Checkout and order pages need PostgreSQL (`npm run db:migrate` and `npm run db:seed` first).
 
+Checkout also offers:
+
+- **Two delivery methods**: courier to the door (25 RON) or a Sameday easybox (18 RON), both free from 500 RON. The easybox picker searches lockers by county and locality; the server confirms the chosen locker with the courier and ships to its address.
+- **Atelier accessories** offered in the cart (titanium split ring next to pet tags, metal care kit, magnetic gift box). They are priced on the server like everything else and, not being personalised, stay returnable for 14 days.
+- **Verifică CUI** for companies: fills the company name, Reg. Com. and registered address from ANAF's public register.
+- The mandatory confirmation that personalised pieces are exempt from the right of withdrawal (art. 16 lit. c, O.U.G. 34/2014).
+
+## After payment: invoices, e-mails, AWB
+
+Every paid order (Stripe webhook, success page or payment simulation) gets, right after the response:
+
+1. **A fiscal invoice** through `src/lib/invoicing` — SmartBill Cloud when `SMARTBILL_*` is set, otherwise a test PDF marked "fără valoare fiscală". The PDF is downloadable from the admin, from **Comenzile mele** and from the tracking link (`/api/factura/[număr]?cheie=…`).
+2. **The confirmation e-mail** (receipt, every engraving, symbol, invoice link), then _Piesa ta a intrat în atelier_ when the order reaches its M20, _a plecat din atelier_ with the AWB, and _Cum se simte noua piesă Monolit?_ about nine days after shipping. Templates are React Email components in `src/emails/`; without Resend they are written to the server log, and the admin can preview each one.
+3. **The AWB**, from the packaging station in the admin: **Generează AWB** creates it through `src/lib/courier` (Sameday when `SAMEDAY_*` is set, test AWBs otherwise), **Imprimă eticheta AWB** prints the 100 × 150 mm label, and **Predat curierului** marks the order shipped. An AWB from another courier can still be typed in by hand.
+
+Each of these runs once per order, whatever path confirms the payment. A daily job (`/api/cron/zilnic`, scheduled in `vercel.json`, protected by `CRON_SECRET`) sends the due review requests and catches up any invoice or confirmation that did not go out. Test orders (payment simulation) never produce fiscal invoices or real AWBs.
+
+Every external service has a mock mode, so staging works with no keys at all: `INVOICING_MOCK_MODE`, `ANAF_MOCK_MODE`, `COURIER_MOCK_MODE` (see `.env.example`). The SmartBill, Sameday and ANAF adapters follow each provider's published API but could not be exercised from the development container; try them with real credentials (Sameday has a demo environment) before relying on them.
+
 ## Customer accounts
 
 Customers can create an account at `/autentificare` (or tick "Vreau să creez un cont…" at checkout). `/contul-meu` lists their paid orders with the engraving of every piece and the workshop stage, and stores their default delivery address, which prefills checkout. Ordering without an account still works.
@@ -88,7 +107,7 @@ Then sign in at `/admin/login`.
 
 - **Panou** — revenue per atelier, the load on each M20 by workshop stage, urgent orders and blanks running low.
 - **Producție M20** — the queue as a board, one column per stage, filterable by machine and stage. Each piece shows its text in the chosen font, can be moved to another M20, and has **Descarcă SVG (mm) · Față / Verso**: a Gravostyle-ready file whose `width`/`height` are the blank's engraving area in millimetres, with a cyan guide outline of the blank, the vector symbol and the centred text. **Fișă tehnică de atelier** opens the printable job sheet.
-- **Comenzi** — search, PF/PJ billing and shipping details, the status history, and the courier + AWB form that marks an order shipped.
+- **Comenzi** — search, PF/PJ billing and shipping details (easybox included), accessories, the status history, the AWB tools, the invoice (download or retry) and the four customer e-mails with their send times, a preview and a manual send.
 - **Clienți** — registered customer accounts with their number of paid orders, lifetime spend and sign-up date.
 - **Produse** — add, edit, duplicate, hide or delete products: prices, stock (also editable inline in the list), finishes, volume tiers and the M20 parameters (blank SKU, material, engraving area and depth, machine, diamond or rotary, tool). Changes appear in the shop immediately. Products that were already ordered can only be hidden.
 
@@ -98,12 +117,12 @@ The repository deploys to [Vercel](https://vercel.com) with a [Neon](https://neo
 
 1. In Vercel, **Add New → Project** and import this GitHub repository. Keep the detected settings (`vercel.json` sets the build command and the Frankfurt region) and deploy. The first build skips the database steps because none is connected yet.
 2. In the project, open **Storage → Create Database → Neon**, choose the **Frankfurt (eu-central-1)** region and connect it to the project. This adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
-3. In **Settings → Environment Variables**, add `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` and `AUTH_SECRET` (from `npm run admin:credentials`). Until Stripe is set up, also add `PAYMENT_SIMULATION` = `true` to test orders without real payments.
+3. In **Settings → Environment Variables**, add `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` and `AUTH_SECRET` (from `npm run admin:credentials`) and a random `CRON_SECRET`. Until Stripe is set up, also add `PAYMENT_SIMULATION` = `true` to test orders without real payments. Add the `COMPANY_*` identity before going public: the footer, legal pages, invoices and e-mails show "de completat" markers until then.
 4. **Deployments → ⋯ → Redeploy**. The site is then live at the project's `.vercel.app` address, and the workshop portal at `/admin`.
 
 Canonical URLs, the sitemap and share images use the Vercel production domain automatically. When you add your own domain, set `NEXT_PUBLIC_SITE_URL` (for example `https://maison-gravure.ro`) and redeploy, then submit `https://<domain>/sitemap.xml` in Google Search Console.
 
-Before taking real orders, remove `PAYMENT_SIMULATION` and add `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, with a Stripe webhook pointing at `https://<domain>/api/stripe/webhook` (events `checkout.session.completed` and `checkout.session.expired`).
+Before taking real orders, remove `PAYMENT_SIMULATION` and add `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`, with a Stripe webhook pointing at `https://<domain>/api/stripe/webhook` (events `checkout.session.completed` and `checkout.session.expired`). Then add `RESEND_API_KEY` + `EMAIL_FROM`, `SMARTBILL_*` and `SAMEDAY_*` so e-mails, invoices and AWBs become real. The legal pages (`/termeni-si-conditii`, `/politica-retur`, `/politica-confidentialitate`) are drafts built from the shop's actual rules: have them reviewed by a lawyer.
 
 ## How the theme system works
 

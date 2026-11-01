@@ -16,6 +16,7 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
+import { ProofOfCraft } from "@/components/craft/ProofOfCraft";
 import { EngravingDiagram } from "@/components/home/EngravingDiagram";
 import { BranchMark } from "@/components/shell/BranchMark";
 import { ATELIERS, type Pillar } from "@/lib/branches";
@@ -274,6 +275,26 @@ export function CraftSection({
               </article>
             );
           })}
+        </div>
+        <div className="mt-16">
+          <ProofOfCraft
+            atelier={branch}
+            stepLevel="h4"
+            heading={
+              <div className={cn("grid gap-2", branch === "jewelry" && "text-center")}>
+                <p
+                  className={
+                    branch === "vault" || branch === "corporate"
+                      ? "font-mono text-[11px] uppercase tracking-[0.12em] text-accent"
+                      : "eyebrow text-metal-text"
+                  }
+                >
+                  Dovada meșteșugului
+                </p>
+                <h3 className="display text-2xl">Trei momente pe care un laser nu le are.</h3>
+              </div>
+            }
+          />
         </div>
         <Link href="/#masini" className="mt-8 flex w-fit items-center gap-2 text-sm font-medium hover:underline">
           Povestea celor trei M20

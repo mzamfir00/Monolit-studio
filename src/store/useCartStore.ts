@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { MAX_ADDON_QUANTITY, addonsSubtotal, type AddonCode, type AddonQuantities } from "@/lib/addons";
 import type { EngravingConfig } from "@/lib/engraving";
 import { quoteLine, type LinePricing } from "@/lib/pricing";
 import type { Branch } from "@/lib/types";
@@ -25,6 +26,8 @@ export type NewCartItem = Omit<CartItem, "id" | "addedAt">;
 
 interface CartState {
   items: CartItem[];
+  /** Atelier accessories (src/lib/addons.ts), by code. */
+  addons: AddonQuantities;
   isOpen: boolean;
   open: () => void;
   close: () => void;
@@ -32,6 +35,8 @@ interface CartState {
   addItem: (item: NewCartItem) => void;
   updateQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
+  /** Sets an accessory's quantity; 0 removes it. */
+  setAddon: (code: AddonCode, quantity: number) => void;
   clear: () => void;
 }
 
@@ -44,6 +49,7 @@ export const useCartStore = create<CartState>()(
   persist(
     (set) => ({
       items: [],
+      addons: {},
       isOpen: false,
       open: () => set({ isOpen: true }),
       close: () => set({ isOpen: false }),
@@ -66,14 +72,27 @@ export const useCartStore = create<CartState>()(
         set((state) => ({
           items: state.items.map((item) => (item.id === id ? { ...item, quantity: clamp(quantity, item.maxQuantity) } : item)),
         })),
-      removeItem: (id) => set((state) => ({ items: state.items.filter((item) => item.id !== id) })),
-      clear: () => set({ items: [] }),
+      removeItem: (id) =>
+        set((state) => {
+          const items = state.items.filter((item) => item.id !== id);
+          // Accessories travel with engraved pieces; an empty cart drops them too.
+          return items.length > 0 ? { items } : { items, addons: {} };
+        }),
+      setAddon: (code, quantity) =>
+        set((state) => {
+          const next = Math.min(Math.max(0, Math.round(quantity) || 0), MAX_ADDON_QUANTITY);
+          const addons = { ...state.addons };
+          if (next === 0) delete addons[code];
+          else addons[code] = next;
+          return { addons };
+        }),
+      clear: () => set({ items: [], addons: {} }),
     }),
     {
       name: "maison-gravure-cart",
       version: 1,
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ items: state.items }),
+      partialize: (state) => ({ items: state.items, addons: state.addons }),
       // v0 lines carried no engraving configuration and cannot be produced — drop them.
       migrate: () => ({ items: [] }),
     },
@@ -82,7 +101,9 @@ export const useCartStore = create<CartState>()(
 
 export const lineQuote = (item: CartItem) => quoteLine(item.pricing, item.quantity);
 export const cartCount = (items: CartItem[]) => items.reduce((sum, item) => sum + item.quantity, 0);
-export const cartSubtotal = (items: CartItem[]) => items.reduce((sum, item) => sum + lineQuote(item).totalBani, 0);
+/** Engraved pieces plus atelier accessories. */
+export const cartSubtotal = (items: CartItem[], addons: AddonQuantities = {}) =>
+  items.reduce((sum, item) => sum + lineQuote(item).totalBani, 0) + addonsSubtotal(addons);
 
 const noopSubscribe = () => () => {};
 

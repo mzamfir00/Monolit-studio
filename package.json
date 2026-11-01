@@ -18,11 +18,15 @@
     "admin:credentials": "tsx scripts/admin-credentials.ts"
   },
   "dependencies": {
+    "@pdf-lib/fontkit": "1.1.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@react-email/components": "1.0.12",
+    "@react-email/render": "2.2.0",
     "lucide-react": "^1.64.0",
     "next": "^15.5.28",
     "next-auth": "5.0.0-beta.32",
+    "pdf-lib": "1.17.1",
     "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

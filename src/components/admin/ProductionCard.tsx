@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Flag, FlaskConical } from "lucide-react";
+import { awbIntegrationName } from "@/lib/courier";
 import { formatDay } from "@/lib/admin-ui";
 import { cn } from "@/lib/format";
 import { customerName, dueDate, type AdminOrder } from "@/lib/server/admin";
@@ -66,7 +67,17 @@ export function ProductionCard({ order, machine }: { order: AdminOrder; machine?
       )}
 
       <footer className="grid gap-3 border-t border-line pt-3">
-        <OrderControls orderId={order.id} status={order.status} isUrgent={order.isUrgent} />
+        <OrderControls
+          orderId={order.id}
+          status={order.status}
+          isUrgent={order.isUrgent}
+          shipment={{
+            awbNumber: order.awbNumber,
+            courierName: order.courierName,
+            courierProvider: order.courierProvider,
+            integration: awbIntegrationName(order),
+          }}
+        />
         {!shipped && (
           <JobSheetDialog orderNumber={order.number}>
             <JobSheet order={order} />

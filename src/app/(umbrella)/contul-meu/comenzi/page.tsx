@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronDown, CreditCard, ExternalLink, Truck } from "lucide-react";
+import { ChevronDown, CreditCard, ExternalLink, FileText, Truck } from "lucide-react";
 import { EngravingDetails } from "@/components/engraving/EngravingDetails";
 import { ProductVisual, type VisualEngraving } from "@/components/product/ProductVisual";
 import { ATELIERS } from "@/lib/branches";
 import { engravingFromOrderItem, getFont, initialsFrom } from "@/lib/engraving";
+import { courierTrackingUrl } from "@/lib/courier/tracking";
 import { cn, formatRon } from "@/lib/format";
+import { invoicePath } from "@/lib/invoicing/types";
 import { getProduct } from "@/lib/server/catalog";
 import { requireCustomer } from "@/lib/server/customer-auth";
 import { customerOrders, type CustomerOrder } from "@/lib/server/customers";
@@ -118,10 +120,26 @@ function OrderCard({ order, products }: { order: CustomerOrder; products: Map<st
           })}
         </ul>
 
+        {order.addons.length > 0 && (
+          <ul className="grid gap-1.5 border-t border-line pt-5 text-sm">
+            {order.addons.map((addon) => (
+              <li key={addon.id} className="flex justify-between gap-4">
+                <span>
+                  {addon.quantity} × {addon.name}
+                </span>
+                <span className="tabular-nums">{formatRon(addon.lineTotalBani)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
         <div className="grid gap-4 border-t border-line pt-5 text-sm sm:grid-cols-2">
           <div className="grid gap-1">
-            <p className="eyebrow text-muted">Livrare</p>
+            <p className="eyebrow text-muted">
+              {order.shippingMethod === "LOCKER_EASYBOX" ? "Livrare în easybox" : "Livrare prin curier"}
+            </p>
             <p>{order.shippingName}</p>
+            {order.shippingMethod === "LOCKER_EASYBOX" && order.lockerName && <p>{order.lockerName}</p>}
             <p className="text-muted">
               {order.shippingAddress}, {order.shippingCity}, jud. {order.shippingCounty}
             </p>
@@ -130,8 +148,26 @@ function OrderCard({ order, products }: { order: CustomerOrder; products: Map<st
             {order.status === "SHIPPED" && order.awbNumber && (
               <p className="flex items-center gap-2">
                 <Truck className="size-4 text-metal" aria-hidden="true" />
-                {order.courierName} · AWB <span className="font-mono">{order.awbNumber}</span>
+                {order.courierName} · AWB{" "}
+                {courierTrackingUrl(order.courierName, order.awbNumber, order.courierProvider) ? (
+                  <a
+                    href={courierTrackingUrl(order.courierName, order.awbNumber, order.courierProvider)!}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono underline underline-offset-4"
+                  >
+                    {order.awbNumber}
+                  </a>
+                ) : (
+                  <span className="font-mono">{order.awbNumber}</span>
+                )}
               </p>
+            )}
+            {order.invoiceNumber && (
+              <a href={invoicePath(order.number)} target="_blank" rel="noreferrer" className="btn btn-ghost min-h-10 w-fit px-4">
+                <FileText className="size-4" aria-hidden="true" />
+                Descarcă Factura PDF
+              </a>
             )}
             <Link href={tracking} className="btn btn-primary min-h-10 w-fit px-4">
               {order.status === "SHIPPED" ? "Urmărește coletul" : "Vezi etapele din atelier"}

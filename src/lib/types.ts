@@ -18,6 +18,7 @@ export type OrderStatus =
   | "SHIPPED"
   | "CANCELLED";
 export type EngravingMethod = "DIAMOND_DRAG" | "ROTARY_MILLING";
+export type ShippingMethod = "COURIER_STANDARD" | "LOCKER_EASYBOX";
 export type Material = "BRASS" | "STAINLESS_316L" | "SILVER_925" | "TITANIUM" | "LEATHER" | "WOOD" | "CERAMIC";
 
 export type SymbolSet = "pet" | "jewelry" | "edc";

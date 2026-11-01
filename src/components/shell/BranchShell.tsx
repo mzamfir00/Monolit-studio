@@ -4,6 +4,9 @@ import { ATELIERS, ATELIER_ORDER } from "@/lib/branches";
 import { cn } from "@/lib/format";
 import type { Atelier } from "@/lib/types";
 import { CartDrawer } from "@/components/cart/CartDrawer";
+import { AnpcBadges } from "@/components/legal/AnpcBadges";
+import { CookieNotice } from "@/components/legal/CookieNotice";
+import { company } from "@/lib/server/company";
 import { AtelierSwitcher } from "./AtelierSwitcher";
 import { BranchMark } from "./BranchMark";
 
@@ -187,12 +190,39 @@ function SiteFooter({ atelier }: { atelier: Atelier }) {
           </Link>
         </div>
       </div>
-      <div className="border-t border-line">
-        <p className="mx-auto max-w-7xl px-4 py-6 text-xs text-muted sm:px-6">
-          © {new Date().getFullYear()} Maison Gravure · Prețuri în RON
-        </p>
-      </div>
+      <LegalBar />
     </footer>
+  );
+}
+
+const LEGAL_LINKS: Array<[string, string]> = [
+  ["/termeni-si-conditii", "Termeni și condiții"],
+  ["/politica-confidentialitate", "Politica de confidențialitate"],
+  ["/politica-retur", "Politica de retur"],
+];
+
+/** Seller identification (Legea 365/2002), legal pages and the ANPC badges, on every page of every atelier. */
+function LegalBar() {
+  const seller = company();
+  return (
+    <div className="border-t border-line">
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="grid gap-3">
+          <nav aria-label="Informații legale" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {LEGAL_LINKS.map(([href, label]) => (
+              <Link key={href} href={href} className="hover:underline">
+                {label}
+              </Link>
+            ))}
+          </nav>
+          <p className="text-xs text-muted">
+            © {new Date().getFullYear()} {seller.legalName} · CUI {seller.cui} · {seller.regCom} · {seller.address}, {seller.city}
+            , jud. {seller.county} · {seller.email} · Prețuri în RON
+          </p>
+        </div>
+        <AnpcBadges />
+      </div>
+    </div>
   );
 }
 
@@ -205,6 +235,7 @@ export function BranchShell({ atelier, children }: { atelier: Atelier; children:
       <main className="flex-1">{children}</main>
       <SiteFooter atelier={atelier} />
       <CartDrawer />
+      <CookieNotice />
     </div>
   );
 }
