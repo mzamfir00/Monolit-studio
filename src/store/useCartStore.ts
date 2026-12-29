@@ -37,6 +37,8 @@ interface CartState {
   removeItem: (id: string) => void;
   /** Sets an accessory's quantity; 0 removes it. */
   setAddon: (code: AddonCode, quantity: number) => void;
+  /** Replaces the price snapshot of every line with the server's current one (same order as `items`). */
+  reprice: (lines: Array<Pick<CartItem, "pricing" | "maxQuantity">>) => void;
   clear: () => void;
 }
 
@@ -86,6 +88,12 @@ export const useCartStore = create<CartState>()(
           else addons[code] = next;
           return { addons };
         }),
+      reprice: (lines) =>
+        set((state) =>
+          lines.length === state.items.length
+            ? { items: state.items.map((item, index) => ({ ...item, ...lines[index] })) }
+            : state,
+        ),
       clear: () => set({ items: [], addons: {} }),
     }),
     {

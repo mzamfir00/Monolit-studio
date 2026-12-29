@@ -273,17 +273,20 @@ export function CheckoutForm({
   account,
   stripeEnabled,
   simulationEnabled,
+  lockersEnabled,
   cancelledOrder,
 }: {
   account: CheckoutAccount | null;
   stripeEnabled: boolean;
   simulationEnabled: boolean;
+  lockersEnabled: boolean;
   cancelledOrder: string | null;
 }) {
   const hydrated = useHydrated();
   const items = useCartStore((state) => state.items);
   const addons = useCartStore((state) => state.addons);
   const openCart = useCartStore((state) => state.open);
+  const reprice = useCartStore((state) => state.reprice);
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("COURIER_STANDARD");
   const [customerType, setCustomerType] = useState<CustomerType>("INDIVIDUAL");
   const [sameShipping, setSameShipping] = useState(true);
@@ -321,6 +324,7 @@ export function CheckoutForm({
         window.location.assign(result.redirectUrl);
         return;
       }
+      if (result.repriced) reprice(result.repriced);
       setState(result);
       requestAnimationFrame(() => {
         const invalid = document.querySelector<HTMLElement>('[aria-invalid="true"]');
@@ -540,33 +544,35 @@ export function CheckoutForm({
                     ["COURIER_STANDARD", Truck],
                     ["LOCKER_EASYBOX", Box],
                   ] as const
-                ).map(([value, Icon]) => {
-                  const method = SHIPPING_METHODS[value];
-                  const fee = shippingFor(subtotal, value);
-                  return (
-                    <label
-                      key={value}
-                      className="flex cursor-pointer items-start gap-3 rounded-branch border border-line bg-bg px-4 py-3 transition-colors hover:border-line-strong has-checked:border-ink has-checked:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
-                    >
-                      <input
-                        type="radio"
-                        name="shippingMethod"
-                        value={value}
-                        checked={shippingMethod === value}
-                        onChange={() => setShippingMethod(value)}
-                        className="sr-only"
-                      />
-                      <Icon className="mt-0.5 size-5 shrink-0 text-metal" strokeWidth={1.5} aria-hidden="true" />
-                      <span className="grid flex-1 gap-0.5">
-                        <span className="flex items-baseline justify-between gap-3">
-                          <span className="font-medium">{method.label}</span>
-                          <span className="shrink-0 text-sm tabular-nums">{fee === 0 ? "Gratuit" : formatRon(fee)}</span>
+                )
+                  .filter(([value]) => lockersEnabled || value !== "LOCKER_EASYBOX")
+                  .map(([value, Icon]) => {
+                    const method = SHIPPING_METHODS[value];
+                    const fee = shippingFor(subtotal, value);
+                    return (
+                      <label
+                        key={value}
+                        className="flex cursor-pointer items-start gap-3 rounded-branch border border-line bg-bg px-4 py-3 transition-colors hover:border-line-strong has-checked:border-ink has-checked:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+                      >
+                        <input
+                          type="radio"
+                          name="shippingMethod"
+                          value={value}
+                          checked={shippingMethod === value}
+                          onChange={() => setShippingMethod(value)}
+                          className="sr-only"
+                        />
+                        <Icon className="mt-0.5 size-5 shrink-0 text-metal" strokeWidth={1.5} aria-hidden="true" />
+                        <span className="grid flex-1 gap-0.5">
+                          <span className="flex items-baseline justify-between gap-3">
+                            <span className="font-medium">{method.label}</span>
+                            <span className="shrink-0 text-sm tabular-nums">{fee === 0 ? "Gratuit" : formatRon(fee)}</span>
+                          </span>
+                          <span className="text-xs text-muted">{method.detail}</span>
                         </span>
-                        <span className="text-xs text-muted">{method.detail}</span>
-                      </span>
-                    </label>
-                  );
-                })}
+                      </label>
+                    );
+                  })}
               </div>
               {locker ? (
                 <LockerPicker error={errors.lockerId} initialCounty={account?.county} />

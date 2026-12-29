@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/prisma";
+import { isLivePayments } from "@/lib/server/payments";
 import { mockInvoicing } from "./mock";
 import { smartbill, smartbillConfigured } from "./smartbill";
 import { invoiceOrderInclude, type InvoiceProvider, type OrderWithItems } from "./types";
@@ -13,16 +14,24 @@ export { invoicePath } from "./types";
 export function invoicingFor(order: Pick<OrderWithItems, "isSimulated" | "invoiceProvider">): InvoiceProvider {
   if (order.invoiceProvider === "mock" || order.isSimulated) return mockInvoicing;
   if (order.invoiceProvider === "smartbill") return smartbill;
-  return process.env.INVOICING_MOCK_MODE === "true" || !smartbillConfigured() ? mockInvoicing : smartbill;
+  return (process.env.INVOICING_MOCK_MODE === "true" && !isLivePayments()) || !smartbillConfigured() ? mockInvoicing : smartbill;
 }
+
+const NOT_CONFIGURED = "SmartBill nu este configurat (SMARTBILL_*), iar comanda este plătită real.";
 
 const CLAIM_TTL_MS = 10 * 60 * 1000;
 
 /**
  * Issues the invoice of a paid order exactly once. A claim on the row stops the Stripe webhook and the success page
  * from issuing two; a failed attempt records the error and releases the claim so it can be retried from the admin.
+ * With live payments a missing SmartBill leaves the order without an invoice instead of handing a paying customer a
+ * test one; no error is stored, so the daily job issues it once SmartBill is configured.
  */
 export async function issueInvoice(orderId: string): Promise<{ ok: true } | { error: string }> {
+  if (isLivePayments() && !smartbillConfigured()) {
+    const order = await db().order.findUnique({ where: { id: orderId }, select: { isSimulated: true, invoiceNumber: true } });
+    if (order && !order.isSimulated && !order.invoiceNumber) return { error: NOT_CONFIGURED };
+  }
   const { count } = await db().order.updateMany({
     where: {
       id: orderId,

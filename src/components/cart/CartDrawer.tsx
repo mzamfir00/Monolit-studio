@@ -84,39 +84,52 @@ function CartLine({ item, onNavigate }: { item: CartItem; onNavigate: () => void
  * each line carries a badge themed in the branch it came from and its full engraving brief.
  */
 export function CartDrawer() {
+  const isOpen = useCartStore((state) => state.isOpen);
+  return isOpen ? <CartDialog /> : null;
+}
+
+/**
+ * A native modal dialog: focus stays inside, the page behind is inert, and closing returns focus to the opener.
+ * It clips rather than hides its overflow: a hidden box can still be scrolled, and focusing the close button while
+ * the panel slides in would scroll it sideways.
+ */
+function CartDialog() {
   const hydrated = useHydrated();
   const items = useCartStore((state) => state.items);
   const addons = useCartStore((state) => state.addons);
-  const isOpen = useCartStore((state) => state.isOpen);
   const close = useCartStore((state) => state.close);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
+    const dialog = dialogRef.current;
+    const opener = document.activeElement as HTMLElement | null;
     const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", onKey);
+    if (dialog && !dialog.open) dialog.showModal();
     closeRef.current?.focus();
+    document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = overflow;
-      document.removeEventListener("keydown", onKey);
+      dialog?.close();
+      opener?.focus({ preventScroll: true });
     };
-  }, [isOpen, close]);
+  }, []);
 
-  if (!isOpen) return null;
   const lines = hydrated ? items : [];
   const pieces = lines.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="fixed inset-0 z-50">
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="cart-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-clip bg-transparent p-0 text-ink backdrop:bg-transparent"
+    >
       <div className="absolute inset-0 animate-fade-in bg-black/40 backdrop-blur-[2px]" onClick={close} aria-hidden="true" />
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="cart-title"
-        className="absolute inset-y-0 right-0 flex w-full max-w-lg animate-drawer-in flex-col border-l border-line bg-bg text-ink shadow-2xl"
-      >
+      <aside className="absolute inset-y-0 right-0 flex w-full max-w-lg animate-drawer-in flex-col border-l border-line bg-bg text-ink shadow-2xl">
         <header className="flex items-center justify-between border-b border-line px-6 py-5">
           <div>
             <h2 id="cart-title" className="display text-2xl">
@@ -162,7 +175,7 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="flex-1 overflow-x-hidden overflow-y-auto px-6">
+            <div className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6">
               <ul className="divide-y divide-line">
                 {lines.map((item) => (
                   <CartLine key={item.id} item={item} onNavigate={close} />
@@ -187,6 +200,6 @@ export function CartDrawer() {
           </>
         )}
       </aside>
-    </div>
+    </dialog>
   );
 }

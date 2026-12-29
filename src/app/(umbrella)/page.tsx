@@ -169,7 +169,7 @@ function Machines() {
             return (
               <li key={key} className="grid content-start gap-4 rounded-branch-lg border border-line bg-bg p-7">
                 <div className="flex items-baseline justify-between">
-                  <span className="display text-5xl text-metal">0{index + 1}</span>
+                  <span className="display text-5xl text-metal-text">0{index + 1}</span>
                   <span className="eyebrow text-muted">{machine.shortLabel}</span>
                 </div>
                 <h3 className="display text-2xl">{machine.role}</h3>

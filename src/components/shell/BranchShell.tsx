@@ -230,9 +230,17 @@ function LegalBar() {
 export function BranchShell({ atelier, children }: { atelier: Atelier; children: ReactNode }) {
   return (
     <div data-branch={atelier} className="branch-shell flex min-h-dvh flex-col">
+      <a
+        href="#continut"
+        className="sr-only z-50 bg-ink px-4 py-3 text-sm text-bg focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Sari la conținut
+      </a>
       <AtelierSwitcher current={atelier} />
       <Masthead atelier={atelier} />
-      <main className="flex-1">{children}</main>
+      <main id="continut" tabIndex={-1} className="flex-1 outline-none">
+        {children}
+      </main>
       <SiteFooter atelier={atelier} />
       <CartDrawer />
       <CookieNotice />

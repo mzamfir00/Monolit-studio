@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Ruler, X } from "lucide-react";
 import { cn } from "@/lib/format";
 import type { Branch, ProductVisualKey } from "@/lib/types";
@@ -267,11 +267,16 @@ const INTRO: Record<Branch, string> = {
 /** Trigger + native modal dialog; themed by the atelier around it. */
 export function SizeGuideModal({ product, className }: { product: SizeGuideProduct; className?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // The drawings are only built once someone opens the guide.
+  const [opened, setOpened] = useState(false);
   return (
     <>
       <button
         type="button"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          setOpened(true);
+          dialog.current?.showModal();
+        }}
         className={cn("flex w-fit items-center gap-2 text-sm underline-offset-4 hover:underline", className)}
       >
         <Ruler className="size-4 text-metal" aria-hidden="true" />
@@ -305,13 +310,14 @@ export function SizeGuideModal({ product, className }: { product: SizeGuideProdu
               <X className="size-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </header>
-          {product.branch === "pet" ? (
-            <PetGuide product={product} />
-          ) : product.branch === "jewelry" ? (
-            <JewelryGuide product={product} />
-          ) : (
-            <CardComparison product={product} />
-          )}
+          {opened &&
+            (product.branch === "pet" ? (
+              <PetGuide product={product} />
+            ) : product.branch === "jewelry" ? (
+              <JewelryGuide product={product} />
+            ) : (
+              <CardComparison product={product} />
+            ))}
         </div>
       </dialog>
     </>

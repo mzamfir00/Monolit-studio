@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "./CheckoutForm";
 import { displayPhone } from "@/lib/account";
+import { lockersAvailable } from "@/lib/courier";
 import { currentCustomer } from "@/lib/server/customer-auth";
 import { isPaymentSimulationEnabled, isStripeEnabled } from "@/lib/server/payments";
 
@@ -27,6 +28,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       }
       stripeEnabled={isStripeEnabled()}
       simulationEnabled={isPaymentSimulationEnabled()}
+      lockersEnabled={lockersAvailable()}
       cancelledOrder={typeof anulat === "string" ? anulat.slice(0, 20) : null}
     />
   );

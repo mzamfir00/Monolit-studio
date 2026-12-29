@@ -22,7 +22,7 @@ const displayPrice = (product: CatalogProduct) => formatRon(hasTiers(product) ? 
 function PetProductCard({ product }: CardProps) {
   return (
     <Link href={productHref(product)} className="group block h-full">
-      <article className="flex h-full flex-col rounded-3xl border border-accent/15 bg-panel p-3 shadow-sm transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-xl">
+      <article className="flex h-full flex-col rounded-3xl border border-accent/15 bg-panel p-3 shadow-sm transition-[translate,box-shadow] duration-300 group-hover:-translate-y-1.5 group-hover:shadow-xl">
         <div className="relative overflow-hidden rounded-2xl bg-surface">
           <ProductVisual
             product={product}
@@ -80,7 +80,7 @@ function JewelryProductCard({ product }: CardProps) {
       </p>
       <h3 className="display mt-3 text-xl leading-snug">{product.name}</h3>
       <p className="mt-2 text-sm tracking-wide text-muted">{displayPrice(product)}</p>
-      <span className="mt-4 inline-block border-b-[0.5px] border-ink pb-1 text-[10px] uppercase tracking-[0.25em] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span className="mt-4 inline-block border-b-[0.5px] border-ink pb-1 text-[10px] uppercase tracking-[0.25em] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
         Configurează piesa ⟶
       </span>
     </Link>

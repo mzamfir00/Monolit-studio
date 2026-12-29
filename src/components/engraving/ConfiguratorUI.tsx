@@ -132,7 +132,7 @@ export function Toggle({
       >
         <span
           className={cn(
-            "absolute top-1/2 size-4 -translate-y-1/2 rounded-full transition-all",
+            "absolute top-1/2 size-4 -translate-y-1/2 rounded-full transition-[left,background-color]",
             checked ? "left-[1.4rem] bg-accent-ink" : "left-1 bg-muted",
           )}
         />

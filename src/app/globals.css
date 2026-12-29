@@ -46,13 +46,12 @@
   --animate-drawer-in: drawer-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-fade-in: fade-in 0.3s ease-out both;
 
+  /* No fade: hero text is the page's largest paint and must be visible in the first frame. */
   @keyframes rise {
     from {
-      opacity: 0;
       transform: translateY(14px);
     }
     to {
-      opacity: 1;
       transform: none;
     }
   }
@@ -101,7 +100,9 @@
   --b-display-style: normal;
   --b-display-stretch: normal;
   --b-display-fvs: normal;
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Sample engravings in the product drawings. */
+  --b-font-engraving: var(--b-font-display);
+  --grain: url("./grain.png"); /* fractal noise at 6 %, rendered once: a live feTurbulence tile costs phones ~1 s */
 }
 
 /* 1 · MAISON GRAVURE — heritage European engraving studio */
@@ -293,7 +294,8 @@
   --b-accent-ink: #f7f6f2;
   --b-metal: #8c5a32;
   --b-metal-text: #7a4c28;
-  --b-font-display: var(--font-archivo), "Archivo", system-ui, sans-serif;
+  --b-font-display: var(--font-archivo-expanded), "Archivo", system-ui, sans-serif;
+  --b-font-engraving: var(--font-archivo), "Archivo", system-ui, sans-serif;
   --b-font-sans: var(--font-archivo), "Archivo", system-ui, sans-serif;
   --b-font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
   --b-radius: 0;
@@ -358,6 +360,15 @@ html:has(.branch-shell[data-branch="corporate"]) {
     background: color-mix(in srgb, var(--b-metal, #b5945b) 35%, transparent);
   }
 
+  a,
+  button,
+  input,
+  select,
+  summary,
+  label {
+    touch-action: manipulation;
+  }
+
   :focus-visible {
     outline: 2px solid var(--b-accent, currentColor);
     outline-offset: 3px;
@@ -365,6 +376,13 @@ html:has(.branch-shell[data-branch="corporate"]) {
 
   [data-branch="jewelry"] :focus-visible {
     outline-color: var(--b-ink);
+  }
+}
+
+/* The cookie notice stays clear of the product page's fixed price bar (unlayered, so it beats the bottom-3 utility). */
+@media (width < 64rem) {
+  body:has(.cfg-mobilebar) .cookie-notice {
+    bottom: 5.75rem;
   }
 }
 

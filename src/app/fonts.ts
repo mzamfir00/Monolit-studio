@@ -1,95 +1,112 @@
-import {
-  Archivo,
-  Bodoni_Moda,
-  Cinzel,
-  Cormorant_Garamond,
-  EB_Garamond,
-  Fraunces,
-  Great_Vibes,
-  IBM_Plex_Mono,
-  Inter,
-  JetBrains_Mono,
-  Montserrat,
-  Plus_Jakarta_Sans,
-  Space_Grotesk,
-} from "next/font/google";
+import { Cinzel, EB_Garamond, Great_Vibes, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 
-// latin-ext carries ă â î ș ț. Every family is exposed as a CSS variable on <html> so any element can
-// opt into any atelier's typography through `data-branch`; only the umbrella pair is preloaded.
+// Every family is exposed as a CSS variable on <html>, so any element can opt into any atelier's typography
+// through `data-branch`. The atelier faces are trimmed files (scripts/fetch-fonts.mjs): only the weights and axis
+// values the design uses, and only the letters Romanian copy needs. Nothing is preloaded: the root layout is
+// shared, so a preload would push one atelier's fonts, at top priority, onto pages that never show them. Text
+// paints at once in a metric-matched fallback and swaps.
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500", "600"],
-  style: ["normal", "italic"],
+const cormorant = localFont({
+  src: [
+    { path: "../../assets/fonts/cormorant-garamond-500.woff2", weight: "500", style: "normal" },
+    { path: "../../assets/fonts/cormorant-garamond-italic-500.woff2", weight: "500", style: "italic" },
+  ],
   variable: "--font-cormorant",
+  adjustFontFallback: "Times New Roman",
   display: "swap",
+  preload: false,
 });
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "latin-ext"],
+const jakarta = localFont({
+  src: "../../assets/fonts/plus-jakarta-sans.woff2",
+  weight: "400 700",
   variable: "--font-jakarta",
   display: "swap",
+  preload: false,
 });
 
-const fraunces = Fraunces({
-  subsets: ["latin", "latin-ext"],
-  axes: ["SOFT", "WONK", "opsz"],
-  style: ["normal", "italic"],
+const fraunces = localFont({
+  src: [
+    { path: "../../assets/fonts/fraunces-400.woff2", weight: "400", style: "normal" },
+    { path: "../../assets/fonts/fraunces-italic-400.woff2", weight: "400", style: "italic" },
+    { path: "../../assets/fonts/fraunces-wordmark-italic-500.woff2", weight: "500", style: "italic" },
+  ],
   variable: "--font-fraunces",
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   preload: false,
 });
 
-const bodoni = Bodoni_Moda({
-  subsets: ["latin", "latin-ext"],
-  axes: ["opsz"],
-  style: ["normal", "italic"],
+const bodoni = localFont({
+  src: [
+    { path: "../../assets/fonts/bodoni-moda-400.woff2", weight: "400", style: "normal" },
+    { path: "../../assets/fonts/bodoni-moda-italic-400.woff2", weight: "400", style: "italic" },
+  ],
   variable: "--font-bodoni",
+  adjustFontFallback: "Times New Roman",
   display: "swap",
   preload: false,
 });
 
-const inter = Inter({
-  subsets: ["latin", "latin-ext"],
+const inter = localFont({
+  src: "../../assets/fonts/inter.woff2",
+  weight: "400 700",
   variable: "--font-inter",
   display: "swap",
   preload: false,
 });
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin", "latin-ext"],
+const spaceGrotesk = localFont({
+  src: "../../assets/fonts/space-grotesk.woff2",
+  weight: "400 700",
   variable: "--font-space-grotesk",
   display: "swap",
   preload: false,
 });
 
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin", "latin-ext"],
+const jetbrains = localFont({
+  src: "../../assets/fonts/jetbrains-mono.woff2",
+  weight: "400 700",
   variable: "--font-jetbrains",
   display: "swap",
   preload: false,
 });
 
-const archivo = Archivo({
-  subsets: ["latin", "latin-ext"],
-  axes: ["wdth"],
+const archivo = localFont({
+  src: "../../assets/fonts/archivo.woff2",
+  weight: "400 700",
   variable: "--font-archivo",
   display: "swap",
   preload: false,
 });
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
+/** Archivo at 125 % width, bold: the Bespoke headlines and wordmark. */
+const archivoExpanded = localFont({
+  src: "../../assets/fonts/archivo-expanded-700.woff2",
+  weight: "700",
+  variable: "--font-archivo-expanded",
+  display: "swap",
+  preload: false,
+});
+
+const plexMono = localFont({
+  src: [
+    { path: "../../assets/fonts/ibm-plex-mono-400.woff2", weight: "400", style: "normal" },
+    { path: "../../assets/fonts/ibm-plex-mono-500.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-plex-mono",
   display: "swap",
   preload: false,
 });
 
-// Engraving typefaces offered in the configurator (see ENGRAVING_FONTS in src/lib/engraving.ts).
+// Engraving typefaces offered in the configurator (see ENGRAVING_FONTS in src/lib/engraving.ts). Customers type
+// any name into these, so they keep the full latin-ext set (downloaded only when such a letter is used). One
+// weight: the 500 the preview draws engraved text in.
 
 const ebGaramond = EB_Garamond({
   subsets: ["latin", "latin-ext"],
+  weight: "500",
   variable: "--font-eb-garamond",
   display: "swap",
   preload: false,
@@ -105,6 +122,7 @@ const greatVibes = Great_Vibes({
 
 const montserrat = Montserrat({
   subsets: ["latin", "latin-ext"],
+  weight: "500",
   variable: "--font-montserrat",
   display: "swap",
   preload: false,
@@ -112,6 +130,7 @@ const montserrat = Montserrat({
 
 const cinzel = Cinzel({
   subsets: ["latin", "latin-ext"],
+  weight: "500",
   variable: "--font-cinzel",
   display: "swap",
   preload: false,
@@ -126,6 +145,7 @@ export const fontVariables = [
   spaceGrotesk,
   jetbrains,
   archivo,
+  archivoExpanded,
   plexMono,
   ebGaramond,
   greatVibes,

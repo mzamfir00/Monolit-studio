@@ -73,7 +73,7 @@ export function AtelierSelector({ entries }: { entries: AtelierEntry[] }) {
                   data-branch={entry.key}
                   className={cn(
                     "wordmark block truncate text-xl transition-opacity sm:text-2xl",
-                    !selected && "opacity-55 group-hover:opacity-90",
+                    !selected && "opacity-75 group-hover:opacity-90",
                   )}
                 >
                   {entry.name}
@@ -84,7 +84,7 @@ export function AtelierSelector({ entries }: { entries: AtelierEntry[] }) {
                 aria-hidden="true"
                 strokeWidth={1.5}
                 className={cn(
-                  "size-5 transition-all duration-300",
+                  "size-5 transition-[translate,opacity] duration-300",
                   selected ? "translate-x-0 opacity-100" : "-translate-x-2 opacity-0",
                 )}
               />

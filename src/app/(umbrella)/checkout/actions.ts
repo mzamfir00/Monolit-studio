@@ -12,9 +12,17 @@ import {
   registrationAllowed,
   rememberAddress,
 } from "@/lib/server/customers";
-import { CheckoutError, attachCheckoutSession, cancelPendingOrder, createPendingOrder, markOrderPaid } from "@/lib/server/orders";
+import {
+  CheckoutError,
+  StaleCartError,
+  attachCheckoutSession,
+  cancelPendingOrder,
+  createPendingOrder,
+  markOrderPaid,
+} from "@/lib/server/orders";
 import { isPaymentSimulationEnabled, isStripeEnabled } from "@/lib/server/payments";
-import { findLocker } from "@/lib/courier";
+import { findLocker, lockersAvailable } from "@/lib/courier";
+import type { LinePricing } from "@/lib/pricing";
 import { invalidateCatalog } from "@/lib/server/catalog";
 import { afterOrderPaid } from "@/lib/server/fulfilment";
 import { clientAddress, requestOrigin } from "@/lib/server/request-origin";
@@ -23,6 +31,8 @@ import { createCheckoutSession } from "@/lib/server/stripe-checkout";
 export interface CheckoutState {
   errors?: CheckoutErrors;
   formError?: string;
+  /** Current price and stock of every cart line (in order), when the cart held older prices. */
+  repriced?: Array<{ pricing: LinePricing; maxQuantity: number }>;
   /** Hosted Stripe Checkout page; the browser navigates there itself. */
   redirectUrl?: string;
 }
@@ -63,6 +73,7 @@ export async function placeOrder(formData: FormData): Promise<CheckoutState> {
   // The easybox must exist at the courier; its address becomes the delivery address.
   let locker = null;
   if (customer.lockerId) {
+    if (!lockersAvailable()) return { formError: "Livrarea în easybox nu este activă încă. Alege livrarea prin curier." };
     try {
       locker = await findLocker(customer.lockerId);
     } catch (error) {
@@ -100,6 +111,7 @@ export async function placeOrder(formData: FormData): Promise<CheckoutState> {
       locker,
     });
   } catch (error) {
+    if (error instanceof StaleCartError) return { formError: error.message, repriced: error.lines };
     if (error instanceof CheckoutError) return { formError: error.message };
     console.error("Order creation failed", error);
     return { formError: "Nu am putut înregistra comanda. Încearcă din nou în câteva momente." };

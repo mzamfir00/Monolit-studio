@@ -100,7 +100,7 @@ function EngravedText({
   box,
   lines,
   metal,
-  fontFamily = "var(--b-font-display)",
+  fontFamily = "var(--b-font-engraving)",
   uppercase = false,
 }: {
   box: Box;

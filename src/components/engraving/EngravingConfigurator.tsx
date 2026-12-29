@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Check, Gift, Minus, PenTool, Plus, ShoppingBag } from "lucide-react";
 import { ProductVisual, finishTint, type VisualEngraving } from "@/components/product/ProductVisual";
+import { QuantityInput } from "@/components/ui/QuantityInput";
 import {
   DEFAULT_FONT,
   ENGRAVING_FONTS,
@@ -92,7 +93,16 @@ function LineInputs({
               autoComplete="off"
               spellCheck={false}
               aria-describedby={`${id}-count`}
+              enterKeyHint={index < lines.length - 1 ? "next" : "done"}
               onFocus={onFocus}
+              onKeyDown={(event) => {
+                // Enter moves on to the next line; it must not put a half-written engraving in the cart.
+                if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                event.preventDefault();
+                const next = document.getElementById(`${side}-line-${index + 1}`);
+                if (next) next.focus();
+                else event.currentTarget.blur();
+              }}
               onChange={(event) => onChange(index, sanitizeLine(event.target.value, maxChars))}
               style={{ fontFamily, textTransform: uppercase ? "uppercase" : undefined }}
               className="cfg-input h-12 w-full rounded-branch border border-line-strong bg-bg px-4 text-lg text-ink placeholder:font-sans placeholder:text-sm placeholder:normal-case placeholder:text-muted"
@@ -504,14 +514,11 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
                   >
                     <Minus className="size-4" aria-hidden="true" />
                   </button>
-                  <input
+                  <QuantityInput
                     id="quantity"
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
                     max={maxQuantity}
                     value={quantity}
-                    onChange={(event) => setClampedQuantity(Number(event.target.value))}
+                    onChange={setClampedQuantity}
                     className="h-11 w-16 [appearance:textfield] bg-transparent text-center font-mono tabular-nums text-ink [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   />
                   <button

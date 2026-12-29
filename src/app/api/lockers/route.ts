@@ -1,5 +1,5 @@
 import { COUNTIES } from "@/lib/checkout";
-import { searchLockers } from "@/lib/courier";
+import { lockersAvailable, searchLockers } from "@/lib/courier";
 
 // Checkout's easybox picker: lockers filtered by county and free text (city, street, locker name).
 
@@ -7,6 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  if (!lockersAvailable()) return Response.json({ error: "Livrarea în easybox nu este activă încă." }, { status: 503 });
   const params = new URL(request.url).searchParams;
   const county = params.get("judet") ?? "";
   const query = (params.get("q") ?? "").slice(0, 80);

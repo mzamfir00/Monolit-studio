@@ -20,6 +20,7 @@ import { getSymbol } from "@/lib/symbols";
 import { ENGRAVING_METHODS, MACHINES } from "@/lib/workshop";
 import { company } from "./company";
 import { isEmailConfigured, sendEmail } from "./email";
+import { isLivePayments } from "./payments";
 
 // The four transactional e-mails of an order. Each goes out at most once: a timestamp on the order is claimed
 // atomically before sending and released if the send fails, so the webhook, the success page and the cron can
@@ -230,6 +231,8 @@ export type SendResult = { ok: true; sent: boolean; logged?: boolean } | { error
  * or (review) the customer opted out.
  */
 export async function sendOrderEmail(orderId: string, kind: OrderEmail): Promise<SendResult> {
+  // A paying customer's e-mail must not be ticked off as sent when it only reached the log.
+  if (!isEmailConfigured() && isLivePayments()) return { error: "Resend nu este configurat (RESEND_API_KEY, EMAIL_FROM)." };
   const field = SENT_AT[kind];
   const { count } = await db().order.updateMany({
     where: { id: orderId, [field]: null, ...READY[kind] },

@@ -7,7 +7,7 @@ import type { CheckoutLine, CustomerDetails } from "@/lib/checkout";
 import { charCount, sanitizeLine, validateEngraving } from "@/lib/engraving";
 import { formatRon } from "@/lib/format";
 import type { Locker } from "@/lib/courier/types";
-import { linePricing, quoteLine, shippingFor, type LineQuote } from "@/lib/pricing";
+import { linePricing, quoteLine, shippingFor, type LinePricing, type LineQuote } from "@/lib/pricing";
 import { db } from "@/lib/prisma";
 import type { CatalogProduct, ShippingMethod } from "@/lib/types";
 import { WORKFLOW_STEPS, machineForBranch } from "@/lib/workshop";
@@ -39,6 +39,16 @@ export interface PendingOrder {
 }
 
 export class CheckoutError extends Error {}
+
+/** The cart was priced from an older catalogue; carries the current price of every line, in cart order. */
+export class StaleCartError extends CheckoutError {
+  constructor(
+    message: string,
+    readonly lines: Array<{ pricing: LinePricing; maxQuantity: number }>,
+  ) {
+    super(message);
+  }
+}
 
 // No 0/O/1/I, so numbers survive being read out over the phone.
 const ORDER_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -125,8 +135,12 @@ export async function createPendingOrder(
     : customer.shipping;
   if (totalBani !== expectedTotalBani) {
     // The cart's price snapshot is out of date (catalogue changed since the items were added).
-    throw new CheckoutError(
-      `Prețurile din atelier s-au actualizat: totalul corect este ${formatRon(totalBani)}. Elimină și readaugă piesele din coș pentru a vedea noile prețuri.`,
+    throw new StaleCartError(
+      `Prețurile din atelier s-au actualizat între timp. Am refăcut totalul: ${formatRon(totalBani)}. Verifică-l și confirmă din nou.`,
+      priced.map((line) => ({
+        pricing: linePricing(line.product, line.engraving),
+        maxQuantity: line.product.stockQuantity,
+      })),
     );
   }
   const accessToken = randomBytes(24).toString("base64url");

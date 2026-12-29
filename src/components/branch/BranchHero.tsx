@@ -163,7 +163,12 @@ function VaultHero({ branch, product }: HeroProps) {
   return (
     <section className="relative border-b border-line">
       <div className="border-b border-line bg-bg/85 backdrop-blur">
-        <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-5 overflow-x-auto px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] sm:px-6">
+        <div
+          role="group"
+          aria-label="Date tehnice"
+          tabIndex={0}
+          className="no-scrollbar mx-auto flex max-w-7xl items-center gap-5 overflow-x-auto px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] sm:px-6"
+        >
           <span className="flex shrink-0 items-center gap-2 text-accent">
             <span aria-hidden="true" className="size-1.5 animate-blink rounded-full bg-accent" />
             Online
@@ -304,7 +309,7 @@ function CorporateHero({ branch, product }: HeroProps) {
               ))}
             </dl>
             <p className="flex-1 bg-ink p-6 text-panel">
-              <span className="block font-mono text-[11px] uppercase tracking-[0.12em] opacity-70">Capacitate flotă</span>
+              <span className="block font-mono text-[11px] uppercase tracking-[0.12em] opacity-90">Capacitate flotă</span>
               <span className="mt-1 block text-lg font-semibold">3 × Gravograph M20 în paralel</span>
             </p>
           </div>

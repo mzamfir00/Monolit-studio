@@ -4,3 +4,5 @@ node_modules
 prisma/migrations
 package-lock.json
 CLAUDE.md
+# Third-party skills, kept as published
+.claude/skills

@@ -77,7 +77,12 @@ const BAR: Record<Atelier, BarStyle> = {
 export function AtelierSwitcher({ current }: { current: Atelier }) {
   const style = BAR[current];
   return (
-    <div data-branch={current} className={cn("sticky top-0 z-40 text-ink", style.bar)}>
+    <div
+      role="region"
+      aria-label="Bara atelierelor"
+      data-branch={current}
+      className={cn("sticky top-0 z-40 text-ink", style.bar)}
+    >
       <div className="mx-auto flex h-12 max-w-7xl items-center gap-3 pl-2 pr-3 sm:pl-4 sm:pr-6">
         <span className={cn("hidden shrink-0 pl-2 lg:block", style.label)}>Atelierele</span>
         <SwitcherNav>

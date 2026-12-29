@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "@/lib/prisma";
+import { isLivePayments } from "@/lib/server/payments";
 import type { CourierAdapter } from "./adapter";
 import { mockCourier } from "./mock";
 import { sameday, samedayConfigured } from "./sameday";
@@ -12,6 +13,9 @@ import type { LockerSearch, LockerSearchResult, ShipmentRequest } from "./types"
 export const PARCEL = { weightKg: 0.3, contents: "Accesorii metalice gravate" } as const;
 
 export const courierMockMode = () => process.env.COURIER_MOCK_MODE === "true" || !samedayConfigured();
+
+/** Easybox delivery is offered only with real lockers, or while no real payment can be taken. */
+export const lockersAvailable = () => !courierMockMode() || !isLivePayments();
 
 /** The courier serving the storefront (locker list and new AWBs). */
 export const courier = (): CourierAdapter => (courierMockMode() ? mockCourier : sameday);
@@ -31,7 +35,7 @@ export async function searchLockers(search: LockerSearch): Promise<LockerSearchR
   return { lockers: lockers.slice(0, MAX_RESULTS), mock: adapter.name === "mock" };
 }
 
-export const findLocker = (id: string) => courier().getLocker(id);
+export const findLocker = async (id: string) => (lockersAvailable() ? courier().getLocker(id) : null);
 
 const shipmentSelect = {
   id: true,
@@ -86,6 +90,9 @@ export async function generateAwb(orderId: string) {
   if (order.awbNumber) throw new CourierError("Comanda are deja un AWB.");
   if (order.shippingMethod === "LOCKER_EASYBOX" && !order.lockerId) throw new CourierError("Comanda nu are un easybox ales.");
   const adapter = adapterFor(order);
+  if (adapter.name === "mock" && !order.isSimulated && isLivePayments()) {
+    throw new CourierError("Sameday nu este configurat (SAMEDAY_*). Introdu manual AWB-ul de la curier.");
+  }
   const awb = await adapter.createAwb(shipmentRequest(order));
   const { count } = await db().order.updateMany({
     where: { id: orderId, status: "PACKAGING", awbNumber: null },

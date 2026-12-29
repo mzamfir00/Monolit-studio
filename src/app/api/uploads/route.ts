@@ -1,12 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { clientAddress } from "@/lib/server/request-origin";
 import { saveSketch } from "@/lib/server/sketches";
+import { createThrottle } from "@/lib/server/throttle";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB, UPLOAD_FORMATS_LABEL } from "@/lib/uploads";
 
 // Customer sketches and logos for vectorisation. Files are stored privately in the database and never served
 // back from this route; only the admin portal downloads them (GET /api/admin/uploads/[id]).
 
 export const runtime = "nodejs";
+
+/** Files land in the database, so an anonymous visitor may not fill it. */
+const allowUpload = createThrottle(20, 10 * 60 * 1000);
 
 interface Kind {
   ext: string;
@@ -42,6 +47,8 @@ const TOO_LARGE = `Fișierul depășește ${MAX_UPLOAD_MB} MB.`;
 export async function POST(request: Request) {
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > MAX_UPLOAD_BYTES + 64 * 1024) return fail(413, TOO_LARGE);
+
+  if (!allowUpload(await clientAddress())) return fail(429, "Prea multe fișiere încărcate. Încearcă din nou în câteva minute.");
 
   let form: FormData;
   try {

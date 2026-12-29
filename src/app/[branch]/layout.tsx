@@ -8,10 +8,10 @@ import { BRANCHES, type Branch } from "@/lib/types";
 type Params = Promise<{ branch: string }>;
 
 const THEME_COLORS: Record<Branch, string> = {
-  pet: "#f4efe6",
-  jewelry: "#fcfcfa",
-  vault: "#121316",
-  corporate: "#edeeeb",
+  pet: "#f3ede2",
+  jewelry: "#faf9f6",
+  vault: "#0b0c0e",
+  corporate: "#e8e6e1",
 };
 
 export const dynamicParams = false;

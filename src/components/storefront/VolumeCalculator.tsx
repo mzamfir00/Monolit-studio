@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { Minus, Plus } from "lucide-react";
+import { QuantityInput } from "@/components/ui/QuantityInput";
 import { cn, formatRon } from "@/lib/format";
 import type { VolumeTier } from "@/lib/types";
 
@@ -65,14 +66,11 @@ export function VolumeCalculator({ products }: { products: VolumeProduct[] }) {
             >
               <Minus className="size-4" aria-hidden="true" />
             </button>
-            <input
+            <QuantityInput
               id={`${ids}-qty`}
-              type="number"
-              inputMode="numeric"
-              min={1}
               max={MAX_QUANTITY}
               value={quantity}
-              onChange={(event) => setClamped(Number(event.target.value))}
+              onChange={setClamped}
               className="h-12 w-28 border border-line-strong bg-bg text-center font-mono text-lg tabular-nums text-ink"
             />
             <button
@@ -133,11 +131,11 @@ export function VolumeCalculator({ products }: { products: VolumeProduct[] }) {
       <div className="grid content-between gap-10 bg-accent p-6 text-accent-ink sm:p-9 lg:col-span-5" aria-live="polite">
         <div className="grid gap-6">
           <div>
-            <p className="eyebrow opacity-70">Preț unitar</p>
+            <p className="eyebrow opacity-90">Preț unitar</p>
             <p className="display mt-2 text-4xl">{formatRon(unitBani)}</p>
           </div>
           <div>
-            <p className="eyebrow opacity-70">Total estimativ · {quantity} buc.</p>
+            <p className="eyebrow opacity-90">Total estimativ · {quantity} buc.</p>
             <p className="display mt-2 text-5xl">{formatRon(unitBani * quantity)}</p>
           </div>
           {savedBani > 0 && (
@@ -146,7 +144,7 @@ export function VolumeCalculator({ products }: { products: VolumeProduct[] }) {
             </p>
           )}
         </div>
-        <p className="text-xs opacity-75">
+        <p className="text-xs opacity-90">
           Prețul include gravura pe față. Gravura pe verso, simbolurile și ambalajul cadou se adaugă în configurator. Factura se
           emite pe firmă, cu CUI și număr de Registrul Comerțului.
         </p>

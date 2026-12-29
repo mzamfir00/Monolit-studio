@@ -8,13 +8,16 @@ const secretKey = () => process.env.STRIPE_SECRET_KEY?.trim() || undefined;
 
 export const isStripeEnabled = () => Boolean(secretKey());
 
+/** Real money: test invoices, test lockers and unsent e-mails must never reach these customers. */
+export const isLivePayments = () => /^(sk|rk)_live_/.test(secretKey() ?? "");
+
 /**
  * Simulation is available in `next dev`, or when PAYMENT_SIMULATION=true, and never while a live Stripe key
  * is configured — so a forgotten flag cannot turn into free orders in production.
  */
 export function isPaymentSimulationEnabled(): boolean {
   const requested = process.env.NODE_ENV === "development" || process.env.PAYMENT_SIMULATION === "true";
-  return requested && !/^(sk|rk)_live_/.test(secretKey() ?? "");
+  return requested && !isLivePayments();
 }
 
 let client: Stripe | null = null;
