@@ -8,6 +8,7 @@ import { AnpcBadges } from "@/components/legal/AnpcBadges";
 import { CookieNotice } from "@/components/legal/CookieNotice";
 import { company } from "@/lib/server/company";
 import { AtelierSwitcher } from "./AtelierSwitcher";
+import { MobileMenu } from "./MobileMenu";
 import { BranchMark } from "./BranchMark";
 
 function navFor(atelier: Atelier): Array<[href: string, label: string]> {
@@ -36,8 +37,8 @@ function Brand({ atelier, className }: { atelier: Atelier; className?: string })
     <Link href={config.href} className={cn("flex min-w-0 items-center gap-3", className)}>
       <BranchMark atelier={atelier} className="size-8 shrink-0 text-metal" />
       <span className="grid gap-1">
-        <span className="wordmark text-lg sm:text-xl">{config.name}</span>
-        <span className="eyebrow text-[10px] text-muted">{config.category}</span>
+        <span className="wordmark text-[clamp(0.8rem,4.3vw,1.125rem)] sm:text-xl">{config.name}</span>
+        <span className="eyebrow text-muted">{config.category}</span>
       </span>
     </Link>
   );
@@ -48,19 +49,26 @@ function Masthead({ atelier }: { atelier: Atelier }) {
   const config = ATELIERS[atelier];
   const links = navFor(atelier);
   const label = `Navigare ${config.name}`;
+  // Phones get the same links, plus the gift pages, behind one button.
+  const menu = (
+    <MobileMenu
+      label={label}
+      links={links.some(([href]) => href === "/cadouri") ? links : [...links, ["/cadouri", "Cadouri pe ocazii"]]}
+    />
+  );
 
   switch (atelier) {
     case "jewelry":
       // Centred couture masthead: mark, spaced wordmark, then a whisper of navigation.
       return (
         <header className="border-b-[0.5px] border-line">
-          <div className="mx-auto grid max-w-7xl justify-items-center gap-5 px-4 py-7 sm:px-6">
+          <div className="relative mx-auto grid max-w-7xl justify-items-center gap-5 px-4 py-6 sm:px-6 md:py-7">
             <Link href={config.href} className="grid justify-items-center gap-2.5">
               <BranchMark atelier={atelier} className="size-7 text-metal" />
-              <span className="wordmark text-xl sm:text-2xl">{config.name}</span>
-              <span className="text-[9px] uppercase tracking-[0.35em] text-muted">{config.category}</span>
+              <span className="wordmark text-[clamp(0.9rem,5vw,1.25rem)] sm:text-2xl">{config.name}</span>
+              <span className="text-xs uppercase tracking-[0.14em] text-muted">{config.category}</span>
             </Link>
-            <nav aria-label={label} className="hidden items-center gap-10 text-[10px] uppercase tracking-[0.3em] md:flex">
+            <nav aria-label={label} className="hidden items-center gap-10 text-xs uppercase tracking-[0.14em] md:flex">
               {links.map(([href, text]) => (
                 <Link
                   key={href}
@@ -71,6 +79,7 @@ function Masthead({ atelier }: { atelier: Atelier }) {
                 </Link>
               ))}
             </nav>
+            <div className="absolute right-4 top-1/2 -translate-y-1/2 md:hidden">{menu}</div>
           </div>
         </header>
       );
@@ -85,12 +94,13 @@ function Masthead({ atelier }: { atelier: Atelier }) {
                 <Link
                   key={href}
                   href={href}
-                  className="flex items-center border-r border-grid px-5 text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors first:border-l hover:bg-ink hover:text-panel"
+                  className="flex items-center border-r border-grid px-5 text-xs font-semibold uppercase tracking-[0.04em] transition-colors first:border-l hover:bg-ink hover:text-panel"
                 >
                   {text}
                 </Link>
               ))}
             </nav>
+            {menu}
           </div>
         </header>
       );
@@ -117,6 +127,7 @@ function Masthead({ atelier }: { atelier: Atelier }) {
                 </Link>
               ))}
             </nav>
+            {menu}
           </div>
           <div aria-hidden="true" className="picture-rail" />
         </header>
@@ -126,16 +137,14 @@ function Masthead({ atelier }: { atelier: Atelier }) {
         <header className="border-b border-line bg-bg/70">
           <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6">
             <Brand atelier={atelier} />
-            <nav
-              aria-label={label}
-              className="hidden items-center gap-7 font-mono text-[11px] uppercase tracking-[0.12em] md:flex"
-            >
-              {links.map(([href, text], index) => (
+            <nav aria-label={label} className="hidden items-center gap-7 font-mono text-xs uppercase tracking-[0.04em] md:flex">
+              {links.map(([href, text]) => (
                 <Link key={href} href={href} className="text-muted transition-colors hover:text-accent">
-                  <span className="text-accent">[{String(index + 1).padStart(2, "0")}]</span> {text}
+                  {text}
                 </Link>
               ))}
             </nav>
+            {menu}
           </div>
         </header>
       );
@@ -155,6 +164,7 @@ function Masthead({ atelier }: { atelier: Atelier }) {
                 </Link>
               ))}
             </nav>
+            {menu}
           </div>
         </header>
       );
@@ -170,6 +180,7 @@ function Masthead({ atelier }: { atelier: Atelier }) {
                 </Link>
               ))}
             </nav>
+            {menu}
           </div>
         </header>
       );

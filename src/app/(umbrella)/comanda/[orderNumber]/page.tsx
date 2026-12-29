@@ -12,7 +12,7 @@ import { SHIPPING_METHODS } from "@/lib/pricing";
 import { ORDER_NUMBER_PATTERN, findOrderForCustomer, type CustomerOrder } from "@/lib/server/orders";
 import { isPaymentSimulationEnabled, isStripeEnabled } from "@/lib/server/payments";
 import { refreshFromStripe } from "@/lib/server/stripe-checkout";
-import { MACHINES, ORDER_STATUS_LABELS, WORKFLOW_STEPS } from "@/lib/workshop";
+import { MACHINES, CUSTOMER_STATUS_LABELS, WORKFLOW_STEPS } from "@/lib/workshop";
 import { advanceOrder } from "./actions";
 import { OrderLive } from "./OrderLive";
 import { OrderLookup } from "./OrderLookup";
@@ -100,7 +100,7 @@ export default async function OrderPage({
       <header className="grid gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <p className="eyebrow text-metal-text">Comanda {order.number}</p>
-          <span className="rounded-full border border-line px-3 py-1 text-xs">{ORDER_STATUS_LABELS[order.status]}</span>
+          <span className="rounded-full border border-line px-3 py-1 text-xs">{CUSTOMER_STATUS_LABELS[order.status]}</span>
           <OrderLive active={live} justPlaced={nou === "1" && order.status !== "CANCELLED"} />
           {order.isSimulated && (
             <span className="flex items-center gap-1.5 rounded-full border border-dashed border-line-strong px-3 py-1 text-xs text-muted">
@@ -157,7 +157,7 @@ export default async function OrderPage({
                     <div className="grid gap-1.5">
                       <span
                         data-branch={item.branch}
-                        className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] text-ink"
+                        className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-ink"
                       >
                         {atelier.shortName}
                       </span>
@@ -187,7 +187,7 @@ export default async function OrderPage({
             {order.addons.map((addon) => (
               <li key={addon.id} className="flex items-start justify-between gap-4 py-4 text-sm">
                 <span className="grid gap-0.5">
-                  <span className="eyebrow text-[10px] text-muted">Accesoriu de atelier</span>
+                  <span className="eyebrow text-muted">Accesoriu de atelier</span>
                   <span>
                     {addon.quantity} × {addon.name}
                   </span>

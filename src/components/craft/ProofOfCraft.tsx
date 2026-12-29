@@ -4,13 +4,13 @@ import Image from "next/image";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { CRAFT_MEDIA, type CraftMedia, type CraftStep } from "@/lib/craft-media";
 import { cn } from "@/lib/format";
-import type { Atelier } from "@/lib/types";
+import type { Atelier, EngravingMethod } from "@/lib/types";
 import { ENGRAVING_METHODS } from "@/lib/workshop";
 
 // "Dovada meșteșugului": the three things a laser shop cannot show — a diamond tip dragged through metal, the M20
-// spindle milling a real channel, and the ultrasonic bath. Animated line drawings (SVG + SMIL, so the tool follows
-// the exact groove it cuts) until real footage is configured in src/lib/craft-media.ts. With reduced motion the
-// drawings show their finished state.
+// spindle milling a real channel, and the ultrasonic bath. Animated drawings (SVG + SMIL, so the tool follows the
+// exact groove it cuts) in the same metals as the products, until real footage is configured in
+// src/lib/craft-media.ts. With reduced motion the drawings show their finished state.
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -27,13 +27,19 @@ function useReducedMotion() {
 const line = { fill: "none", stroke: "currentColor", strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const CYCLE = "5s";
 
-/** Diamond drag: the tip rides the groove it is drawing; the cut line is bright, not burnt. */
 /** useId() output contains characters that are awkward inside url(#…) references. */
 const useSvgId = () => useId().replace(/[^a-zA-Z0-9-]/g, "");
 
+const BRASS = { fill: "url(#mg-brass)", stroke: "#6e5024", strokeWidth: 0.8 } as const;
+const STEEL = { fill: "url(#mg-steel)", stroke: "#5f656c", strokeWidth: 0.7 } as const;
+
+/** Diamond drag: the tip rides the groove it is drawing; the cut line is bright, not burnt. */
 function DiamondDrag({ still }: { still: boolean }) {
   const id = useSvgId();
-  const groove = "M42 104 C54 82 70 80 78 96 S96 114 108 96 S126 78 138 96 S158 114 170 94 L198 94";
+  const groove = "M42 108 C54 86 70 84 78 100 S96 118 108 100 S126 82 138 100 S158 118 170 98 L198 98";
+  const cut = still ? null : (
+    <animate attributeName="stroke-dashoffset" values="1;0;0" keyTimes="0;0.8;1" dur={CYCLE} repeatCount="indefinite" />
+  );
   return (
     <svg
       viewBox="0 0 240 150"
@@ -41,30 +47,34 @@ function DiamondDrag({ still }: { still: boolean }) {
       role="img"
       aria-label="Vârf de diamant care trage o linie lucioasă în alamă"
     >
-      <rect x="18" y="72" width="204" height="54" rx="4" fill="currentColor" opacity="0.06" />
-      <rect x="18" y="72" width="204" height="54" rx="4" {...line} strokeWidth="0.8" opacity="0.45" />
-      <path id={`${id}-groove`} d={groove} {...line} strokeWidth="1" opacity="0.12" />
-      <path d={groove} pathLength={1} {...line} strokeWidth="1.6" strokeDasharray="1 1" className="text-metal">
-        {!still && (
-          <animate attributeName="stroke-dashoffset" values="1;0;0" keyTimes="0;0.8;1" dur={CYCLE} repeatCount="indefinite" />
-        )}
+      <rect x="14" y="74" width="212" height="62" rx="3" {...BRASS} />
+      <path d="M15 75.5 H225" stroke="#fff8e6" strokeOpacity="0.7" strokeWidth="0.8" />
+      <path id={`${id}-groove`} d={groove} {...line} stroke="#4f3814" strokeWidth="1" opacity="0.18" />
+      <path d={groove} pathLength={1} {...line} stroke="#4f3814" strokeWidth="2.4" strokeDasharray="1 1">
+        {cut}
       </path>
-      <g transform={still ? "translate(198 94)" : undefined}>
+      <path
+        d={groove}
+        pathLength={1}
+        {...line}
+        stroke="#fff6d8"
+        strokeWidth="1.1"
+        strokeDasharray="1 1"
+        transform="translate(0 0.9)"
+      >
+        {cut}
+      </path>
+      <g transform={still ? "translate(198 98)" : undefined}>
         {!still && (
           <animateMotion dur={CYCLE} repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear">
             <mpath href={`#${id}-groove`} />
           </animateMotion>
         )}
         {/* Holder and the diamond tip, drawn with the tip at the origin. */}
-        <path d="M-6 -58 h12 v30 l-4 14 h-4 l-4 -14 Z" {...line} strokeWidth="0.9" fill="currentColor" fillOpacity="0.08" />
-        <path d="M-2 -14 L0 0 L2 -14 Z" fill="currentColor" className="text-metal" />
-        <circle r="3.2" {...line} strokeWidth="0.6" className="text-metal" opacity="0.6">
-          {!still && <animate attributeName="r" values="2;4.2;2" dur="0.6s" repeatCount="indefinite" />}
-        </circle>
+        <rect x="-7" y="-92" width="14" height="66" rx="1.5" {...STEEL} />
+        <path d="M-6 -26 h12 l-1 6 h-10 Z" {...BRASS} />
+        <path d="M-5 -20 L0 0 L5 -20 Z" fill="#eaf4fb" stroke="#8fa4b3" strokeWidth="0.7" strokeLinejoin="round" />
       </g>
-      <text x="22" y="140" fontSize="7" fill="currentColor" opacity="0.6" fontFamily="var(--font-mono), monospace">
-        DIAMANT · {ENGRAVING_METHODS.DIAMOND_DRAG.depthNote}
-      </text>
     </svg>
   );
 }
@@ -80,35 +90,41 @@ function Spindle({ still }: { still: boolean }) {
   ];
   return (
     <svg viewBox="0 0 240 150" className="h-auto w-full" role="img" aria-label="Axul Gravograph M20 frezează un canal în metal">
-      <rect x="18" y="96" width="204" height="34" rx="3" fill="currentColor" opacity="0.06" />
-      <rect x="18" y="96" width="204" height="34" rx="3" {...line} strokeWidth="0.8" opacity="0.45" />
-      <rect x="40" y="96" width={still ? 150 : 0} height="5" fill="currentColor" className="text-metal" opacity="0.85">
-        {!still && <animate attributeName="width" values="0;150;150" keyTimes="0;0.8;1" dur={CYCLE} repeatCount="indefinite" />}
+      <rect x="14" y="94" width="212" height="42" rx="3" {...BRASS} />
+      <path d="M15 95.5 H225" stroke="#fff8e6" strokeOpacity="0.7" strokeWidth="0.8" />
+      <rect x="38" y="93.6" width={still ? 154 : 0} height="9" fill="#4f3814" opacity="0.82">
+        {!still && <animate attributeName="width" values="0;154;154" keyTimes="0;0.8;1" dur={CYCLE} repeatCount="indefinite" />}
       </rect>
       <g transform={still ? "translate(150 0)" : undefined}>
         {!still && <animateTransform attributeName="transform" type="translate" {...travel} />}
         {/* Spindle head, collet and carbide cutter. */}
-        <rect x="28" y="18" width="24" height="42" rx="3" {...line} strokeWidth="0.9" fill="currentColor" fillOpacity="0.08" />
-        <path d="M32 60 h16 l-3 12 h-10 Z" {...line} strokeWidth="0.9" />
-        <path d="M38.5 72 h3 v22 h-3 Z" fill="currentColor" className="text-metal" />
-        <g className="text-metal">
-          {[0, 1, 2].map((flute) => (
-            <path key={flute} d="M38.5 76 L41.5 80" {...line} strokeWidth="0.7" transform={`translate(0 ${flute * 6})`}>
-              {!still && (
-                <animateTransform
-                  attributeName="transform"
-                  type="translate"
-                  values={`0 ${flute * 6};0 ${flute * 6 + 6}`}
-                  dur="0.25s"
-                  repeatCount="indefinite"
-                />
-              )}
-            </path>
-          ))}
-        </g>
+        <rect x="24" y="6" width="32" height="48" rx="3" {...STEEL} />
+        <path d="M24 18 h32 M24 23 h32" stroke="#5f656c" strokeWidth="0.7" />
+        <path d="M30 54 h20 l-4 14 h-12 Z" {...STEEL} />
+        <path d="M37 68 h6 v34 h-6 Z" fill="#8e959c" stroke="#5b6168" strokeWidth="0.5" />
+        {[0, 1, 2, 3].map((flute) => (
+          <path
+            key={flute}
+            d="M37 74 L43 70"
+            {...line}
+            stroke="#4a5057"
+            strokeWidth="1.1"
+            transform={`translate(0 ${flute * 7})`}
+          >
+            {!still && (
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values={`0 ${flute * 7};0 ${flute * 7 + 7}`}
+                dur="0.25s"
+                repeatCount="indefinite"
+              />
+            )}
+          </path>
+        ))}
         {!still &&
           chips.map((chip) => (
-            <path key={chip.begin} d="M40 96 l2 -1.5 l1 2 Z" fill="currentColor" className="text-metal">
+            <path key={chip.begin} d="M40 94 q2 -4 5 -2" {...line} stroke="#c9a25c" strokeWidth="1.5">
               <animateTransform
                 attributeName="transform"
                 type="translate"
@@ -120,11 +136,7 @@ function Spindle({ still }: { still: boolean }) {
               <animate attributeName="opacity" values="1;0" dur="0.6s" begin={chip.begin} repeatCount="indefinite" />
             </path>
           ))}
-        <path d="M24 30 h-6 M24 40 h-8" {...line} strokeWidth="0.6" opacity="0.5" />
       </g>
-      <text x="22" y="144" fontSize="7" fill="currentColor" opacity="0.6" fontFamily="var(--font-mono), monospace">
-        FREZARE · {ENGRAVING_METHODS.ROTARY_MILLING.depthNote}
-      </text>
     </svg>
   );
 }
@@ -208,15 +220,8 @@ function Ultrasonic({ still }: { still: boolean }) {
         )}
         <path d="M120 12 V70" {...line} strokeWidth="0.8" opacity="0.6" />
         <circle cx="120" cy="74" r="4" {...line} strokeWidth="0.8" />
-        <path
-          d="M108 78 h24 l6 10 l-6 10 h-24 l-6 -10 Z"
-          {...line}
-          strokeWidth="1"
-          fill="currentColor"
-          fillOpacity="0.08"
-          className="text-metal"
-        />
-        <path d="M112 88 h16" {...line} strokeWidth="0.8" className="text-metal" />
+        <path d="M104 78 h32 l9 14 l-9 14 h-32 l-9 -14 Z" {...BRASS} strokeLinejoin="round" />
+        <path d="M107 92 h26 M112 97 h16" {...line} stroke="#4f3814" strokeWidth="1.6" />
       </g>
       {[0, 1, 2].map((ring) => (
         <g key={ring} opacity="0.5">
@@ -232,29 +237,41 @@ function Ultrasonic({ still }: { still: boolean }) {
           </path>
         </g>
       ))}
-      <text x="22" y="144" fontSize="7" fill="currentColor" opacity="0.6" fontFamily="var(--font-mono), monospace">
-        ULTRASUNETE · CANALE CURATE, FĂRĂ ABRAZIV
-      </text>
     </svg>
   );
 }
 
-const STEPS: Array<{ key: CraftStep; title: string; body: string; Art: (props: { still: boolean }) => ReactNode }> = [
+interface Step {
+  key: CraftStep;
+  /** Technique this step stands for; the bath follows both. */
+  method?: EngravingMethod;
+  title: string;
+  note: string;
+  body: string;
+  Art: (props: { still: boolean }) => ReactNode;
+}
+
+const STEPS: Step[] = [
   {
     key: "diamond",
-    title: "Vârf de diamant, tras prin metal",
-    body: "Diamantul comprimă metalul sub presiune calibrată, fără să-l ardă. Linia rămâne lucioasă și prinde lumina — laserul lasă în schimb o urmă mată, arsă.",
+    method: "DIAMOND_DRAG",
+    title: "Vârf de diamant",
+    note: ENGRAVING_METHODS.DIAMOND_DRAG.depthNote,
+    body: "Diamantul comprimă metalul sub presiune calibrată, fără să îl ardă. Linia rămâne lucioasă și prinde lumina. Laserul lasă o urmă mată, arsă.",
     Art: DiamondDrag,
   },
   {
     key: "spindle",
-    title: "Freza Gravograph M20, în metal masiv",
-    body: "Axul coboară o freză din carbură care sculptează un canal real. Gravura se simte sub deget și nu se șterge, oricât de des porți piesa.",
+    method: "ROTARY_MILLING",
+    title: "Freză rotativă",
+    note: ENGRAVING_METHODS.ROTARY_MILLING.depthNote,
+    body: "O freză din carbură sculptează un canal real în metal. Gravura se simte sub deget și nu se șterge, oricât de des porți piesa.",
     Art: Spindle,
   },
   {
     key: "ultrasonic",
-    title: "Baie cu ultrasunete, apoi lustruire",
+    title: "Baie cu ultrasunete",
+    note: "canale curate, fără abraziv",
     body: "Undele scot din fiecare canal așchiile microscopice și uleiul de prelucrare. Abia apoi piesa este lustruită și verificată literă cu literă.",
     Art: Ultrasonic,
   },
@@ -298,55 +315,51 @@ const FRAME: Record<Atelier, string> = {
   art: "moulding bg-panel",
 };
 
-const NUMBER: Record<Atelier, (index: number) => string> = {
-  umbrella: (index) => `0${index + 1}`,
-  pet: (index) => `${index + 1}`,
-  jewelry: (index) => ["I", "II", "III"][index],
-  vault: (index) => `// 0${index + 1}`,
-  corporate: (index) => `N° 0${index + 1}`,
-  art: (index) => `Sala ${["I", "II", "III"][index]}`,
-};
-
-/** The three proof-of-craft panels, framed in the atelier's own geometry. */
+/**
+ * How a piece is engraved and finished, framed in the atelier's own geometry. `methods` leaves out a technique the
+ * atelier does not use.
+ */
 export function ProofOfCraft({
   atelier,
-  heading,
-  stepLevel = "h3",
+  methods,
+  stepLevel: StepHeading = "h3",
 }: {
   atelier: Atelier;
-  heading?: ReactNode;
-  /** Heading level of the three steps (h4 when the section heading above them is an h3). */
+  methods?: EngravingMethod[];
   stepLevel?: "h3" | "h4";
 }) {
   const still = useReducedMotion();
-  const StepHeading = stepLevel;
+  const steps = STEPS.filter(({ method }) => !method || !methods || methods.includes(method));
   return (
-    <div className="grid gap-8">
-      {heading}
-      <ol className={cn("grid md:grid-cols-3", atelier === "corporate" ? "border-l border-t border-grid" : "gap-6")}>
-        {STEPS.map(({ key, title, body, Art }, index) => {
-          const media = CRAFT_MEDIA[key];
-          return (
-            <li key={key} className={cn("relative grid content-start gap-4 overflow-hidden p-5 sm:p-6", FRAME[atelier])}>
-              <div className={cn("text-muted", atelier === "vault" && "text-ink/70")}>
-                {media ? <Media media={media} /> : <Art still={still} />}
-              </div>
-              <div className="grid gap-2">
-                <p
-                  className={cn(
-                    "text-metal-text",
-                    atelier === "vault" || atelier === "corporate" ? "font-mono text-[11px] uppercase" : "eyebrow",
-                  )}
-                >
-                  {NUMBER[atelier](index)}
-                </p>
-                <StepHeading className="display text-xl">{title}</StepHeading>
-                <p className="text-sm leading-relaxed text-muted">{body}</p>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+    <ul
+      className={cn(
+        "grid",
+        steps.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2",
+        atelier === "corporate" ? "border-l border-t border-grid" : "gap-4 md:gap-6",
+      )}
+    >
+      {steps.map(({ key, title, note, body, Art }) => {
+        const media = CRAFT_MEDIA[key];
+        return (
+          <li
+            key={key}
+            className={cn(
+              // Phones read the steps as a list: a small drawing beside its text.
+              "relative grid grid-cols-[6.5rem_minmax(0,1fr)] content-start items-start gap-4 overflow-hidden p-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:p-6 md:grid-cols-1 md:gap-5",
+              FRAME[atelier],
+            )}
+          >
+            <div className={cn("text-muted", atelier === "vault" && "text-ink/70")}>
+              {media ? <Media media={media} /> : <Art still={still} />}
+            </div>
+            <div className="grid gap-1.5">
+              <StepHeading className="display text-xl md:text-2xl">{title}</StepHeading>
+              <p className="text-sm font-medium text-metal-text">{note}</p>
+              <p className="text-sm leading-relaxed text-muted">{body}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

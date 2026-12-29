@@ -131,13 +131,13 @@
   --b-display-case: none;
   --b-display-leading: 1;
   --b-card-leading: 1.1;
-  --b-label-tracking: 0.24em;
+  --b-label-tracking: 0.1em;
   --b-btn-radius: 0;
   --b-btn-font: var(--b-font-sans);
   --b-btn-weight: 600;
-  --b-btn-size: 0.72rem;
+  --b-btn-size: 0.78rem;
   --b-btn-case: uppercase;
-  --b-btn-tracking: 0.18em;
+  --b-btn-tracking: 0.12em;
   --b-texture: var(--grain);
 }
 
@@ -169,7 +169,7 @@
   --b-display-leading: 1.02;
   --b-card-leading: 1.1;
   --b-display-fvs: "SOFT" 100, "WONK" 1;
-  --b-label-tracking: 0.16em;
+  --b-label-tracking: 0.06em;
   --b-btn-radius: 999px;
   --b-btn-font: var(--b-font-sans);
   --b-btn-weight: 600;
@@ -214,16 +214,16 @@
   --b-display-case: none;
   --b-display-leading: 0.98;
   --b-card-leading: 1.08;
-  --b-label-tracking: 0.32em;
+  --b-label-tracking: 0.16em;
   /* Gold stays in the details; buttons are editorial black. */
   --b-btn-bg: var(--b-ink);
   --b-btn-ink: var(--b-bg);
   --b-btn-radius: 0;
   --b-btn-font: var(--b-font-sans);
   --b-btn-weight: 500;
-  --b-btn-size: 0.68rem;
+  --b-btn-size: 0.75rem;
   --b-btn-case: uppercase;
-  --b-btn-tracking: 0.3em;
+  --b-btn-tracking: 0.2em;
 }
 
 /* 4 · THE BRASS VAULT — dark tactical industrial, CNC spec sheet */
@@ -259,7 +259,7 @@
   --b-display-case: uppercase;
   --b-display-leading: 1;
   --b-card-leading: 1.1;
-  --b-label-tracking: 0.14em;
+  --b-label-tracking: 0.06em;
   --b-btn-radius: 2px;
   --b-btn-font: var(--b-font-mono);
   --b-btn-weight: 500;
@@ -306,7 +306,7 @@
   --b-display-leading: 1.06;
   --b-card-leading: 1.2;
   --b-display-stretch: 125%;
-  --b-label-tracking: 0.18em;
+  --b-label-tracking: 0.06em;
   --b-btn-bg: var(--b-ink);
   --b-btn-ink: var(--b-panel);
   --b-btn-radius: 0;
@@ -355,7 +355,7 @@
   --b-display-case: none;
   --b-display-leading: 1;
   --b-card-leading: 1.08;
-  --b-label-tracking: 0.12em;
+  --b-label-tracking: 0.02em;
   --b-btn-radius: 0;
   --b-btn-font: var(--b-font-sans);
   --b-btn-weight: 600;
@@ -390,6 +390,10 @@ html:has(.branch-shell[data-branch="corporate"]) {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   .branch-shell {
@@ -456,7 +460,7 @@ html:has(.branch-shell[data-branch="corporate"]) {
 
 @utility eyebrow {
   font-family: var(--b-font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem; /* the smallest text a customer has to read */
   font-weight: 500;
   letter-spacing: var(--b-label-tracking);
   text-transform: uppercase;

@@ -41,7 +41,7 @@ export function WallLabel({
   return (
     <div data-branch="art" className={cn("wall-label grid content-start gap-2 p-4 text-left", className)}>
       {catalogueNumber && <p className="text-xs text-muted">{catalogueNumber}</p>}
-      <Heading className="display text-[1.7rem] leading-none">{workTitle(product)}</Heading>
+      <Heading className="display text-xl leading-none sm:text-[1.7rem]">{workTitle(product)}</Heading>
       <p className="text-[13px] leading-snug text-muted">
         {MATERIAL_LABELS[product.material]}, {platesLabel(product)} pe stejar
         <br />
@@ -125,17 +125,14 @@ export function ArtProductCard({ product }: { product: CatalogProduct }) {
           </div>
         </div>
       </div>
-      <div className="flex flex-1 px-6 sm:px-8">
-        <WallLabel
-          product={product}
-
-          heading="h3"
-          className="w-full grid-rows-[auto_auto_1fr_auto]"
-        >
+      <div className="flex flex-1 px-1.5 sm:px-8">
+        <WallLabel product={product} heading="h3" className="w-full grid-rows-[auto_auto_1fr_auto] max-sm:p-3">
           <p className="flex items-end justify-between gap-3 border-t border-line pt-2.5 text-sm">
             <span className="text-base font-semibold">{formatRon(product.priceBani)}</span>
             <span className="inline-flex items-center gap-1 text-metal-text underline-offset-4 group-hover:underline">
-              {lowStock ? "Ultimele piese" : product.artwork === CUSTOM_ARTWORK ? "Încarcă imaginea" : "Alege metalul"}
+              <span className="max-sm:hidden">
+                {lowStock ? "Ultimele piese" : product.artwork === CUSTOM_ARTWORK ? "Încarcă imaginea" : "Alege metalul"}
+              </span>
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </span>
           </p>
@@ -153,14 +150,14 @@ export function EmptyBay() {
         <div aria-hidden="true" className="picture-rail" />
         <div className="flex aspect-[1/0.94] items-center justify-center pt-4">
           <div className="hung flex aspect-square w-1/2 items-center justify-center border border-dashed border-metal text-center transition-transform duration-700 ease-out group-hover:translate-y-1">
-            <span className="display text-3xl text-metal-text">Loc liber</span>
+            <span className="display text-xl text-metal-text sm:text-3xl">Loc liber</span>
           </div>
         </div>
       </div>
-      <div className="flex flex-1 px-6 sm:px-8">
-        <div data-branch="art" className="wall-label grid w-full content-between gap-2 p-4">
+      <div className="flex flex-1 px-1.5 sm:px-8">
+        <div data-branch="art" className="wall-label grid w-full content-between gap-2 p-3 sm:p-4">
           <div className="grid gap-2">
-            <h3 className="display text-[1.7rem] leading-none">Fotografia ta</h3>
+            <h3 className="display text-xl leading-none sm:text-[1.7rem]">Fotografia ta</h3>
             <p className="text-[13px] leading-snug text-muted">
               Aici poate sta un chip, o casă sau un desen de copil. Îl redesenăm noi din linii.
             </p>

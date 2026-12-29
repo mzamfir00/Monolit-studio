@@ -25,11 +25,11 @@ export function AnpcBadges() {
             rel="noopener noreferrer"
             className="flex h-[50px] w-[250px] items-center gap-3 rounded-branch border border-line-strong bg-bg px-3 transition-colors hover:border-ink"
           >
-            <span className="grid shrink-0 place-items-center rounded-sm bg-ink px-2 py-1 font-mono text-[11px] font-semibold leading-none text-bg">
+            <span className="grid shrink-0 place-items-center rounded-sm bg-ink px-2 py-1 font-mono text-xs font-semibold leading-none text-bg">
               ANPC
-              <span className="mt-0.5 block text-[10px] tracking-[0.2em]">{badge.code}</span>
+              <span className="mt-0.5 block text-xs tracking-[0.04em]">{badge.code}</span>
             </span>
-            <span className="text-[11px] font-medium uppercase leading-tight tracking-[0.06em]">{badge.label}</span>
+            <span className="text-xs font-medium uppercase leading-tight tracking-[0.04em]">{badge.label}</span>
           </a>
         </li>
       ))}

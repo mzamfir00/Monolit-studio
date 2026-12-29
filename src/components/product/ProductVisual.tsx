@@ -5,19 +5,13 @@ import type { ReactNode } from "react";
 import { SymbolPaths } from "@/components/engraving/SymbolGlyph";
 import { ArtBoard, ArtDrawing } from "@/components/art/ArtPiece";
 import { BLANK_GEOMETRY as G, artOuterMm, bonePath } from "@/lib/blank-geometry";
-import { fitTextSize, splitEngraveArea, usedLines } from "@/lib/engraving";
+import { splitEngraveArea, usedLines } from "@/lib/engraving";
 import { formatMm } from "@/lib/format";
 import type { SymbolDef } from "@/lib/symbols";
 import type { CatalogProduct, Material, ProductVariant, ProductVisualKey } from "@/lib/types";
+import { EngravedText, type Box, type CutMetal } from "./EngravedText";
 
 const VB = 400;
-
-interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
 
 interface Drawing {
   body: ReactNode;
@@ -30,11 +24,9 @@ interface Drawing {
   art?: ReactNode;
 }
 
-interface Metal {
+interface Metal extends CutMetal {
   fill: string;
   edge: string;
-  ink: string;
-  glow: string;
 }
 
 const METALS: Partial<Record<Material, Metal>> = {
@@ -106,50 +98,6 @@ export interface VisualEngraving {
   initials?: string;
   /** Object URL of an uploaded sketch, shown in the graphic slot. */
   imageUrl?: string | null;
-}
-
-function EngravedText({
-  box,
-  lines,
-  metal,
-  fontFamily = "var(--b-font-engraving)",
-  uppercase = false,
-}: {
-  box: Box;
-  lines: string[];
-  metal: Metal;
-  fontFamily?: string;
-  uppercase?: boolean;
-}) {
-  if (lines.length === 0) return null;
-  const size = fitTextSize(box, lines);
-  const lineHeight = size * 1.3;
-  const top = box.y + box.h / 2 - (lineHeight * (lines.length - 1)) / 2;
-  const cx = box.x + box.w / 2;
-  return (
-    <g
-      textAnchor="middle"
-      fontSize={size}
-      style={{
-        fontFamily,
-        fontStretch: "normal",
-        fontWeight: 500,
-        letterSpacing: "0.06em",
-        textTransform: uppercase ? "uppercase" : undefined,
-      }}
-    >
-      {lines.map((line, i) => (
-        <g key={i}>
-          <text x={cx} y={top + i * lineHeight + size * 0.05} dy="0.35em" fill={metal.glow}>
-            {line}
-          </text>
-          <text x={cx} y={top + i * lineHeight} dy="0.35em" fill={metal.ink}>
-            {line}
-          </text>
-        </g>
-      ))}
-    </g>
-  );
 }
 
 function Engraving({ box, engraving, metal }: { box: Box; engraving: VisualEngraving; metal: Metal }) {
@@ -1155,6 +1103,12 @@ function Annotations({ drawing, product }: { drawing: Drawing; product: CatalogP
       )}
     </g>
   );
+}
+
+/** Where the text sits on the drawing (400 × 400 units) and how the cut looks, to draw it separately from the blank. */
+export function engravingSpot(product: CatalogProduct): { box: Box; metal: CutMetal } {
+  const metal = METALS[product.material] ?? METALS.BRASS!;
+  return { box: draw(product, metal).engrave, metal: { ink: metal.ink, glow: metal.glow } };
 }
 
 export function ProductVisual({

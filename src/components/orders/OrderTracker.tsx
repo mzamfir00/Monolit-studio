@@ -78,7 +78,7 @@ export function OrderTracker({
                 )}
               </span>
               <div className="grid content-start gap-1 pt-1 lg:pt-0">
-                <p className={cn("font-medium", !done && !active && "text-muted")}>{step.label}</p>
+                <p className={cn("font-medium", !done && !active && "text-muted")}>{step.customer}</p>
                 <p className="text-sm text-muted">{step.detail}</p>
                 {time && <p className="font-mono text-xs text-metal-text">{when.format(time)}</p>}
                 {active && !time && <p className="font-mono text-xs text-metal-text">acum</p>}

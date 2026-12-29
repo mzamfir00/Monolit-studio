@@ -47,7 +47,7 @@ export function VolumeCalculator({ products }: { products: VolumeProduct[] }) {
           >
             {products.map((option) => (
               <option key={option.slug} value={option.slug}>
-                {option.name} — {formatRon(option.priceBani)} / buc.
+                {option.name}, {formatRon(option.priceBani)} / buc.
               </option>
             ))}
           </select>
@@ -128,23 +128,23 @@ export function VolumeCalculator({ products }: { products: VolumeProduct[] }) {
         </table>
       </div>
 
-      <div className="grid content-between gap-10 bg-accent p-6 text-accent-ink sm:p-9 lg:col-span-5" aria-live="polite">
+      <div className="vol-result grid content-start gap-8 bg-accent p-6 text-accent-ink sm:p-9 lg:col-span-5" aria-live="polite">
         <div className="grid gap-6">
           <div>
-            <p className="eyebrow opacity-90">Preț unitar</p>
-            <p className="display mt-2 text-4xl">{formatRon(unitBani)}</p>
+            <p className="font-medium opacity-90">Preț pe bucată</p>
+            <p className="display mt-2 text-3xl sm:text-4xl">{formatRon(unitBani)}</p>
           </div>
           <div>
-            <p className="eyebrow opacity-90">Total estimativ · {quantity} buc.</p>
-            <p className="display mt-2 text-5xl">{formatRon(unitBani * quantity)}</p>
+            <p className="font-medium opacity-90">Total pentru {quantity} buc.</p>
+            <p className="display mt-2 text-4xl sm:text-5xl lg:text-6xl">{formatRon(unitBani * quantity)}</p>
           </div>
           {savedBani > 0 && (
-            <p className="text-sm">
+            <p>
               Economisești <strong>{formatRon(savedBani)}</strong> față de prețul de listă (−{discount}%).
             </p>
           )}
         </div>
-        <p className="text-xs opacity-90">
+        <p className="border-t border-current/30 pt-5 text-sm opacity-90">
           Prețul include gravura pe față. Gravura pe verso, simbolurile și ambalajul cadou se adaugă în configurator. Factura se
           emite pe firmă, cu CUI și număr de Registrul Comerțului.
         </p>

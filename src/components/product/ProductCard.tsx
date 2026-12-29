@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ATELIERS } from "@/lib/branches";
-import { formatMm, formatRon } from "@/lib/format";
+import { formatRon } from "@/lib/format";
 import type { CatalogProduct } from "@/lib/types";
-import { ENGRAVING_METHODS, MATERIAL_LABELS } from "@/lib/workshop";
+import { MATERIAL_LABELS } from "@/lib/workshop";
 import { ProductVisual } from "./ProductVisual";
 
 export function lowestUnitPrice(product: CatalogProduct) {
@@ -20,38 +20,27 @@ export function ProductCard({ product, showBranch = false }: { product: CatalogP
         data-branch={product.branch}
         className="flex h-full flex-col overflow-hidden rounded-branch-lg border border-line bg-bg text-ink transition-shadow duration-300 group-hover:shadow-xl"
       >
-        <div className="texture relative aspect-square bg-surface">
+        <div className="texture relative aspect-square overflow-hidden bg-surface">
           <ProductVisual
             product={product}
             className="size-full transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
-          <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
-            <span className="eyebrow text-muted">{ENGRAVING_METHODS[product.engravingMethod].shortLabel}</span>
-            {lowStock && (
-              <span className="eyebrow rounded-full bg-bg/80 px-2 py-0.5 text-[10px] text-metal-text">Ultimele bucăți</span>
-            )}
-          </div>
+          {lowStock && (
+            <span className="absolute left-3 top-3 rounded-full bg-bg/90 px-2.5 py-1 text-xs font-medium text-metal-text">
+              Ultimele bucăți
+            </span>
+          )}
         </div>
-        <div className="flex flex-1 flex-col gap-2 p-5 sm:p-6">
-          <p className="eyebrow text-metal-text">
-            {showBranch ? `${ATELIERS[product.branch].name} · ` : ""}
-            {MATERIAL_LABELS[product.material]}
+        <div className="flex flex-1 flex-col gap-1.5 p-4 sm:gap-2 sm:p-5">
+          <p className="text-[13px] leading-snug text-metal-text">
+            {showBranch ? ATELIERS[product.branch].name : MATERIAL_LABELS[product.material]}
           </p>
-          <h3 className="display text-card">{product.name}</h3>
-          <p className="text-sm text-muted">{product.subtitle}</p>
-          <dl className="mt-auto flex items-end justify-between gap-4 border-t border-line pt-4">
-            <div>
-              <dt className="eyebrow text-[10px] text-muted">Zonă gravură</dt>
-              <dd className="font-mono text-sm">{formatMm(product.engraveWidthMm, product.engraveHeightMm)}</dd>
-            </div>
-            <div className="text-right">
-              <dt className="eyebrow text-[10px] text-muted">{hasTiers ? "De la" : "Preț"}</dt>
-              <dd className="text-lg font-semibold">
-                {formatRon(hasTiers ? lowestUnitPrice(product) : product.priceBani)}
-                {hasTiers && <span className="text-xs font-normal text-muted"> / buc.</span>}
-              </dd>
-            </div>
-          </dl>
+          <h3 className="display text-[1.05rem] leading-tight sm:text-[1.35rem]">{product.name}</h3>
+          <p className="text-sm text-muted max-sm:hidden">{product.subtitle}</p>
+          <p className="mt-auto pt-2 font-semibold sm:pt-3 sm:text-lg">
+            {hasTiers && <span className="text-sm font-normal text-muted">de la </span>}
+            {formatRon(hasTiers ? lowestUnitPrice(product) : product.priceBani)}
+          </p>
         </div>
       </article>
     </Link>

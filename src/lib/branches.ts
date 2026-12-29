@@ -35,10 +35,11 @@ export interface AtelierConfig {
   /** Words of heroTitle set in the atelier's accent style (italic, molten copper…). */
   heroAccent?: string;
   heroLead: string;
-  /** Font pairing as named in CLAUDE.md; shown on the umbrella atelier selector. */
-  typePairing: string;
   heroProductSlug?: string;
   machine?: Machine;
+  /** How this atelier's metals are cut, above the drawings of the technique. */
+  craftTitle?: string;
+  craftLead?: string;
   pillars: Pillar[];
   collectionTitle: string;
   collectionLead: string;
@@ -58,11 +59,10 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
     eyebrow: "Atelier de gravură mecanică · România",
     heroTitle: "Gravură mecanică, pentru o viață întreagă.",
     heroLead:
-      "Trei mașini Gravograph M20, un vârf de diamant și o freză din carbură. Gravăm alamă masivă, argint 925, titan și inox — la milimetru, fără laser, pentru piese care se moștenesc.",
-    typePairing: "Cormorant Garamond · Plus Jakarta Sans",
+      "Tăiem numele tău în alamă masivă, argint 925, titan și inox, cu vârf de diamant sau cu freză. Fără laser, pentru piese care se moștenesc.",
     pillars: [],
     collectionTitle: "Capodopere din toate atelierele",
-    collectionLead: "Câte o piesă-reper din fiecare atelier, gravată pe mașina potrivită metalului.",
+    collectionLead: "Piese alese din fiecare atelier, gravate pe mașina potrivită metalului.",
     seoTitle: "Gravură mecanică personalizată",
     seoDescription:
       "Gravură mecanică personalizată pe Gravograph M20: medalioane pentru câini, bijuterii din argint 925, brichete și brelocuri de hotel, livrate în toată România.",
@@ -79,9 +79,11 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
     heroAccent: "alamă masivă",
     heroLead:
       "Medalioane grele, zgărzi din piele vegetală și boluri din stejar — fiecare gravat mecanic, în adâncime, ca să reziste unei vieți întregi de alergat prin iarbă.",
-    typePairing: "Fraunces · Plus Jakarta Sans",
     heroProductSlug: "medalion-hexagonal-alama-masiva",
     machine: "M20_OLD_GEN_1",
+    craftTitle: "Cum ajunge numele în metal",
+    craftLead:
+      "Medalioanele de 3 mm se frezează adânc. Plăcuțele de pe zgardă și de pe bol se gravează cu diamantul, pentru o linie fină și lucioasă.",
     pillars: [
       {
         icon: "shield",
@@ -117,9 +119,11 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
     heroAccent: "cu diamantul",
     heroLead:
       "Pandantive, butoni și brățări din argint 925, gravate pe cea mai nouă mașină M20 din atelier — cu vârf de diamant, pentru o linie strălucitoare pe care laserul nu o poate imita.",
-    typePairing: "Bodoni Moda · Inter",
     heroProductSlug: "pandantiv-banut-argint-925",
     machine: "M20_NEW_GEN",
+    craftTitle: "O linie trasă, nu arsă",
+    craftLead:
+      "Argintul ajunge pe cea mai nouă mașină M20 din atelier, unde linia de diamant trebuie să rămână perfect egală pe câțiva milimetri.",
     pillars: [
       {
         icon: "gem",
@@ -155,9 +159,11 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
     heroAccent: "Gravuri care se simt.",
     heroLead:
       "Brichete din alamă masivă, port-carduri din titan și ploști din inox 316L — obiecte de purtat zilnic, gravate să îmbătrânească odată cu tine.",
-    typePairing: "Space Grotesk · JetBrains Mono",
     heroProductSlug: "bricheta-alama-masiva",
     machine: "M20_OLD_GEN_1",
+    craftTitle: "Metalul alege scula",
+    craftLead:
+      "Alama se frezează adânc. Pe titan și inox alegem, după piesă, între diamant și freză. Aceeași mașină M20, două scule.",
     pillars: [
       {
         icon: "flame",
@@ -167,7 +173,7 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
       {
         icon: "crosshair",
         title: "Frezat sau cu diamant",
-        body: "Canal rotativ de 0,20 mm pe alamă, linie de diamant pe titan și inox — tehnica aleasă după metal.",
+        body: "Canal frezat de 0,20 mm în alamă, linie de diamant sau freză pe titan și inox. Tehnica se alege după piesă.",
       },
       {
         icon: "hourglass",
@@ -193,9 +199,10 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
     heroAccent: "la scară.",
     heroLead:
       "Brelocuri grele pentru cabane și hoteluri, plachete de onoare și plăcuțe nominale — produse în serie pe un M20 dedicat, cu aceeași precizie de la prima la a suta piesă.",
-    typePairing: "Archivo Expanded · IBM Plex Mono",
     heroProductSlug: "breloc-greu-cabana-montana",
     machine: "M20_OLD_GEN_2",
+    craftTitle: "Prima piesă și a suta, identice",
+    craftLead: "Seriile rulează pe un M20 dedicat: același fișier și aceeași sculă, de la prima bucată la ultima.",
     pillars: [
       {
         icon: "calculator",
@@ -210,7 +217,7 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
       {
         icon: "factory",
         title: "Mașină dedicată seriilor",
-        body: "Un M20 rulează doar comenzi corporate: același fișier, aceeași sculă, piese identice.",
+        body: "Un M20 e rezervat seriilor: același fișier, aceeași sculă, piese identice.",
       },
     ],
     collectionTitle: "Catalog Bespoke",
@@ -231,9 +238,10 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
     heroAccent: "linie cu linie",
     heroLead:
       "Fiecare lucrare e desenată ca o gravură veche: numai din linii, fără cerneală și fără print. Vârful de diamant le trage în plăci de alamă, cupru sau bronz, iar lumina din cameră face restul.",
-    typePairing: "Forum · Hanken Grotesk",
     heroProductSlug: "tablou-marea-8-placi",
     machine: "M20_OLD_GEN_2",
+    craftTitle: "Placă după placă, cu diamantul",
+    craftLead: "Un tablou se gravează pe rând, cu aceeași sculă pe toate plăcile, ca liniile să se continue de la una la alta.",
     pillars: [
       {
         icon: "pen",

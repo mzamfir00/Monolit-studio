@@ -32,7 +32,7 @@ function SymbolTile({
         className="sr-only"
       />
       <SymbolGlyph symbol={symbol} initials={initials || "AV"} fontFamily={fontFamily} className="size-9 text-ink" />
-      <span className="text-[11px] leading-tight text-muted">{symbol.name}</span>
+      <span className="text-xs leading-tight text-muted">{symbol.name}</span>
     </label>
   );
 }
@@ -82,7 +82,7 @@ export function SymbolPicker({
         <label className={cn(optionClass, "flex-col justify-center gap-2 px-2 py-3 text-center")}>
           <input type="radio" name="symbol" value="" checked={!value} onChange={() => onChange(null)} className="sr-only" />
           <Ban className="size-9 text-muted" strokeWidth={1} aria-hidden="true" />
-          <span className="text-[11px] leading-tight text-muted">Fără simbol</span>
+          <span className="text-xs leading-tight text-muted">Fără simbol</span>
         </label>
         {main.map((symbol) => (
           <SymbolTile

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import { CommissionWall, EmptyBay } from "@/components/art/ArtWall";
 import { BranchHero } from "@/components/branch/BranchHero";
 import { BranchProductGrid } from "@/components/branch/BranchProductCard";
@@ -38,9 +39,11 @@ export default async function BranchStorefront({ params }: { params: Promise<{ b
   const collection = products.filter((product) => product.artwork !== CUSTOM_ARTWORK);
   const tiered = products.filter((product) => product.volumeTiers.length > 0);
 
-  // Numbered sections (01 / 04): collection, volume calculator when the atelier sells in series, craft, siblings.
-  const total = tiered.length > 0 ? 4 : 3;
-  const craftIndex = tiered.length > 0 ? 3 : 2;
+  // Series pricing is Bespoke's subject and gets its own section; elsewhere it folds away under the collection.
+  const series = tiered.map(({ slug, name, priceBani, volumeTiers }) => ({ slug, name, priceBani, volumeTiers }));
+  const seriesSection = branch === "corporate" && series.length > 0;
+  // Numbered sections (01 / 04): collection, volume calculator on Bespoke, craft, siblings.
+  const total = seriesSection ? 4 : 3;
 
   return (
     <>
@@ -58,7 +61,6 @@ export default async function BranchStorefront({ params }: { params: Promise<{ b
       ) : (
         <section className="border-b border-line">
           <div className="mx-auto grid max-w-7xl gap-6 px-4 py-24 sm:px-6">
-            <p className="eyebrow text-metal-text">{atelier.eyebrow}</p>
             <h1 className="display text-hero">{atelier.heroTitle}</h1>
             <p className="max-w-xl text-lg text-muted">Colecția acestui atelier se pregătește. Revino în curând.</p>
           </div>
@@ -67,43 +69,62 @@ export default async function BranchStorefront({ params }: { params: Promise<{ b
       <BranchPillars branch={branch} />
 
       <section id="colectia" className="scroll-mt-16">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-24">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
           <BranchHeading
             branch={branch}
             index={1}
             total={total}
-            eyebrow={
-              branch === "art"
-                ? `${collection.length} lucrări, gravate la comandă`
-                : `${collection.length} piese · gravate la comandă`
-            }
             title={atelier.collectionTitle}
             lead={atelier.collectionLead}
+            note={
+              branch === "art"
+                ? `${collection.length} lucrări, gravate la comandă`
+                : `${collection.length} piese, gravate la comandă`
+            }
           />
           <BranchProductGrid branch={branch} products={collection} last={commissions.length > 0 && <EmptyBay />} />
+          {series.length > 0 && !seriesSection && (
+            <details id="volum" className="vol-fold group mt-12 scroll-mt-16 lg:mt-16">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-6 border-y border-line-strong py-5 [&::-webkit-details-marker]:hidden">
+                <span className="grid gap-1">
+                  <span className="display text-2xl">Comanzi mai multe bucăți?</span>
+                  <span className="text-muted">
+                    Unele piese scad cu până la{" "}
+                    {Math.max(...series.flatMap(({ volumeTiers }) => volumeTiers.map((t) => t.discountPercent)))}% la serie. Vezi
+                    prețul pentru cantitatea ta.
+                  </span>
+                </span>
+                <ChevronDown
+                  className="size-6 shrink-0 text-metal-text transition-transform group-open:rotate-180"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="pt-6">
+                <VolumeCalculator products={series} />
+              </div>
+            </details>
+          )}
         </div>
       </section>
 
       {commissions.length > 0 && <CommissionWall sizes={commissions} />}
 
-      {tiered.length > 0 && (
+      {seriesSection && (
         <section id="volum" className="scroll-mt-16">
-          <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:pb-24">
+          <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:pb-24">
             <BranchHeading
               branch={branch}
               index={2}
               total={total}
-              eyebrow="Calculator de volum"
               title="Cu cât seria e mai mare, cu atât piesa costă mai puțin."
             />
-            <VolumeCalculator
-              products={tiered.map(({ slug, name, priceBani, volumeTiers }) => ({ slug, name, priceBani, volumeTiers }))}
-            />
+            <VolumeCalculator products={series} />
           </div>
         </section>
       )}
 
-      <CraftSection branch={branch} products={products} index={craftIndex} total={total} />
+      <CraftSection branch={branch} products={products} index={total - 1} total={total} />
       <OtherAteliers current={branch} index={total} total={total} />
     </>
   );

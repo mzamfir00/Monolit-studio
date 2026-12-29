@@ -19,7 +19,7 @@ export function CartButton() {
     >
       <ShoppingBag className="size-[18px]" strokeWidth={1.5} aria-hidden="true" />
       {shown > 0 && (
-        <span className="absolute right-0.5 top-0.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-4 text-accent-ink">
+        <span className="absolute right-0.5 top-0.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-xs font-semibold leading-4 text-accent-ink">
           {shown}
         </span>
       )}

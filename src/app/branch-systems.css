@@ -129,7 +129,7 @@
   background: var(--b-accent);
   color: var(--b-panel);
   font-family: var(--b-font-sans);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 [data-branch="pet"] .cfg-option:has(:checked),
@@ -225,8 +225,8 @@
   color: var(--b-bg);
 }
 [data-branch="jewelry"] .cfg-tab {
-  font-size: 0.68rem;
-  letter-spacing: 0.24em;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 [data-branch="jewelry"] .cfg-input {
@@ -308,7 +308,7 @@
   gap: 0.75rem;
 }
 [data-branch="vault"] .cfg-step-index {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   color: var(--b-accent);
 }
@@ -351,7 +351,7 @@
 }
 [data-branch="vault"] .cfg-tab {
   font-family: var(--b-font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
@@ -457,7 +457,7 @@
 [data-branch="corporate"] .cfg-step-aside {
   align-self: center;
   font-family: var(--b-font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
 }
 [data-branch="corporate"] .cfg-option,
@@ -487,7 +487,7 @@
 }
 [data-branch="corporate"] .cfg-tab {
   font-family: var(--b-font-mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
 }
 [data-branch="corporate"] .cfg-summary,
@@ -660,4 +660,54 @@
   --b-ink: #faf6f0;
   --b-accent: #faf6f0;
   --b-accent-ink: #1b3b2b;
+}
+
+/* ── Phone menu ─────────────────────────────────────────────────────────────────────────────── */
+
+/* A sheet under the bar, cut like the atelier's other panels. The popover sits in the top layer but still
+   inherits the atelier's tokens, because it stays a child of the shell in the document. */
+.menu-panel {
+  position: fixed;
+  inset: 3.5rem 0.75rem auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--b-line-strong);
+  border-radius: var(--b-radius-lg);
+  background-color: var(--b-panel);
+  box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45);
+}
+/* These wordmarks need the whole line on a phone, so only the icon shows; the word stays for screen readers. */
+[data-branch="umbrella"] .menu-word,
+[data-branch="jewelry"] .menu-word,
+[data-branch="corporate"] .menu-word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.menu-panel::backdrop {
+  background-color: rgb(0 0 0 / 0.35);
+}
+@media (min-width: 48rem) {
+  .menu-panel {
+    display: none;
+  }
+}
+[data-branch="corporate"] .menu-panel {
+  border-color: var(--b-grid);
+}
+[data-branch="vault"] .menu-panel {
+  border-top: 2px solid var(--b-accent);
+}
+
+/* ── Series pricing folded under a collection ───────────────────────────────────────────────── */
+
+/* Aurum keeps gold in the details: its result panel is white with a gold rule, not a gold block. */
+[data-branch="jewelry"] .vol-result {
+  background-color: var(--b-panel);
+  color: var(--b-ink);
+  box-shadow: inset 0 2px 0 var(--b-accent);
 }

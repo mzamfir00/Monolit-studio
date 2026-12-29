@@ -44,7 +44,7 @@ const BAR: Record<Atelier, BarStyle> = {
   },
   jewelry: {
     bar: "border-b-[0.5px] border-line bg-bg/95 backdrop-blur-md",
-    label: "text-[10px] uppercase tracking-[0.35em] text-muted",
+    label: "text-xs uppercase tracking-[0.14em] text-muted",
     link: "h-12 px-3.5 font-display text-[15px]",
     active: "text-ink",
     idle: "text-muted hover:text-ink",
@@ -53,8 +53,8 @@ const BAR: Record<Atelier, BarStyle> = {
   },
   vault: {
     bar: "border-b border-line bg-bg/95 backdrop-blur-md",
-    label: "font-mono text-[10px] uppercase tracking-[0.14em] text-muted",
-    link: "h-12 px-3 font-mono text-[11px] uppercase tracking-[0.12em]",
+    label: "font-mono text-xs uppercase tracking-[0.04em] text-muted",
+    link: "h-12 px-3 font-mono text-xs uppercase tracking-[0.04em]",
     active: "text-accent",
     idle: "text-muted hover:text-ink",
     indicator: "inset-x-3 bottom-0 h-0.5 bg-accent shadow-[0_0_12px_var(--b-accent)]",
@@ -62,8 +62,8 @@ const BAR: Record<Atelier, BarStyle> = {
   },
   corporate: {
     bar: "border-b border-grid bg-bg",
-    label: "font-mono text-[10px] uppercase tracking-[0.12em] text-muted",
-    link: "h-12 border-r border-grid px-4 font-mono text-[11px] uppercase tracking-[0.1em] first:border-l",
+    label: "font-mono text-xs uppercase tracking-[0.04em] text-muted",
+    link: "h-12 border-r border-grid px-4 font-mono text-xs uppercase tracking-[0.04em] first:border-l",
     active: "bg-ink text-panel",
     idle: "text-ink hover:bg-panel",
     indicator: null,

@@ -30,10 +30,10 @@ export function OccasionList({
         <li key={occasion.key} className="border-b border-line-strong">
           <Link
             href={occasionHref(occasion.key)}
-            className="group grid items-center gap-x-8 gap-y-4 py-6 sm:grid-cols-[minmax(0,1fr)_auto_auto]"
+            className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:gap-x-8 sm:py-5"
           >
             <span className="grid gap-1.5">
-              <Heading className="display text-3xl transition-colors group-hover:text-accent sm:text-4xl">
+              <Heading className="display text-2xl leading-tight transition-colors group-hover:text-accent sm:text-4xl">
                 {occasion.label}
               </Heading>
               <span className="text-sm text-muted">
@@ -41,12 +41,12 @@ export function OccasionList({
                 {Math.round(Math.min(...pieces.map(({ priceBani }) => priceBani)) / 100)} RON
               </span>
             </span>
-            <span aria-hidden="true" className="flex gap-2">
+            <span aria-hidden="true" className="flex gap-1.5 sm:gap-2">
               {pickVaried(pieces, 3).map((product) => (
                 <span
                   key={product.slug}
                   data-branch={product.branch}
-                  className="block size-24 overflow-hidden rounded-branch border border-line bg-surface sm:size-28"
+                  className="block size-16 overflow-hidden rounded-branch border border-line bg-surface max-sm:last:hidden sm:size-28"
                 >
                   <ProductVisual
                     product={product}

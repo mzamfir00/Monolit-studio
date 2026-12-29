@@ -104,7 +104,7 @@ function OrderCard({ order, products }: { order: CustomerOrder; products: Map<st
                     <div className="grid gap-1.5">
                       <span
                         data-branch={item.branch}
-                        className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] text-ink"
+                        className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-ink"
                       >
                         {ATELIERS[item.branch].name}
                       </span>

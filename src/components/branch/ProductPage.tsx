@@ -25,12 +25,12 @@ const CRUMBS: Record<Branch, { list: string; item: string; separator: ReactNode 
     separator: <ChevronRight className="size-3.5" aria-hidden="true" />,
   },
   jewelry: {
-    list: "flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.25em] text-muted",
+    list: "flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.14em] text-muted",
     item: "",
     separator: <span aria-hidden="true">/</span>,
   },
   vault: {
-    list: "flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted",
+    list: "flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-[0.04em] text-muted",
     item: "",
     separator: (
       <span aria-hidden="true" className="text-accent">
@@ -39,7 +39,7 @@ const CRUMBS: Record<Branch, { list: string; item: string; separator: ReactNode 
     ),
   },
   corporate: {
-    list: "flex flex-wrap border-l border-t border-grid font-mono text-[11px] uppercase tracking-[0.1em]",
+    list: "flex flex-wrap border-l border-t border-grid font-mono text-xs uppercase tracking-[0.04em]",
     item: "border-b border-r border-grid px-3 py-2",
     separator: null,
   },
@@ -103,7 +103,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
     case "pet":
       return (
         <header className="grid gap-4">
-          <p className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-dashed border-accent/25 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+          <p className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-dashed border-accent/25 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.04em] text-accent">
             <PawPrint className="size-3.5 text-metal" aria-hidden="true" />
             {atelier.name} · {MATERIAL_LABELS[product.material]}
           </p>
@@ -124,7 +124,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
     case "jewelry":
       return (
         <header className="grid gap-5 border-b-[0.5px] border-line pb-10">
-          <p className="text-[10px] uppercase tracking-[0.3em] text-muted">
+          <p className="text-xs uppercase tracking-[0.14em] text-muted">
             {MATERIAL_LABELS[product.material]} • {JEWELRY_CUT[product.engravingMethod]}
           </p>
           <h1 className="display text-h2">{product.name}</h1>
@@ -132,10 +132,10 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
           <span aria-hidden="true" className="block h-px w-12 bg-accent" />
           <p className="text-sm tracking-[0.18em]">
             {formatRon(product.priceBani)}
-            <span className="pl-3 text-[10px] uppercase tracking-[0.25em] text-muted">gravura pe față inclusă{seriesNote}</span>
+            <span className="pl-3 text-xs uppercase tracking-[0.14em] text-muted">gravura pe față inclusă{seriesNote}</span>
           </p>
           {lowStock && (
-            <p className="text-[10px] uppercase tracking-[0.25em] text-metal-text">
+            <p className="text-xs uppercase tracking-[0.14em] text-metal-text">
               Ultimele {product.stockQuantity} piese din atelier
             </p>
           )}
@@ -145,7 +145,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
     case "vault":
       return (
         <header className="grid gap-4">
-          <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
+          <p className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs uppercase tracking-[0.04em] text-accent">
             <span>SKU // {product.blankSku}</span>
             <span>{VAULT_MACHINE_TAG[product.engravingMethod]}</span>
             <span className="text-muted">{MACHINES[product.recommendedMachine].shortLabel}</span>
@@ -157,7 +157,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
             <p className="text-xs uppercase text-muted">Gravură față inclusă{seriesNote}</p>
           </div>
           {lowStock && (
-            <p className="flex w-fit items-center gap-2 border border-accent/60 px-2.5 py-1 font-mono text-[11px] uppercase text-accent">
+            <p className="flex w-fit items-center gap-2 border border-accent/60 px-2.5 py-1 font-mono text-xs uppercase text-accent">
               <span aria-hidden="true" className="size-1.5 animate-blink rounded-full bg-accent" />
               Stoc: {product.stockQuantity} buc // redus
             </p>
@@ -168,7 +168,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
     case "corporate":
       return (
         <header className="grid border-l border-t border-grid">
-          <div className="grid grid-cols-3 font-mono text-[11px] uppercase tracking-[0.1em]">
+          <div className="grid grid-cols-3 font-mono text-xs uppercase tracking-[0.04em]">
             <span className="border-b border-r border-grid px-3 py-2">Spec. B2B</span>
             <span className="truncate border-b border-r border-grid px-3 py-2">{product.blankSku}</span>
             <span className="truncate border-b border-r border-grid px-3 py-2">{corporateCategory(product.visual)}</span>
@@ -179,11 +179,11 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
           </div>
           <div className="grid grid-cols-2">
             <p className="grid gap-1 border-b border-r border-grid px-5 py-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">Preț 1 buc. · față inclusă</span>
+              <span className="font-mono text-xs uppercase tracking-[0.04em] text-muted">Preț 1 buc. · față inclusă</span>
               <span className="display text-2xl">{formatRon(product.priceBani)}</span>
             </p>
             <p className="grid gap-1 border-b border-r border-grid px-5 py-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+              <span className="font-mono text-xs uppercase tracking-[0.04em] text-muted">
                 {product.volumeTiers.length > 0 ? "Cel mai bun preț în serie" : "Stoc"}
               </span>
               <span className={cn("display text-2xl", lowStock && "text-accent")}>
@@ -192,7 +192,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
             </p>
           </div>
           {lowStock && (
-            <p className="border-b border-r border-grid bg-ink px-5 py-2 font-mono text-[11px] uppercase text-panel">
+            <p className="border-b border-r border-grid bg-ink px-5 py-2 font-mono text-xs uppercase text-panel">
               Mai avem doar {product.stockQuantity} semifabricate în atelier
             </p>
           )}
@@ -376,7 +376,7 @@ export function RelatedProducts({ branch, products }: { branch: Branch; products
   if (products.length === 0) return null;
   return (
     <section className="mx-auto max-w-7xl px-4 sm:px-6">
-      <BranchHeading branch={branch} index={2} total={2} eyebrow={ATELIERS[branch].name} title={RELATED_TITLE[branch]} />
+      <BranchHeading branch={branch} index={2} total={2} title={RELATED_TITLE[branch]} />
       <BranchProductGrid branch={branch} products={products} />
     </section>
   );

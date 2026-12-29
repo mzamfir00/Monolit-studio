@@ -744,7 +744,7 @@ export function CheckoutForm({
                         <div className="grid gap-1.5">
                           <span
                             data-branch={item.branch}
-                            className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] text-ink"
+                            className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-ink"
                           >
                             {atelier.shortName}
                           </span>
@@ -768,7 +768,7 @@ export function CheckoutForm({
                 {addonLines.map(({ addon, quantity }) => (
                   <li key={addon.code} className="flex items-start justify-between gap-4 py-4 text-sm">
                     <span className="grid gap-0.5">
-                      <span className="eyebrow text-[10px] text-muted">Accesoriu de atelier</span>
+                      <span className="eyebrow text-muted">Accesoriu de atelier</span>
                       <span>
                         {quantity} × {addon.name}
                       </span>

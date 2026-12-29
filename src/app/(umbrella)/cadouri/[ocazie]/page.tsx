@@ -61,9 +61,9 @@ export default async function OccasionPage({ params }: { params: Params }) {
           </div>
           <h2 className="sr-only">Piesele pentru această ocazie</h2>
           {products.length > 0 ? (
-            <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
               {products.map((product) => (
-                <li key={product.slug}>
+                <li key={product.slug} className="min-w-0">
                   <ProductCard product={product} showBranch />
                 </li>
               ))}

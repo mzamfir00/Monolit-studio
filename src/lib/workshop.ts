@@ -95,30 +95,47 @@ export const ENGRAVING_METHODS: Record<EngravingMethod, MethodInfo> = {
   },
 };
 
-/** Production workflow shown to customers on the umbrella page and used by the admin queue. */
+/**
+ * Production workflow. `label` is the workshop's own name for the station (admin queue); `customer` is how the same
+ * station reads to the person waiting for the piece (home page, order tracking).
+ */
 export const WORKFLOW_STEPS = [
   {
     status: "PAID_NEW",
     label: "Plătită — Nouă",
-    detail: "Plata cu cardul e confirmată de Stripe; comanda intră în coada atelierului.",
+    customer: "Comanda e plătită",
+    detail: "Plata cu cardul e confirmată, iar comanda intră la rând în atelier.",
   },
   {
     status: "ASSIGNED_TO_M20",
     label: "Alocată pe mașină",
-    detail: "Fiecare piesă primește M20-ul potrivit metalului și tehnicii.",
+    customer: "Pregătim piesa",
+    detail: "Alegem semifabricatul și mașina M20 potrivită metalului.",
   },
   {
     status: "ENGRAVING",
     label: "În gravare",
-    detail: "Fișierul vectorial, la milimetru, rulează pe semifabricatul fixat în menghină.",
+    customer: "Se gravează",
+    detail: "Textul tău, așezat la milimetru, este tăiat în metal.",
   },
   {
     status: "FINISHING_ULTRASONIC",
     label: "Curățare cu ultrasunete",
+    customer: "Se curăță și se lustruiește",
     detail: "Baia cu ultrasunete scoate orice urmă de așchie; urmează lustruirea manuală.",
   },
-  { status: "PACKAGING", label: "Ambalare premium", detail: "Verificare finală sub lupă, apoi cutia de atelier." },
-  { status: "SHIPPED", label: "Expediată + AWB", detail: "Coletul pleacă din atelier; numărul AWB și curierul apar aici." },
+  {
+    status: "PACKAGING",
+    label: "Ambalare premium",
+    customer: "Se ambalează",
+    detail: "Verificare finală sub lupă, apoi cutia de atelier.",
+  },
+  {
+    status: "SHIPPED",
+    label: "Expediată + AWB",
+    customer: "E pe drum",
+    detail: "Coletul pleacă din atelier, iar tu primești numărul AWB pe e-mail.",
+  },
 ] as const;
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
@@ -128,4 +145,10 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
     string
   >),
   CANCELLED: "Anulată",
+};
+
+/** Order status in the customer's words, for pages and lists they see. */
+export const CUSTOMER_STATUS_LABELS: Record<OrderStatus, string> = {
+  ...ORDER_STATUS_LABELS,
+  ...(Object.fromEntries(WORKFLOW_STEPS.map((step) => [step.status, step.customer])) as Partial<Record<OrderStatus, string>>),
 };

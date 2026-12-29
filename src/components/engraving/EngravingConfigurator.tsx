@@ -23,6 +23,7 @@ import {
 import { CUSTOM_ARTWORK } from "@/lib/artwork-url";
 import { cn, formatNumber, formatRon } from "@/lib/format";
 import { GIFT_BOX_FEE_BANI, SKETCH_VECTORIZATION_FEE_BANI, linePricing, quoteLine } from "@/lib/pricing";
+import { takeName } from "@/lib/started-name";
 import { getSymbol } from "@/lib/symbols";
 import type { CatalogProduct } from "@/lib/types";
 import { MATERIAL_LABELS } from "@/lib/workshop";
@@ -169,6 +170,12 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
   const [submitted, setSubmitted] = useState(false);
   const [added, setAdded] = useState(false);
 
+  // A name typed on the home page becomes the first line, unless the customer has already written one here.
+  useEffect(() => {
+    const name = takeName(product.slug);
+    if (!name) return;
+    setFrontLines((lines) => (lines[0] ? lines : [sanitizeLine(name, product.maxCharsPerLine), ...lines.slice(1)]));
+  }, [product.slug, product.maxCharsPerLine]);
   useEffect(() => () => void (sketchPreview && URL.revokeObjectURL(sketchPreview)), [sketchPreview]);
   useEffect(() => {
     if (!added) return;
@@ -662,7 +669,7 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
       <div className="cfg-mobilebar fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
           <div>
-            <p className="eyebrow text-[10px] text-muted">Total · {quantity} buc.</p>
+            <p className="eyebrow text-muted">Total · {quantity} buc.</p>
             <p className="text-xl font-semibold tabular-nums">{formatRon(quote.totalBani)}</p>
           </div>
           <button type="submit" form={FORM_ID} disabled={maxQuantity === 0} className="btn btn-primary disabled:opacity-50">

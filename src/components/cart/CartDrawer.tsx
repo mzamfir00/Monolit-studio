@@ -18,10 +18,7 @@ function CartLine({ item, onNavigate }: { item: CartItem; onNavigate: () => void
     <li className="grid gap-4 py-6">
       <div className="flex items-start justify-between gap-4">
         <div className="grid gap-1.5">
-          <span
-            data-branch={item.branch}
-            className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] text-ink"
-          >
+          <span data-branch={item.branch} className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-ink">
             {atelier.shortName}
           </span>
           <Link href={`${atelier.href}/produs/${item.slug}`} onClick={onNavigate} className="font-medium hover:underline">
