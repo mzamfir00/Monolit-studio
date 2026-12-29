@@ -308,6 +308,7 @@ export const metadata: Metadata = pageMetadata({
   absoluteTitle: true,
   description: ATELIERS.umbrella.seoDescription,
   path: "/",
+  hubImage: true,
 });
 
 export default function HomePage() {

@@ -11,6 +11,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "De ce piesele gravate la comandă nu pot fi returnate (art. 16 lit. c din O.U.G. 34/2014) și cum le refacem gratuit, pe viață, dacă greșeala de gravură este a atelierului.",
   path: "/politica-retur",
+  hubImage: true,
 });
 export const dynamic = "force-dynamic";
 

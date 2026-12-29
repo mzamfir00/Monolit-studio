@@ -11,6 +11,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Condițiile de vânzare pentru piesele gravate mecanic la comandă: comandă, plată exclusiv cu cardul, producție, livrare prin curier sau easybox, garanții și litigii.",
   path: "/termeni-si-conditii",
+  hubImage: true,
 });
 export const dynamic = "force-dynamic";
 

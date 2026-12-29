@@ -8,6 +8,7 @@ export const metadata: Metadata = pageMetadata({
   description:
     "Ce date personale prelucrăm pentru comenzile gravate la comandă (inclusiv textele gravate și schițele încărcate), în ce scop, cât timp și ce drepturi ai conform GDPR.",
   path: "/politica-confidentialitate",
+  hubImage: true,
 });
 export const dynamic = "force-dynamic";
 

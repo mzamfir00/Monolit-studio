@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 
 export const SITE_NAME = "Maison Gravure";
 
+const HUB_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Maison Gravure — atelier de gravură mecanică" };
+
 /**
  * Public origin of the shop: NEXT_PUBLIC_SITE_URL when set (custom domain), otherwise the Vercel production
  * domain, otherwise local development.
@@ -26,6 +28,7 @@ export function pageMetadata({
   description,
   path,
   absoluteTitle = false,
+  hubImage = false,
 }: {
   title: string;
   description: string;
@@ -33,6 +36,8 @@ export function pageMetadata({
   path: string;
   /** Use the title as is, without the "· Atelier" template. */
   absoluteTitle?: boolean;
+  /** Share the hub's image (src/app/opengraph-image.tsx); for pages without an opengraph-image file of their own. */
+  hubImage?: boolean;
 }): Metadata {
   return {
     title: absoluteTitle ? { absolute: title } : title,
@@ -45,8 +50,9 @@ export function pageMetadata({
       url: path,
       title,
       description,
+      ...(hubImage && { images: [HUB_IMAGE] }),
     },
-    twitter: { card: "summary_large_image", title, description },
+    twitter: { card: "summary_large_image", title, description, ...(hubImage && { images: [HUB_IMAGE] }) },
   };
 }
 
