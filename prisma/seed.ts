@@ -18,11 +18,19 @@ const reset = process.argv.includes("--reset");
 // apply the batches below, each exactly once, so products edited or deleted in the admin stay that way.
 const deploy = process.argv.includes("--deploy") || process.argv.includes("--if-empty");
 
+// Silver pieces whose metal costs about as much as their starter price, or more. They start hidden: the owner
+// sets the price from a supplier's quote in /admin/products, then switches them on.
+const AWAITING_QUOTE = ["lingurita-botez-argint-925", "moneda-aniversara-argint-925", "pahar-botez-argint-925"];
+
 type Tx = Prisma.TransactionClient;
 
 /** Upserts the product by slug, then rebuilds its variants and tiers from the dataset. */
 async function writeProduct(tx: Tx, { variants, volumeTiers, ...product }: CatalogProduct) {
-  const { id } = await tx.product.upsert({ where: { slug: product.slug }, create: product, update: product });
+  const { id } = await tx.product.upsert({
+    where: { slug: product.slug },
+    create: { ...product, isActive: !AWAITING_QUOTE.includes(product.slug) },
+    update: product,
+  });
   await tx.productVariant.deleteMany({ where: { productId: id } });
   await tx.volumeTier.deleteMany({ where: { productId: id } });
   await tx.productVariant.createMany({
@@ -49,7 +57,7 @@ async function addProducts(tx: Tx, additions: CatalogProduct[]) {
   }
 }
 
-/** One-time additions to catalogues that are already live. Never edit or reuse an id that has shipped. */
+/** One-time changes to catalogues that are already live. Never edit or reuse an id that has shipped. */
 const BATCHES: Array<{ id: string; apply: (tx: Tx) => Promise<void> }> = [
   {
     id: "2026-12-arta-si-cadouri",
@@ -72,6 +80,16 @@ const BATCHES: Array<{ id: string; apply: (tx: Tx) => Promise<void> }> = [
           data: { engraveWidthMm: now.engraveWidthMm, engraveHeightMm: now.engraveHeightMm },
         });
       }
+    },
+  },
+  {
+    id: "2026-12-argint-fara-oferta",
+    async apply(tx) {
+      const { count } = await tx.product.updateMany({
+        where: { slug: { in: AWAITING_QUOTE }, isActive: true },
+        data: { isActive: false },
+      });
+      console.log(`Hid ${count} silver products until their prices are confirmed.`);
     },
   },
 ];

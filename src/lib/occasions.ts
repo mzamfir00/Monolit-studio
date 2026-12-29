@@ -28,10 +28,10 @@ export const OCCASIONS: Record<OccasionKey, Occasion> = {
     key: "nunta-botez",
     label: "Nuntă & botez",
     title: "Pentru zilele care se țin minte după dată.",
-    lead: "Bănuți, lingurițe, monede aniversare și butoni gravați cu nume și date. Pentru miri, nași, părinți și fini.",
+    lead: "Bănuți, pandantive, brățări și butoni gravați cu nume și date. Pentru miri, nași, părinți și fini.",
     seoTitle: "Cadouri gravate pentru nuntă și botez",
     seoDescription:
-      "Cadouri de nuntă și botez gravate mecanic: bănuți și lingurițe din argint 925, monede aniversare, butoni și brățări cu nume și dată.",
+      "Cadouri de nuntă și botez gravate mecanic: bănuți, pandantive și brățări din argint 925, butoni și tablouri cu nume și dată.",
   },
   "pentru-el": {
     key: "pentru-el",

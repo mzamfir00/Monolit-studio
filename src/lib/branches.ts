@@ -116,7 +116,7 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
     heroTitle: "Lumina unei linii trase cu diamantul.",
     heroAccent: "cu diamantul",
     heroLead:
-      "Pandantive, butoni și lingurițe de botez din argint 925, gravate pe cea mai nouă mașină M20 din atelier — cu vârf de diamant, pentru o linie strălucitoare pe care laserul nu o poate imita.",
+      "Pandantive, butoni și brățări din argint 925, gravate pe cea mai nouă mașină M20 din atelier — cu vârf de diamant, pentru o linie strălucitoare pe care laserul nu o poate imita.",
     typePairing: "Bodoni Moda · Inter",
     heroProductSlug: "pandantiv-banut-argint-925",
     machine: "M20_NEW_GEN",
@@ -124,7 +124,7 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
       {
         icon: "gem",
         title: "Argint 925 masiv",
-        body: "Bănuți de 1,2 mm, butoni de 14 g pe pereche, lingurițe de 22 g. Greutate reală, nu placaj.",
+        body: "Bănuți de 1,2 mm, butoni de 14 g pe pereche, brățări de 7,5 g. Greutate reală, nu placaj.",
       },
       {
         icon: "sparkles",
@@ -141,7 +141,7 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
     collectionLead: "Bijuterii și obiecte de ceremonie, gravate cu diamantul pe suprafețe de câțiva milimetri.",
     seoTitle: "Bijuterii gravate din argint 925",
     seoDescription:
-      "Pandantive, butoni și lingurițe de botez din argint 925, gravate cu vârf de diamant: inițiale, date și monograme, gata de dăruit în cutie de catifea.",
+      "Pandantive, butoni și brățări din argint 925, gravate cu vârf de diamant: inițiale, date și monograme, gata de dăruit în cutie de catifea.",
   },
   vault: {
     key: "vault",

@@ -25,7 +25,7 @@ npm install
 cp .env.example .env
 ```
 
-The catalogue lives in PostgreSQL, so point `DATABASE_URL` in `.env` at your database before running the app, then create the schema and load the 44 starter products:
+The catalogue lives in PostgreSQL, so point `DATABASE_URL` in `.env` at your database before running the app, then create the schema and load the 44 starter products (three silver pieces start hidden until you set their price from a supplier's quote):
 
 ```bash
 npm run db:migrate
@@ -114,7 +114,7 @@ Then sign in at `/admin/login`.
 
 ## Deploy to Vercel
 
-The repository deploys to [Vercel](https://vercel.com) with a [Neon](https://neon.tech) PostgreSQL database. Every push to the production branch redeploys; each build applies new database migrations, then loads the 44 starter products into an empty database or adds the newest batch of products, once, to a live one. Products you edited or deleted stay that way.
+The repository deploys to [Vercel](https://vercel.com) with a [Neon](https://neon.tech) PostgreSQL database. Every push to the production branch redeploys; each build applies new database migrations, then loads the 44 starter products into an empty database or applies the newest catalogue batch, once, to a live one. Products you edited or deleted stay that way.
 
 1. In Vercel, **Add New → Project** and import this GitHub repository. Keep the detected settings (`vercel.json` sets the build command and the Frankfurt region) and deploy. The first build skips the database steps because none is connected yet.
 2. In the project, open **Storage → Create Database → Neon**, choose the **Frankfurt (eu-central-1)** region and connect it to the project. This adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
