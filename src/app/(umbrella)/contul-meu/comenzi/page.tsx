@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronDown, CreditCard, ExternalLink, FileText, Truck } from "lucide-react";
 import { EngravingDetails } from "@/components/engraving/EngravingDetails";
 import { ProductVisual, type VisualEngraving } from "@/components/product/ProductVisual";
+import { BRANCHES } from "@/lib/types";
 import { ATELIERS } from "@/lib/branches";
 import { engravingFromOrderItem, getFont, initialsFrom } from "@/lib/engraving";
 import { courierTrackingUrl } from "@/lib/courier/tracking";
@@ -113,7 +114,7 @@ function OrderCard({ order, products }: { order: CustomerOrder; products: Map<st
                     </div>
                     <p className="font-semibold tabular-nums">{formatRon(item.lineTotalBani)}</p>
                   </div>
-                  <EngravingDetails config={config} />
+                  <EngravingDetails config={config} isWork={item.branch === "art"} />
                 </div>
               </li>
             );
@@ -224,7 +225,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
             finalizarea plății.
           </p>
           <div className="flex flex-wrap gap-2">
-            {(["pet", "jewelry", "vault", "corporate"] as const).map((branch) => (
+            {BRANCHES.map((branch) => (
               <Link key={branch} href={ATELIERS[branch].href} className="btn btn-ghost min-h-10 px-4">
                 {ATELIERS[branch].shortName}
               </Link>

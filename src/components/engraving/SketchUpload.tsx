@@ -19,11 +19,14 @@ const previewable = (type: string) => ["image/png", "image/jpeg", "image/webp", 
 export function SketchUpload({
   sketch,
   previewUrl,
+  uploadedNote,
   onUploaded,
   onRemove,
 }: {
   sketch: UploadedSketch | null;
   previewUrl: string | null;
+  /** What happens to the file next, shown under its name. */
+  uploadedNote: string;
   onUploaded: (sketch: UploadedSketch, previewUrl: string | null) => void;
   onRemove: () => void;
 }) {
@@ -81,7 +84,9 @@ export function SketchUpload({
           </div>
           <div className="grid min-w-0 flex-1 gap-0.5">
             <p className="truncate text-sm font-medium">{sketch.name}</p>
-            <p className="text-xs text-muted">{kb(sketch.size)} · încărcat, îl vectorizăm manual înainte de gravare</p>
+            <p className="text-xs text-muted">
+              {kb(sketch.size)} · {uploadedNote}
+            </p>
           </div>
           <button
             type="button"

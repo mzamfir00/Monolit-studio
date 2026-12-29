@@ -1,5 +1,6 @@
 import "server-only";
 import { revalidateTag, unstable_cache } from "next/cache";
+import type { OccasionKey } from "@/lib/occasions";
 import { db } from "@/lib/prisma";
 import type { Branch, CatalogProduct } from "@/lib/types";
 import { productInclude, toCatalogProduct } from "./catalog-db";
@@ -18,7 +19,8 @@ const activeProducts = unstable_cache(
     });
     return rows.map(toCatalogProduct);
   },
-  ["catalog:active"],
+  // Bump when CatalogProduct gains a field: the cache outlives a deployment and would serve the old shape.
+  ["catalog:active:v2"],
   { tags: [CATALOG_TAG], revalidate: 300 },
 );
 
@@ -28,6 +30,16 @@ export async function getProductsByBranch(branch: Branch): Promise<CatalogProduc
 
 export async function getFeaturedProducts(): Promise<CatalogProduct[]> {
   return (await activeProducts()).filter((product) => product.isFeatured);
+}
+
+export const getActiveProducts = (): Promise<CatalogProduct[]> => activeProducts();
+
+/** Products listed on a gift page, pieces from every atelier together. */
+export async function getProductsForOccasion(occasion: OccasionKey): Promise<CatalogProduct[]> {
+  // Pieces made for this occasion alone come before the ones that suit several.
+  return (await activeProducts())
+    .filter((product) => product.occasions.includes(occasion))
+    .sort((a, b) => a.occasions.length - b.occasions.length);
 }
 
 export async function getProduct(branch: Branch, slug: string): Promise<CatalogProduct | undefined> {

@@ -1,7 +1,7 @@
 // Downloads the trimmed atelier typefaces into assets/fonts (committed, so builds do not need this script).
 // next/font/google always ships a family's full latin-ext set and full axis ranges (Fraunces alone was ~390 KB);
 // asking Google Fonts for exactly the characters and axis values the design uses cuts that to ~90 KB.
-// Run `node scripts/fetch-fonts.mjs` after changing a weight, an axis or the character set, then update
+// Run `node scripts/fetch-fonts.mjs [name…]` after changing a weight, an axis or the character set, then update
 // src/app/fonts.ts to match.
 
 import { mkdir, writeFile } from "node:fs/promises";
@@ -27,6 +27,8 @@ const FONTS = {
   "archivo-expanded-700": "Archivo:wdth,wght@125,700",
   "ibm-plex-mono-400": "IBM Plex Mono:wght@400",
   "ibm-plex-mono-500": "IBM Plex Mono:wght@500",
+  "forum-400": "Forum",
+  "hanken-grotesk": "Hanken Grotesk:wght@400..700",
 };
 
 // Google serves woff2 only to browsers it recognises.
@@ -36,7 +38,9 @@ const headers = {
 const outDir = new URL("../assets/fonts/", import.meta.url);
 await mkdir(outDir, { recursive: true });
 
-for (const [name, family] of Object.entries(FONTS)) {
+// Pass names to fetch only those: node scripts/fetch-fonts.mjs forum-400
+const only = process.argv.slice(2);
+for (const [name, family] of Object.entries(FONTS).filter(([name]) => only.length === 0 || only.includes(name))) {
   const css = await fetch(`https://fonts.googleapis.com/css2?${new URLSearchParams({ family, text: CHARACTERS })}`, { headers });
   if (!css.ok) throw new Error(`${name}: Google Fonts answered ${css.status}`);
   const urls = [...(await css.text()).matchAll(/url\((https:[^)]+)\)/g)].map((match) => match[1]);

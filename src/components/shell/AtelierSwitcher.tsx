@@ -19,7 +19,8 @@ interface BarStyle {
 
 /**
  * The bar morphs with the atelier it sits in: imperial hairline on the hub, an inverted forest-green band
- * with cream pills on Pedigree, whisper-quiet serif on Aurum, a carbon HUD on the Vault, ruled cells on Bespoke.
+ * with cream pills on Pedigree, whisper-quiet serif on Aurum, a carbon HUD on the Vault, ruled cells on Bespoke,
+ * a brass-lit gallery wall on Burin.
  */
 const BAR: Record<Atelier, BarStyle> = {
   umbrella: {
@@ -66,6 +67,16 @@ const BAR: Record<Atelier, BarStyle> = {
     active: "bg-ink text-panel",
     idle: "text-ink hover:bg-panel",
     indicator: null,
+    swatch: "rounded-none",
+  },
+  art: {
+    bar: "border-b border-line bg-bg/95 backdrop-blur-md",
+    label: "text-xs text-muted",
+    link: "h-12 px-3 font-display text-[17px]",
+    active: "text-accent",
+    idle: "text-muted hover:text-ink",
+    // The active atelier hangs from the bar's top edge, like a work from the picture rail.
+    indicator: "inset-x-3 top-0 h-[3px] bg-accent",
     swatch: "rounded-none",
   },
 };

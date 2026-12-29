@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, PawPrint } from "lucide-react";
+import { SalonWall } from "@/components/art/ArtWall";
 import { ProductVisual } from "@/components/product/ProductVisual";
 import { ATELIERS } from "@/lib/branches";
 import { formatMm, formatNumber, formatRon } from "@/lib/format";
@@ -353,6 +354,35 @@ function CorporateHero({ branch, product }: HeroProps) {
   );
 }
 
+/** MAISON BURIN — a gallery wall: the title on the left, five real works hung at one scale on the right. */
+function ArtHero({ branch, product, products }: HeroProps) {
+  const atelier = ATELIERS[branch];
+  return (
+    <section className="lamplit overflow-clip border-b border-line">
+      <div className="mx-auto grid max-w-7xl items-center gap-x-6 gap-y-4 px-4 sm:px-6 lg:grid-cols-12">
+        <div className="grid min-w-0 animate-rise gap-7 pt-14 lg:col-span-5 lg:py-16">
+          <h1 className="display text-hero">
+            <AccentTitle text={atelier.heroTitle} accent={atelier.heroAccent} className="text-accent" />
+          </h1>
+          <p className="max-w-lg text-lg leading-relaxed text-muted">{atelier.heroLead}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link href={`${atelier.href}#colectia`} className="btn btn-primary">
+              Vezi lucrările
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+            <Link href={`${atelier.href}#comanda`} className="btn btn-ghost">
+              Gravează fotografia ta
+            </Link>
+          </div>
+        </div>
+        <div className="min-w-0 pt-6 lg:col-span-7 lg:pt-0">
+          <SalonWall product={product} products={products} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function BranchHero(props: HeroProps) {
   switch (props.branch) {
     case "pet":
@@ -363,5 +393,7 @@ export function BranchHero(props: HeroProps) {
       return <VaultHero {...props} />;
     case "corporate":
       return <CorporateHero {...props} />;
+    case "art":
+      return <ArtHero {...props} />;
   }
 }

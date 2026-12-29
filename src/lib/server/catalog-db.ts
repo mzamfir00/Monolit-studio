@@ -1,5 +1,6 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
+import { isOccasion } from "@/lib/occasions";
 import { db } from "@/lib/prisma";
 import type { CatalogProduct, ProductVisualKey, SymbolSet } from "@/lib/types";
 
@@ -43,6 +44,10 @@ export function toCatalogProduct({ variants, volumeTiers, visual, symbolSets, ..
     backEngravingAvailable: row.backEngravingAvailable,
     backEngravingPriceBani: row.backEngravingPriceBani,
     symbolSets: symbolSets as SymbolSet[],
+    artwork: row.artwork as CatalogProduct["artwork"],
+    panelColumns: row.panelColumns,
+    panelRows: row.panelRows,
+    occasions: row.occasions.filter(isOccasion),
     stockQuantity: row.stockQuantity,
     lowStockThreshold: row.lowStockThreshold,
     leadTimeDays: row.leadTimeDays,

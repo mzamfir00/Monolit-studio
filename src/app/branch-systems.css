@@ -7,6 +7,7 @@
  *   jewelry    haute joaillerie editorial: zero radius, 0.5px hairlines, roman numerals
  *   vault      CNC spec sheet: machined panels, copper corner brackets, rulers, monospace read-outs
  *   corporate  Swiss architectural grid: continuous 1px black rules, indexed cells
+ *   art        gallery wall: works hung on wires from a brass rail, wall mouldings, cream museum labels
  * These rules are unlayered on purpose, so they take precedence over Tailwind utilities on the same element.
  */
 
@@ -513,6 +514,141 @@
 [data-branch="corporate"] .vol-calc {
   border-color: var(--b-grid);
   background-color: var(--b-grid);
+}
+
+/* ── Maison Burin: the gallery wall ─────────────────────────────────────────────────────────── */
+
+/* Wall moulding: a second hairline inside the panel's edge. */
+.moulding {
+  border: 1px solid var(--b-line-strong);
+  outline: 1px solid var(--b-line);
+  outline-offset: -9px;
+}
+
+/* A lamp above the wall. */
+.lamplit {
+  background-image: radial-gradient(
+    ellipse 58% 92% at 50% 0%,
+    rgb(255 233 194 / 0.17),
+    rgb(255 233 194 / 0.05) 55%,
+    transparent 78%
+  );
+}
+
+/* The brass rail the works hang from. */
+.picture-rail {
+  height: 5px;
+  background: linear-gradient(#f0cf95, #b98246 55%, #7a522a);
+  box-shadow: 0 5px 9px -3px rgb(0 0 0 / 0.45);
+}
+
+/* A hung work: two wires run up from it and are cut off by the wall (overflow: clip). */
+.hung {
+  position: relative;
+  filter: drop-shadow(0 calc(0.6rem + 0.4vw) 0.9rem rgb(3 9 18 / 0.55));
+}
+.hung::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 18%;
+  right: 18%;
+  height: 60rem;
+  border-inline: 1px solid rgb(223 171 107 / 0.55);
+}
+
+/* Second row of a salon wall: fixed straight to the wall, so no wires cross the work above. */
+.hung-low::before {
+  content: none;
+}
+
+/* Cream museum label. Sits on the wall with its own palette; derived tokens follow because it sets data-branch. */
+.wall-label[data-branch="art"] {
+  --b-bg: #f4ecdd;
+  --b-surface: #eae0cd;
+  --b-panel: #f4ecdd;
+  --b-ink: #1b2838;
+  --b-muted: #56606b;
+  --b-line: rgb(27 40 56 / 0.18);
+  --b-line-strong: rgb(27 40 56 / 0.36);
+  --b-accent: #1b2838;
+  --b-accent-ink: #f4ecdd;
+  --b-metal: #9a5a2a;
+  --b-metal-text: #8a4c20;
+  color-scheme: light;
+  background-color: var(--b-bg);
+  color: var(--b-ink);
+  box-shadow:
+    1px 2px 0 rgb(0 0 0 / 0.28),
+    0 12px 22px -14px rgb(3 9 18 / 0.8);
+}
+
+[data-branch="art"] .btn-primary:hover {
+  background-color: #f0c58f;
+}
+[data-branch="art"] .btn-ghost {
+  border-color: var(--b-line-strong);
+}
+
+/* The configurator is one tall museum label beside the hung work. */
+[data-branch="art"] .cfg-steps {
+  gap: 0;
+}
+[data-branch="art"] .cfg-step {
+  border-top: 1px solid var(--b-line-strong);
+  padding-block: 1.9rem;
+}
+[data-branch="art"] .cfg-step-index {
+  font-family: var(--b-font-display);
+  font-size: 1.5rem;
+  letter-spacing: 0;
+  color: var(--b-metal-text);
+}
+[data-branch="art"] .cfg-step-index::after {
+  content: ".";
+}
+[data-branch="art"] .cfg-step-title {
+  font-size: 1.75rem;
+}
+[data-branch="art"] .cfg-option,
+[data-branch="art"] .cfg-toggle,
+[data-branch="art"] .cfg-font,
+[data-branch="art"] .cfg-tab,
+[data-branch="art"] .cfg-qty,
+[data-branch="art"] .cfg-switch,
+[data-branch="art"] .cfg-switch > span {
+  border-radius: 0;
+}
+[data-branch="art"] .cfg-option,
+[data-branch="art"] .cfg-toggle,
+[data-branch="art"] .cfg-font {
+  background-color: var(--b-surface);
+}
+[data-branch="art"] .cfg-option:has(:checked),
+[data-branch="art"] .cfg-toggle[aria-checked="true"] {
+  border-color: var(--b-accent);
+  background-color: var(--b-raised);
+  box-shadow: inset 4px 0 0 var(--b-accent);
+}
+[data-branch="art"] .cfg-font:has(:checked),
+[data-branch="art"] .cfg-tab[aria-pressed="true"] {
+  border-color: var(--b-ink);
+  background-color: var(--b-ink);
+  color: var(--b-bg);
+}
+[data-branch="art"] .cfg-input {
+  background-color: rgb(9 17 28 / 0.45);
+}
+[data-branch="art"] .cfg-summary,
+[data-branch="art"] .cfg-total {
+  border-color: var(--b-line-strong);
+  background-color: var(--b-panel);
+}
+[data-branch="art"] .cfg-preview {
+  border: 0;
+  border-top: 5px solid #c8914f;
+  background-color: transparent;
+  background-image: radial-gradient(ellipse 70% 80% at 50% 0%, rgb(255 233 194 / 0.2), transparent 78%);
 }
 
 /* ── Atelier Switcher ───────────────────────────────────────────────────────────────────────── */

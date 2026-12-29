@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, PawPrint } from "lucide-react";
+import { ArtProductCard } from "@/components/art/ArtWall";
 import { lowestUnitPrice } from "@/components/product/ProductCard";
 import { ProductVisual } from "@/components/product/ProductVisual";
 import { cn, formatMm, formatNumber, formatRon } from "@/lib/format";
@@ -79,7 +81,10 @@ function JewelryProductCard({ product }: CardProps) {
         {MATERIAL_LABELS[product.material]} • {JEWELRY_CUT[product.engravingMethod]}
       </p>
       <h3 className="display mt-3 text-xl leading-snug">{product.name}</h3>
-      <p className="mt-2 text-sm tracking-wide text-muted">{displayPrice(product)}</p>
+      <p className="mt-2 text-sm tracking-wide text-muted">
+        {hasTiers(product) && "De la "}
+        {displayPrice(product)}
+      </p>
       <span className="mt-4 inline-block border-b-[0.5px] border-ink pb-1 text-[10px] uppercase tracking-[0.25em] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
         Configurează piesa ⟶
       </span>
@@ -215,6 +220,8 @@ export function BranchProductCard({ branch, ...props }: CardProps & { branch: Br
       return <VaultProductCard {...props} />;
     case "corporate":
       return <CorporateProductCard {...props} />;
+    case "art":
+      return <ArtProductCard product={props.product} />;
   }
 }
 
@@ -225,15 +232,20 @@ const GRID: Record<Branch, string> = {
   vault: "grid gap-5 sm:grid-cols-2 lg:grid-cols-3",
   // Parent draws the top/left rules, each cell its right/bottom ones: one continuous 1px grid.
   corporate: "grid border-l border-t border-grid sm:grid-cols-2 lg:grid-cols-3",
+  // No gap between bays: the brass rail runs along the whole row.
+  art: "grid gap-y-16 sm:grid-cols-2 lg:grid-cols-3",
 };
 
 export function BranchProductGrid({
   branch,
   products,
+  last,
   className,
 }: {
   branch: Branch;
   products: CatalogProduct[];
+  /** Closing cell after the products. */
+  last?: ReactNode;
   className?: string;
 }) {
   return (
@@ -241,6 +253,7 @@ export function BranchProductGrid({
       {products.map((product, index) => (
         <BranchProductCard key={product.slug} branch={branch} product={product} index={index} />
       ))}
+      {last}
     </div>
   );
 }

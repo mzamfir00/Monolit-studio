@@ -8,8 +8,11 @@ import {
   Flame,
   Gem,
   Gift,
+  Grid3x3,
+  Hammer,
   Hourglass,
   Layers,
+  PenLine,
   Phone,
   Receipt,
   Shield,
@@ -39,6 +42,9 @@ const PILLAR_ICONS: Record<Pillar["icon"], LucideIcon> = {
   calculator: Calculator,
   receipt: Receipt,
   factory: Factory,
+  pen: PenLine,
+  grid: Grid3x3,
+  hammer: Hammer,
 };
 
 interface HeadingProps {
@@ -118,6 +124,20 @@ export function BranchHeading({ branch, index, total, eyebrow, title, lead, id }
             <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent">{eyebrow}</p>
             {lead && <p className="text-sm text-muted">{lead}</p>}
           </div>
+        </div>
+      );
+    case "art":
+      return (
+        <div className="mb-12 grid gap-5 lg:grid-cols-12 lg:items-end">
+          <div className="grid gap-3 lg:col-span-7">
+            <p className="font-display text-xl text-metal-text">
+              Sala {toRoman(index)}. {eyebrow}
+            </p>
+            <h2 id={id} className="display text-h2">
+              {title}
+            </h2>
+          </div>
+          {lead && <p className="max-w-md leading-relaxed text-muted lg:col-span-5 lg:justify-self-end">{lead}</p>}
         </div>
       );
   }
@@ -201,10 +221,28 @@ export function BranchPillars({ branch }: { branch: Branch }) {
           </ul>
         </section>
       );
+    case "art":
+      return (
+        <section aria-label="Promisiunile atelierului" className="mx-auto max-w-7xl px-4 pt-20 sm:px-6">
+          <ul className="grid gap-x-12 gap-y-10 md:grid-cols-3">
+            {pillars.map((pillar) => {
+              const Icon = PILLAR_ICONS[pillar.icon];
+              return (
+                <li key={pillar.title} className="grid content-start gap-3 border-t border-line-strong pt-6">
+                  <Icon className="size-6 text-metal" strokeWidth={1.4} aria-hidden="true" />
+                  <h2 className="display text-[1.7rem]">{pillar.title}</h2>
+                  <p className="leading-relaxed text-muted">{pillar.body}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      );
   }
 }
 
 const CRAFT_BAND: Record<Branch, string> = {
+  art: "border-t border-line",
   pet: "bg-surface/60",
   jewelry: "border-y-[0.5px] border-line bg-panel",
   vault: "border-y border-line bg-bg/70",
@@ -311,7 +349,12 @@ export function OtherAteliers({ current, index, total }: { current: Branch; inde
     <section id="ateliere" className="scroll-mt-16">
       <div className="mx-auto max-w-7xl px-4 pt-20 sm:px-6">
         <BranchHeading branch={current} index={index} total={total} eyebrow="Maison Gravure" title="Alte ateliere" />
-        <div className={cn("grid md:grid-cols-3", current === "corporate" ? "border-l border-t border-grid" : "gap-6")}>
+        <div
+          className={cn(
+            "grid sm:grid-cols-2 lg:grid-cols-4",
+            current === "corporate" ? "border-l border-t border-grid" : "gap-6",
+          )}
+        >
           {BRANCHES.filter((branch) => branch !== current).map((branch) => {
             const atelier = ATELIERS[branch];
             const card = (

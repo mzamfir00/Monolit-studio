@@ -38,7 +38,7 @@ function CartLine({ item, onNavigate }: { item: CartItem; onNavigate: () => void
         </button>
       </div>
 
-      <EngravingDetails config={item.engraving} />
+      <EngravingDetails config={item.engraving} isWork={item.branch === "art"} />
 
       <div className="flex items-end justify-between gap-4">
         <div className="flex items-center rounded-branch border border-line">

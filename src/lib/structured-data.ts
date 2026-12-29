@@ -4,7 +4,8 @@ import { ATELIERS } from "./branches";
 import { SHIPPING_METHODS, shippingFor } from "./pricing";
 import { formatRon } from "./format";
 import { SITE_NAME, absoluteUrl, clampDescription } from "./site";
-import type { Branch, CatalogProduct } from "./types";
+import { occasionHref, type Occasion } from "./occasions";
+import { BRANCHES, type Branch, type CatalogProduct } from "./types";
 import { ENGRAVING_METHODS, MATERIAL_LABELS } from "./workshop";
 
 type Json = Record<string, unknown>;
@@ -60,7 +61,7 @@ export function organizationLd(seller: SellerIdentity): Json {
     areaServed: { "@type": "Country", name: "România" },
     brand: [
       { "@type": "Brand", name: seller.brand },
-      ...(["pet", "jewelry", "vault", "corporate"] as const).map((branch) => ({
+      ...BRANCHES.map((branch) => ({
         "@type": "Brand",
         name: ATELIERS[branch].name,
         url: absoluteUrl(ATELIERS[branch].href),
@@ -113,6 +114,17 @@ export function breadcrumbLd(trail: Array<[name: string, path: string]>): Json {
   };
 }
 
+const itemList = (products: CatalogProduct[]): Json => ({
+  "@type": "ItemList",
+  numberOfItems: products.length,
+  itemListElement: products.map((product, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    name: product.name,
+    url: absoluteUrl(productPath(product)),
+  })),
+});
+
 /** The atelier's collection page with its products in display order. */
 export function collectionLd(branch: Branch, products: CatalogProduct[]): Json {
   const atelier = ATELIERS[branch];
@@ -124,16 +136,21 @@ export function collectionLd(branch: Branch, products: CatalogProduct[]): Json {
     url: absoluteUrl(atelier.href),
     inLanguage: "ro-RO",
     isPartOf: { "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/") },
-    mainEntity: {
-      "@type": "ItemList",
-      numberOfItems: products.length,
-      itemListElement: products.map((product, index) => ({
-        "@type": "ListItem",
-        position: index + 1,
-        name: product.name,
-        url: absoluteUrl(productPath(product)),
-      })),
-    },
+    mainEntity: itemList(products),
+  };
+}
+
+/** A gift page: pieces from several ateliers gathered by occasion. */
+export function occasionLd(occasion: Occasion, products: CatalogProduct[]): Json {
+  return {
+    "@context": CONTEXT,
+    "@type": "CollectionPage",
+    name: occasion.seoTitle,
+    description: occasion.seoDescription,
+    url: absoluteUrl(occasionHref(occasion.key)),
+    inLanguage: "ro-RO",
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/") },
+    mainEntity: itemList(products),
   };
 }
 

@@ -8,6 +8,8 @@ export const MATERIAL_LABELS: Record<Material, string> = {
   LEATHER: "Piele",
   WOOD: "Lemn masiv",
   CERAMIC: "Ceramică",
+  COPPER: "Cupru",
+  BRONZE: "Bronz",
 };
 
 export interface MachineInfo {
@@ -43,12 +45,21 @@ export const MACHINES: Record<Machine, MachineInfo> = {
     key: "M20_OLD_GEN_2",
     label: "Gravograph M20 · Generația anterioară #2",
     shortLabel: "M20 #2",
-    role: "Serii corporate & rezervă",
+    role: "Serii, plăci de artă & rezervă",
     description:
-      "Dedicată seriilor: zeci de brelocuri de cabană sau plachete identice, rulate cu același fișier și aceeași sculă. Preia și comenzile urgente când celelalte două sunt ocupate.",
-    suggestedFor: ["corporate"],
+      "Dedicată seriilor: zeci de brelocuri de cabană identice sau cele douăzeci de plăci ale unui tablou, rulate una după alta cu aceeași sculă. Preia și comenzile urgente când celelalte două sunt ocupate.",
+    suggestedFor: ["corporate", "art"],
   },
 };
+
+/**
+ * Largest area an M20 engraves without moving the piece, per side. Anything bigger has to be split into plates
+ * (Maison Burin) or repositioned by hand; the product editor warns above it.
+ */
+/** Largest arrangement of plates the shop offers in one direction. */
+export const MAX_PANELS_PER_SIDE = 6;
+
+export const M20_ENGRAVE_LIMIT_MM = 100;
 
 export const MACHINE_ORDER: Machine[] = ["M20_NEW_GEN", "M20_OLD_GEN_1", "M20_OLD_GEN_2"];
 

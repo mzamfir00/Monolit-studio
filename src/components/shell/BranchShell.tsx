@@ -14,6 +14,7 @@ function navFor(atelier: Atelier): Array<[href: string, label: string]> {
   if (atelier === "umbrella") {
     return [
       ["/#ateliere", "Ateliere"],
+      ["/cadouri", "Cadouri"],
       ["/#masini", "Mașinile M20"],
       ["/#proces", "Procesul"],
       ["/#plata", "Plata"],
@@ -23,6 +24,7 @@ function navFor(atelier: Atelier): Array<[href: string, label: string]> {
   return [
     [`${base}#colectia`, "Colecția"],
     ...(atelier === "corporate" ? ([[`${base}#volum`, "Calculator de volum"]] as Array<[string, string]>) : []),
+    ...(atelier === "art" ? ([[`${base}#comanda`, "Fotografia ta"]] as Array<[string, string]>) : []),
     [`${base}#tehnica`, "Tehnica"],
     [`${base}#ateliere`, "Alte ateliere"],
   ];
@@ -92,6 +94,33 @@ function Masthead({ atelier }: { atelier: Atelier }) {
           </div>
         </header>
       );
+    case "art":
+      // Gallery entrance: the name large on the wall, visitor links beside it, the brass rail below.
+      return (
+        <header>
+          <div className="mx-auto flex max-w-7xl items-end justify-between gap-6 px-4 pb-6 pt-7 sm:px-6">
+            <Link href={config.href} className="flex min-w-0 items-end gap-4">
+              <BranchMark atelier={atelier} className="size-10 shrink-0 text-metal" />
+              <span className="grid gap-1.5">
+                <span className="wordmark text-2xl leading-none sm:text-[2rem]">{config.name}</span>
+                <span className="text-sm leading-none text-muted">{config.category}</span>
+              </span>
+            </Link>
+            <nav aria-label={label} className="hidden items-center gap-7 text-[15px] md:flex">
+              {links.map(([href, text]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="text-muted underline-offset-8 transition-colors hover:text-ink hover:underline hover:decoration-accent"
+                >
+                  {text}
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <div aria-hidden="true" className="picture-rail" />
+        </header>
+      );
     case "vault":
       return (
         <header className="border-b border-line bg-bg/70">
@@ -153,6 +182,7 @@ const FOOTER_RULE: Record<Atelier, string> = {
   jewelry: "border-t-[0.5px] border-line",
   vault: "border-t border-line",
   corporate: "border-t border-grid",
+  art: "border-t border-line-strong",
 };
 
 function SiteFooter({ atelier }: { atelier: Atelier }) {
@@ -172,6 +202,9 @@ function SiteFooter({ atelier }: { atelier: Atelier }) {
               {ATELIERS[key].name}
             </Link>
           ))}
+          <Link href="/cadouri" className="w-fit hover:underline">
+            Cadouri pe ocazii
+          </Link>
         </div>
         <div className="grid content-start gap-3 text-sm">
           <p className="eyebrow text-muted">Comenzi</p>

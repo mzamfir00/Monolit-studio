@@ -100,6 +100,24 @@ const plexMono = localFont({
   preload: false,
 });
 
+/** Maison Burin: Roman inscription capitals for the titles, a plain grotesque for the museum labels. */
+const forum = localFont({
+  src: "../../assets/fonts/forum-400.woff2",
+  weight: "400",
+  variable: "--font-forum",
+  adjustFontFallback: "Times New Roman",
+  display: "swap",
+  preload: false,
+});
+
+const hankenGrotesk = localFont({
+  src: "../../assets/fonts/hanken-grotesk.woff2",
+  weight: "400 700",
+  variable: "--font-hanken",
+  display: "swap",
+  preload: false,
+});
+
 // Engraving typefaces offered in the configurator (see ENGRAVING_FONTS in src/lib/engraving.ts). Customers type
 // any name into these, so they keep the full latin-ext set (downloaded only when such a letter is used). One
 // weight: the 500 the preview draws engraved text in.
@@ -147,6 +165,8 @@ export const fontVariables = [
   archivo,
   archivoExpanded,
   plexMono,
+  forum,
+  hankenGrotesk,
   ebGaramond,
   greatVibes,
   montserrat,

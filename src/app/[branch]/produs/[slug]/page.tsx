@@ -29,7 +29,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ProductPage({ params }: { params: Params }) {
   const product = await load(params);
   if (!product) notFound();
-  const related = (await getProductsByBranch(product.branch)).filter((other) => other.slug !== product.slug);
+  // The three pieces that follow this one in the collection, wrapping around at its end.
+  const collection = await getProductsByBranch(product.branch);
+  const position = collection.findIndex((other) => other.slug === product.slug);
+  const related = [...collection.slice(position + 1), ...collection.slice(0, position)].slice(0, 3);
 
   const atelier = ATELIERS[product.branch];
 

@@ -40,6 +40,24 @@ const LINEAR: Record<string, { stops: Stop[]; vertical?: boolean }> = {
       [1, "#62666a"],
     ],
   },
+  "mg-copper": {
+    stops: [
+      [0, "#f6cfb0"],
+      [0.28, "#d8915f"],
+      [0.52, "#a75c33"],
+      [0.74, "#e0a077"],
+      [1, "#8d4726"],
+    ],
+  },
+  "mg-bronze": {
+    stops: [
+      [0, "#d9b98a"],
+      [0.3, "#a97c48"],
+      [0.54, "#76512b"],
+      [0.76, "#b98f5c"],
+      [1, "#604022"],
+    ],
+  },
   "mg-leather": {
     stops: [
       [0, "#b0703f"],

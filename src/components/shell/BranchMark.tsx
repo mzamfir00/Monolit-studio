@@ -55,6 +55,20 @@ export function BranchMark({ atelier, className }: { atelier: Atelier; className
           <rect x="6" y="6" width="20" height="3" fill="currentColor" />
         </>
       )}
+      {atelier === "art" && (
+        <>
+          {/* A burin cutting its line. */}
+          <path d="M27.5 4.5 13.2 18.8l-2.6 5.2 5.2-2.6L30 7" {...common} strokeLinejoin="round" />
+          <path d="M13.2 18.8l2.6 2.6" {...common} />
+          <path d="M2 28.5c3.4-3.6 5.4-4.3 8.6-4.5" {...common} strokeLinecap="round" />
+          <path
+            d="M2 23.5c2-2.2 3.6-3.1 5.6-3.4M2 18.5c1.6-1.8 2.9-2.6 4.4-2.9"
+            {...common}
+            strokeWidth={0.8}
+            strokeLinecap="round"
+          />
+        </>
+      )}
     </svg>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Check, Gift, Minus, PenTool, Plus, ShoppingBag } from "lucide-react";
 import { ProductVisual, finishTint, type VisualEngraving } from "@/components/product/ProductVisual";
 import { QuantityInput } from "@/components/ui/QuantityInput";
@@ -20,6 +20,7 @@ import {
   type FontKey,
   type UploadedSketch,
 } from "@/lib/engraving";
+import { CUSTOM_ARTWORK } from "@/lib/artwork-url";
 import { cn, formatNumber, formatRon } from "@/lib/format";
 import { GIFT_BOX_FEE_BANI, SKETCH_VECTORIZATION_FEE_BANI, linePricing, quoteLine } from "@/lib/pricing";
 import { getSymbol } from "@/lib/symbols";
@@ -54,10 +55,13 @@ function LineInputs({
   maxChars,
   fontFamily,
   uppercase,
+  labelPrefix,
   onChange,
   onFocus,
 }: {
   side: "front" | "back";
+  /** Replaces "Față" / "Verso" where the text is not on the piece itself. */
+  labelPrefix?: string;
   lines: string[];
   hints: string[];
   maxChars: number;
@@ -66,7 +70,7 @@ function LineInputs({
   onChange: (index: number, value: string) => void;
   onFocus: () => void;
 }) {
-  const label = side === "front" ? "Față" : "Verso";
+  const label = labelPrefix ?? (side === "front" ? "Față" : "Verso");
   return (
     <div className="grid gap-4">
       {lines.map((line, index) => {
@@ -129,6 +133,15 @@ function SummaryRow({ label, value, muted }: { label: ReactNode; value: ReactNod
   );
 }
 
+type StepId = "pas-material" | "pas-fete" | "pas-schita" | "pas-font" | "pas-text" | "pas-simbol" | "pas-ambalaj";
+
+/** Steps of a piece that carries the customer's text, a symbol or a sketch. */
+const PIECE_STEPS: StepId[] = ["pas-material", "pas-fete", "pas-font", "pas-text", "pas-simbol", "pas-schita", "pas-ambalaj"];
+/** A mounted work: the drawing is the engraving, the text goes on the title plate. */
+const WORK_STEPS: StepId[] = ["pas-material", "pas-text", "pas-font"];
+/** A commission starts from the customer's picture. */
+const COMMISSION_STEPS: StepId[] = ["pas-schita", ...WORK_STEPS];
+
 /**
  * Type A Personalization Configurator: a structured, step-by-step form (no canvas) whose limits come from
  * the blank's physical engraving area. The SVG preview and the price update on every keystroke.
@@ -143,7 +156,11 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
   const [frontLines, setFrontLines] = useState<string[]>(() => Array(product.maxLines).fill(""));
   const [backLines, setBackLines] = useState<string[]>(() => Array(product.maxLines).fill(""));
   const [symbolKey, setSymbolKey] = useState<string | null>(null);
-  const [sketchEnabled, setSketchEnabled] = useState(false);
+  const isWork = product.artwork !== null;
+  const isCommission = product.artwork === CUSTOM_ARTWORK;
+  const steps = isCommission ? COMMISSION_STEPS : isWork ? WORK_STEPS : PIECE_STEPS;
+  const stepNumber = (id: StepId) => steps.indexOf(id) + 1;
+  const [sketchEnabled, setSketchEnabled] = useState(isCommission);
   const [sketch, setSketch] = useState<UploadedSketch | null>(null);
   const [sketchPreview, setSketchPreview] = useState<string | null>(null);
   const [giftPackaging, setGiftPackaging] = useState(false);
@@ -183,13 +200,13 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
   const quote = quoteLine(pricing, quantity);
   const errors: EngravingErrors = {
     ...validateEngraving(product, config, quantity),
-    ...(sketchEnabled && !sketch ? { sketch: "Încarcă schița sau dezactivează opțiunea." } : {}),
+    ...(sketchEnabled && !sketch && !isCommission ? { sketch: "Încarcă schița sau dezactivează opțiunea." } : {}),
   };
   const errorList = Object.entries(errors) as Array<[keyof EngravingErrors, string]>;
   const shown = (field: keyof EngravingErrors) => (submitted ? errors[field] : undefined);
 
   const nextTier = product.volumeTiers.find((tier) => tier.minQuantity > quantity);
-  const frontHeight = estimateLetterHeightMm(product, frontLines, Boolean(symbol || (sketchEnabled && sketch)));
+  const frontHeight = estimateLetterHeightMm(product, frontLines, !isWork && Boolean(symbol || (sketchEnabled && sketch)));
   const backHeight = estimateLetterHeightMm(product, backLines, false);
 
   const preview: VisualEngraving =
@@ -265,6 +282,212 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
 
   const addLabel = maxQuantity === 0 ? "Stoc epuizat" : `Adaugă în coș · ${formatRon(quote.totalBani)}`;
 
+  const renderStep: Record<StepId, () => ReactNode> = {
+    "pas-material": () => (
+      <Step
+        id="pas-material"
+        index={stepNumber("pas-material")}
+        title={isWork ? "Metalul plăcilor" : "Material și finisaj"}
+        error={shown("variant")}
+      >
+        <div className="grid gap-2 sm:grid-cols-2">
+          {product.variants.map((option) => (
+            <OptionCard
+              key={option.name}
+              name="variant"
+              value={option.name}
+              checked={variantName === option.name}
+              onChange={setVariantName}
+            >
+              <span
+                aria-hidden="true"
+                className="size-7 shrink-0 rounded-full border border-line-strong"
+                style={{ background: `radial-gradient(circle at 35% 30%, #ffffff99, transparent 55%), ${option.swatch}` }}
+              />
+              <span className="grid min-w-0 flex-1">
+                <span className="text-sm font-medium">{option.name}</span>
+                <span className="text-xs text-muted">{MATERIAL_LABELS[option.material]}</span>
+              </span>
+              <span className="shrink-0 text-xs font-medium">
+                {option.priceDeltaBani > 0 ? `+${formatRon(option.priceDeltaBani)}` : "Inclus"}
+              </span>
+            </OptionCard>
+          ))}
+        </div>
+      </Step>
+    ),
+    "pas-fete": () => (
+      <Step id="pas-fete" index={stepNumber("pas-fete")} title="Fețe gravate">
+        {product.backEngravingAvailable ? (
+          <div className="grid gap-2 sm:grid-cols-2">
+            <OptionCard name="sides" value="FRONT" checked={sides === "FRONT"} onChange={() => chooseSides("FRONT")}>
+              <span className="grid flex-1">
+                <span className="font-medium">Doar față</span>
+                <span className="text-xs text-muted">Inclus în preț</span>
+              </span>
+            </OptionCard>
+            <OptionCard name="sides" value="FRONT_AND_BACK" checked={withBack} onChange={() => chooseSides("FRONT_AND_BACK")}>
+              <span className="grid flex-1">
+                <span className="font-medium">Față + verso</span>
+                <span className="text-xs text-muted">Text separat pe spate</span>
+              </span>
+              <span className="shrink-0 text-xs font-medium">+{formatRon(product.backEngravingPriceBani)}</span>
+            </OptionCard>
+          </div>
+        ) : (
+          <p className="rounded-branch border border-line bg-raised px-4 py-3 text-sm">
+            <span className="font-medium">Doar față — inclus în preț.</span>{" "}
+            <span className="text-muted">Spatele acestei piese este montat sau nu este accesibil pentru gravură.</span>
+          </p>
+        )}
+      </Step>
+    ),
+    "pas-font": () => (
+      <Step id="pas-font" index={stepNumber("pas-font")} title={isWork ? "Fontul plăcuței" : "Tipografie"}>
+        <div role="radiogroup" aria-label="Font de gravură" className="flex flex-wrap gap-2">
+          {ENGRAVING_FONTS.map((option) => (
+            <label
+              key={option.key}
+              className="cfg-font cursor-pointer rounded-full border border-line bg-bg px-5 py-2.5 transition-colors hover:border-line-strong has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
+            >
+              <input
+                type="radio"
+                name="font"
+                value={option.key}
+                checked={fontKey === option.key}
+                onChange={() => setFontKey(option.key)}
+                className="sr-only"
+              />
+              <span className="text-lg leading-none" style={{ fontFamily: option.cssFamily }}>
+                {option.label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </Step>
+    ),
+    "pas-text": () => (
+      <Step
+        id="pas-text"
+        index={stepNumber("pas-text")}
+        title={isWork ? "Plăcuța cu titlu" : "Textul gravurii"}
+        aside={isWork ? "Opțional" : `${usedLines(frontLines).length}/${product.maxLines} rânduri`}
+        description={
+          isWork
+            ? `Se prinde sub lucrare. Poți scrie un titlu, o dată sau o dedicație: maximum ${product.maxLines} rânduri a câte ${product.maxCharsPerLine} caractere. Dacă o lași goală, plăcuța rămâne simplă.`
+            : `Zona de gravură are ${formatNumber(product.engraveWidthMm)} × ${formatNumber(product.engraveHeightMm)} mm: maximum ${product.maxLines} rânduri a câte ${product.maxCharsPerLine} caractere.`
+        }
+        error={shown("front") ?? shown("back")}
+      >
+        <LineInputs
+          side="front"
+          labelPrefix={isWork ? "Plăcuță" : undefined}
+          lines={frontLines}
+          hints={product.frontLineHints}
+          maxChars={product.maxCharsPerLine}
+          fontFamily={font.cssFamily}
+          uppercase={font.uppercase}
+          onChange={(index, value) => updateLine("front", index, value)}
+          onFocus={() => setPreviewSide("front")}
+        />
+        {frontHeight && (
+          <p className="font-mono text-xs text-muted">
+            Înălțime estimată a literelor{isWork ? "" : " pe față"}: ≈ {formatNumber(frontHeight)} mm
+          </p>
+        )}
+        {withBack && (
+          <div className="grid gap-4 border-t border-dashed border-line pt-5">
+            <p className="eyebrow text-muted">
+              Verso · {usedLines(backLines).length}/{product.maxLines} rânduri
+            </p>
+            <LineInputs
+              side="back"
+              lines={backLines}
+              hints={product.backLineHints}
+              maxChars={product.maxCharsPerLine}
+              fontFamily={font.cssFamily}
+              uppercase={font.uppercase}
+              onChange={(index, value) => updateLine("back", index, value)}
+              onFocus={() => setPreviewSide("back")}
+            />
+            {backHeight && (
+              <p className="font-mono text-xs text-muted">
+                Înălțime estimată a literelor pe verso: ≈ {formatNumber(backHeight)} mm
+              </p>
+            )}
+          </div>
+        )}
+      </Step>
+    ),
+    "pas-simbol": () => (
+      <Step
+        id="pas-simbol"
+        index={stepNumber("pas-simbol")}
+        title="Simbol vectorial"
+        aside="Inclus"
+        description="Motive vectoriale curate, pregătite pentru M20. Simbolul se gravează pe față, alături de text."
+      >
+        <SymbolPicker
+          value={symbolKey}
+          onChange={chooseSymbol}
+          defaultCategory={product.symbolSets[0] ?? "pet"}
+          initials={initialsFrom(frontLines)}
+          fontFamily={font.cssFamily}
+        />
+      </Step>
+    ),
+    "pas-schita": () => (
+      <Step
+        id="pas-schita"
+        index={stepNumber("pas-schita")}
+        title={isCommission ? "Imaginea ta" : "Schiță proprie"}
+        aside={isCommission ? "Inclus" : "Opțional"}
+        description={
+          isCommission
+            ? "O fotografie clară, un desen sau conturul unui loc. Fețele și peisajele cu lumină laterală ies cel mai bine."
+            : undefined
+        }
+        error={shown("sketch")}
+      >
+        {!isCommission && (
+          <Toggle
+            checked={sketchEnabled}
+            onChange={toggleSketch}
+            icon={<PenTool className="size-5" strokeWidth={1.5} />}
+            label="Gravez o schiță sau un logo"
+            detail="Scrisul de mână, desenul unui copil, amprenta lăbuței sau logo-ul companiei. Ocupă locul simbolului."
+            price={`+${formatRon(SKETCH_VECTORIZATION_FEE_BANI)}`}
+          />
+        )}
+        {sketchEnabled && (
+          <SketchUpload
+            sketch={sketch}
+            previewUrl={sketchPreview}
+            uploadedNote={
+              isCommission
+                ? "încărcată, o redesenăm din linii înainte de gravare"
+                : "încărcat, îl vectorizăm manual înainte de gravare"
+            }
+            onUploaded={onSketchUploaded}
+            onRemove={removeSketch}
+          />
+        )}
+      </Step>
+    ),
+    "pas-ambalaj": () => (
+      <Step id="pas-ambalaj" index={stepNumber("pas-ambalaj")} title="Ambalaj cadou">
+        <Toggle
+          checked={giftPackaging}
+          onChange={setGiftPackaging}
+          icon={<Gift className="size-5" strokeWidth={1.5} />}
+          label="Cutie rigidă de atelier cu inserție de catifea"
+          detail="Include Certificatul de Gravură Mecanică, semnat în atelier."
+          price={`+${formatRon(GIFT_BOX_FEE_BANI)} / buc.`}
+        />
+      </Step>
+    ),
+  };
+
   return (
     <div className="pb-24 lg:pb-0">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14 lg:py-12">
@@ -274,7 +497,8 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
             <div
               role="group"
               aria-label="Previzualizare"
-              className="cfg-preview-toggle absolute left-4 top-4 z-10 flex gap-1 rounded-full bg-bg/85 p-1"
+              hidden={isWork}
+              className="cfg-preview-toggle absolute left-4 top-4 z-10 flex gap-1 rounded-full bg-bg/85 p-1 [[hidden]]:hidden"
             >
               {(["front", "back"] as const).map((side) => (
                 <button
@@ -302,8 +526,11 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
             />
           </div>
           <p className="text-xs text-muted">
-            Previzualizare orientativă, la scară. Zona punctată este suprafața gravabilă; compoziția finală o verificăm manual
-            înainte de gravare.
+            {isCommission
+              ? "Previzualizare orientativă: vezi imaginea ta așezată pe plăci. Înainte de gravare o redesenăm din linii. Plăcuța cu titlu e mărită ca să poți citi textul."
+              : isWork
+                ? "Previzualizare la scară. Liniile sunt cele pe care le urmează vârful de diamant; plăcuța cu titlu e mărită ca să poți citi textul."
+                : "Previzualizare orientativă, la scară. Zona punctată este suprafața gravabilă; compoziția finală o verificăm manual înainte de gravare."}
           </p>
           <div className="cfg-total hidden items-center justify-between gap-6 rounded-branch-lg border border-line bg-bg p-5 lg:flex">
             <div>
@@ -322,173 +549,9 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
           {header}
 
           <form id={FORM_ID} noValidate onSubmit={submit} className="cfg-steps grid gap-10">
-            <Step id="pas-material" index={1} title="Material și finisaj" error={shown("variant")}>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {product.variants.map((option) => (
-                  <OptionCard
-                    key={option.name}
-                    name="variant"
-                    value={option.name}
-                    checked={variantName === option.name}
-                    onChange={setVariantName}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="size-7 shrink-0 rounded-full border border-line-strong"
-                      style={{ background: `radial-gradient(circle at 35% 30%, #ffffff99, transparent 55%), ${option.swatch}` }}
-                    />
-                    <span className="grid min-w-0 flex-1">
-                      <span className="text-sm font-medium">{option.name}</span>
-                      <span className="text-xs text-muted">{MATERIAL_LABELS[option.material]}</span>
-                    </span>
-                    <span className="shrink-0 text-xs font-medium">
-                      {option.priceDeltaBani > 0 ? `+${formatRon(option.priceDeltaBani)}` : "Inclus"}
-                    </span>
-                  </OptionCard>
-                ))}
-              </div>
-            </Step>
-
-            <Step id="pas-fete" index={2} title="Fețe gravate">
-              {product.backEngravingAvailable ? (
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <OptionCard name="sides" value="FRONT" checked={sides === "FRONT"} onChange={() => chooseSides("FRONT")}>
-                    <span className="grid flex-1">
-                      <span className="font-medium">Doar față</span>
-                      <span className="text-xs text-muted">Inclus în preț</span>
-                    </span>
-                  </OptionCard>
-                  <OptionCard
-                    name="sides"
-                    value="FRONT_AND_BACK"
-                    checked={withBack}
-                    onChange={() => chooseSides("FRONT_AND_BACK")}
-                  >
-                    <span className="grid flex-1">
-                      <span className="font-medium">Față + verso</span>
-                      <span className="text-xs text-muted">Text separat pe spate</span>
-                    </span>
-                    <span className="shrink-0 text-xs font-medium">+{formatRon(product.backEngravingPriceBani)}</span>
-                  </OptionCard>
-                </div>
-              ) : (
-                <p className="rounded-branch border border-line bg-raised px-4 py-3 text-sm">
-                  <span className="font-medium">Doar față — inclus în preț.</span>{" "}
-                  <span className="text-muted">Spatele acestei piese este montat sau nu este accesibil pentru gravură.</span>
-                </p>
-              )}
-            </Step>
-
-            <Step id="pas-font" index={3} title="Tipografie">
-              <div role="radiogroup" aria-label="Font de gravură" className="flex flex-wrap gap-2">
-                {ENGRAVING_FONTS.map((option) => (
-                  <label
-                    key={option.key}
-                    className="cfg-font cursor-pointer rounded-full border border-line bg-bg px-5 py-2.5 transition-colors hover:border-line-strong has-checked:border-ink has-checked:bg-ink has-checked:text-bg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent"
-                  >
-                    <input
-                      type="radio"
-                      name="font"
-                      value={option.key}
-                      checked={fontKey === option.key}
-                      onChange={() => setFontKey(option.key)}
-                      className="sr-only"
-                    />
-                    <span className="text-lg leading-none" style={{ fontFamily: option.cssFamily }}>
-                      {option.label}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </Step>
-
-            <Step
-              id="pas-text"
-              index={4}
-              title="Textul gravurii"
-              aside={`${usedLines(frontLines).length}/${product.maxLines} rânduri`}
-              description={`Zona de gravură are ${formatNumber(product.engraveWidthMm)} × ${formatNumber(product.engraveHeightMm)} mm: maximum ${product.maxLines} rânduri a câte ${product.maxCharsPerLine} caractere.`}
-              error={shown("front") ?? shown("back")}
-            >
-              <LineInputs
-                side="front"
-                lines={frontLines}
-                hints={product.frontLineHints}
-                maxChars={product.maxCharsPerLine}
-                fontFamily={font.cssFamily}
-                uppercase={font.uppercase}
-                onChange={(index, value) => updateLine("front", index, value)}
-                onFocus={() => setPreviewSide("front")}
-              />
-              {frontHeight && (
-                <p className="font-mono text-xs text-muted">
-                  Înălțime estimată a literelor pe față: ≈ {formatNumber(frontHeight)} mm
-                </p>
-              )}
-              {withBack && (
-                <div className="grid gap-4 border-t border-dashed border-line pt-5">
-                  <p className="eyebrow text-muted">
-                    Verso · {usedLines(backLines).length}/{product.maxLines} rânduri
-                  </p>
-                  <LineInputs
-                    side="back"
-                    lines={backLines}
-                    hints={product.backLineHints}
-                    maxChars={product.maxCharsPerLine}
-                    fontFamily={font.cssFamily}
-                    uppercase={font.uppercase}
-                    onChange={(index, value) => updateLine("back", index, value)}
-                    onFocus={() => setPreviewSide("back")}
-                  />
-                  {backHeight && (
-                    <p className="font-mono text-xs text-muted">
-                      Înălțime estimată a literelor pe verso: ≈ {formatNumber(backHeight)} mm
-                    </p>
-                  )}
-                </div>
-              )}
-            </Step>
-
-            <Step
-              id="pas-simbol"
-              index={5}
-              title="Simbol vectorial"
-              aside="Inclus"
-              description="Motive vectoriale curate, pregătite pentru M20. Simbolul se gravează pe față, alături de text."
-            >
-              <SymbolPicker
-                value={symbolKey}
-                onChange={chooseSymbol}
-                defaultCategory={product.symbolSets[0] ?? "pet"}
-                initials={initialsFrom(frontLines)}
-                fontFamily={font.cssFamily}
-              />
-            </Step>
-
-            <Step id="pas-schita" index={6} title="Schiță proprie" aside="Opțional" error={shown("sketch")}>
-              <Toggle
-                checked={sketchEnabled}
-                onChange={toggleSketch}
-                icon={<PenTool className="size-5" strokeWidth={1.5} />}
-                label="Gravez o schiță sau un logo"
-                detail="Scrisul de mână, desenul unui copil, amprenta lăbuței sau logo-ul companiei. Ocupă locul simbolului."
-                price={`+${formatRon(SKETCH_VECTORIZATION_FEE_BANI)}`}
-              />
-              {sketchEnabled && (
-                <SketchUpload sketch={sketch} previewUrl={sketchPreview} onUploaded={onSketchUploaded} onRemove={removeSketch} />
-              )}
-            </Step>
-
-            <Step id="pas-ambalaj" index={7} title="Ambalaj cadou">
-              <Toggle
-                checked={giftPackaging}
-                onChange={setGiftPackaging}
-                icon={<Gift className="size-5" strokeWidth={1.5} />}
-                label="Cutie rigidă de atelier cu inserție de catifea"
-                detail="Include Certificatul de Gravură Mecanică, semnat în atelier."
-                price={`+${formatRon(GIFT_BOX_FEE_BANI)} / buc.`}
-              />
-            </Step>
+            {steps.map((id) => (
+              <Fragment key={id}>{renderStep[id]()}</Fragment>
+            ))}
 
             <section
               id="sumar"
@@ -502,7 +565,9 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <label htmlFor="quantity" className="text-sm">
                   Cantitate
-                  <span className="block text-xs text-muted">{maxQuantity} semifabricate în stoc</span>
+                  <span className="block text-xs text-muted">
+                    {isWork ? `putem executa ${maxQuantity} din stocul de plăci` : `${maxQuantity} semifabricate în stoc`}
+                  </span>
                 </label>
                 <div className="cfg-qty flex items-center rounded-branch border border-line-strong bg-bg">
                   <button
@@ -546,7 +611,8 @@ export function EngravingConfigurator({ product, header }: { product: CatalogPro
                     value={`−${formatRon(pricing.baseUnitBani - (quote.unitBani - pricing.extrasUnitBani))}`}
                   />
                 )}
-                <SummaryRow label="Gravură față" value="Inclusă" muted />
+                <SummaryRow label={isWork ? "Gravura lucrării" : "Gravură față"} value="Inclusă" muted />
+                {isWork && <SummaryRow label="Panou de stejar și plăcuță cu titlu" value="Incluse" muted />}
                 {withBack && <SummaryRow label="Gravură verso" value={`+${formatRon(product.backEngravingPriceBani)}`} />}
                 {giftPackaging && <SummaryRow label="Cutie de catifea + certificat" value={`+${formatRon(GIFT_BOX_FEE_BANI)}`} />}
                 <SummaryRow label="Preț per piesă" value={formatRon(quote.unitBani)} />

@@ -1,4 +1,4 @@
-// Small shared pieces of the four branch design systems (see src/app/branch-systems.css for the CSS half).
+// Small shared pieces of the branch design systems (see src/app/branch-systems.css for the CSS half).
 
 import { SymbolPaths } from "@/components/engraving/SymbolGlyph";
 import { ATELIERS } from "@/lib/branches";
@@ -99,6 +99,8 @@ export const PET_MATERIAL_TAG: Record<Material, string> = {
   LEATHER: "Piele vegetală",
   WOOD: "Lemn masiv",
   CERAMIC: "Ceramică glazurată",
+  COPPER: "Cupru masiv",
+  BRONZE: "Bronz masiv",
 };
 
 /** Cut description used by Aurum's lookbook captions. */
@@ -122,6 +124,10 @@ export function corporateCategory(visual: ProductVisualKey): string {
       return "Protocol & onoruri";
     case "nameplate":
       return "Birou executiv";
+    case "wall-plate":
+      return "Uși & fațade";
+    case "coin":
+      return "Mese & HoReCa";
     default:
       return "Spec. B2B";
   }
@@ -133,4 +139,5 @@ export const PANEL: Record<Branch, string> = {
   jewelry: "border-[0.5px] border-line bg-panel",
   vault: "corner-brackets border border-line bg-surface",
   corporate: "border border-grid bg-panel",
+  art: "moulding bg-surface",
 };

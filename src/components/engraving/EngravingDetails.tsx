@@ -30,19 +30,28 @@ function ConfigRow({ term, children }: { term: string; children: ReactNode }) {
 }
 
 /** The full engraving brief for one cart line — what the workshop will cut. */
-export function EngravingDetails({ config }: { config: EngravingConfig }) {
+export function EngravingDetails({
+  config,
+  isWork = false,
+}: {
+  config: EngravingConfig;
+  /** Maison Burin work: the text goes on the title plate, and a file is the picture itself. */
+  isWork?: boolean;
+}) {
   const font = getFont(config.fontKey);
   const symbol = getSymbol(config.symbolKey);
   return (
     <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm">
-      <ConfigRow term="Finisaj">{config.variantName}</ConfigRow>
-      <ConfigRow term="Gravură">{config.sides === "FRONT_AND_BACK" ? "Față + verso" : "Doar față"}</ConfigRow>
-      <ConfigRow term="Font">
-        <span style={{ fontFamily: font.cssFamily }} className="text-base">
-          {font.label}
-        </span>
-      </ConfigRow>
-      <ConfigRow term="Față">
+      <ConfigRow term={isWork ? "Metal" : "Finisaj"}>{config.variantName}</ConfigRow>
+      {!isWork && <ConfigRow term="Gravură">{config.sides === "FRONT_AND_BACK" ? "Față + verso" : "Doar față"}</ConfigRow>}
+      {(!isWork || config.frontLines.length > 0) && (
+        <ConfigRow term="Font">
+          <span style={{ fontFamily: font.cssFamily }} className="text-base">
+            {font.label}
+          </span>
+        </ConfigRow>
+      )}
+      <ConfigRow term={isWork ? "Plăcuță" : "Față"}>
         {config.frontLines.length > 0 ? (
           <EngravedLines lines={config.frontLines} config={config} />
         ) : (
@@ -68,7 +77,7 @@ export function EngravingDetails({ config }: { config: EngravingConfig }) {
         </ConfigRow>
       )}
       {config.sketch && (
-        <ConfigRow term="Schiță">
+        <ConfigRow term={isWork ? "Imagine" : "Schiță"}>
           <span className="flex items-center gap-2">
             <PenTool className="size-4 shrink-0 text-metal" aria-hidden="true" />
             <span className="truncate">{config.sketch.name}</span>

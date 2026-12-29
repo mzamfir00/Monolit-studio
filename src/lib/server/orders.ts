@@ -8,6 +8,7 @@ import { charCount, sanitizeLine, validateEngraving } from "@/lib/engraving";
 import { formatRon } from "@/lib/format";
 import type { Locker } from "@/lib/courier/types";
 import { linePricing, quoteLine, shippingFor, type LinePricing, type LineQuote } from "@/lib/pricing";
+import { fitsLocker } from "@/lib/parcel";
 import { db } from "@/lib/prisma";
 import type { CatalogProduct, ShippingMethod } from "@/lib/types";
 import { WORKFLOW_STEPS, machineForBranch } from "@/lib/workshop";
@@ -120,6 +121,8 @@ export async function createPendingOrder(
 ): Promise<PendingOrder> {
   if (customer.shippingMethod === "LOCKER_EASYBOX" && !locker) throw new CheckoutError("Alege easybox-ul pentru livrare.");
   const priced = await priceLines(lines);
+  const tooLarge = locker && priced.find(({ product }) => !fitsLocker(product));
+  if (tooLarge) throw new CheckoutError(`„${tooLarge.product.name}” nu încape într-un easybox. Alege livrarea prin curier.`);
   const addonsBani = addons.reduce((sum, line) => sum + line.addon.priceBani * line.quantity, 0);
   const subtotalBani = priced.reduce((sum, line) => sum + line.quote.totalBani, 0) + addonsBani;
   const shippingBani = shippingFor(subtotalBani, customer.shippingMethod);

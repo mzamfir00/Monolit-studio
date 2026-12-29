@@ -295,6 +295,7 @@ const FRAME: Record<Atelier, string> = {
   jewelry: "border-[0.5px] border-line bg-panel",
   vault: "corner-brackets border border-line bg-surface",
   corporate: "border-b border-r border-grid bg-panel",
+  art: "moulding bg-panel",
 };
 
 const NUMBER: Record<Atelier, (index: number) => string> = {
@@ -303,6 +304,7 @@ const NUMBER: Record<Atelier, (index: number) => string> = {
   jewelry: (index) => ["I", "II", "III"][index],
   vault: (index) => `// 0${index + 1}`,
   corporate: (index) => `N° 0${index + 1}`,
+  art: (index) => `Sala ${["I", "II", "III"][index]}`,
 };
 
 /** The three proof-of-craft panels, framed in the atelier's own geometry. */

@@ -1,6 +1,7 @@
 // Engraving configuration model shared by the configurator, the Universal Cart and (later) checkout,
 // where the server must re-run validateEngraving before creating the Stripe session.
 
+import { CUSTOM_ARTWORK } from "./artwork-url";
 import type { Branch, CatalogProduct } from "./types";
 import { getSymbol } from "./symbols";
 
@@ -36,6 +37,7 @@ export const DEFAULT_FONT: Record<Branch, FontKey> = {
   jewelry: "classic-roman",
   vault: "modern-geometric",
   corporate: "technical-block",
+  art: "classic-roman",
 };
 
 export function getFont(key: FontKey): EngravingFont {
@@ -157,7 +159,15 @@ export function engravingFromOrderItem(item: {
 }
 
 /** One-line description of an engraving, for Stripe line items and e-mails. */
-export function describeEngraving(config: EngravingConfig): string {
+export function describeEngraving(config: EngravingConfig, product?: Pick<CatalogProduct, "artwork">): string {
+  if (product?.artwork) {
+    const title = usedLines(config.frontLines).join(" / ");
+    const parts = [
+      config.sketch ? `Imaginea ta: ${config.sketch.name}` : null,
+      title ? `Plăcuță cu titlu: ${title} · Font: ${getFont(config.fontKey).label}` : "Plăcuță cu titlu fără text",
+    ];
+    return parts.filter(Boolean).join(" · ");
+  }
   const parts = [
     config.frontLines.length > 0 ? `Față: ${config.frontLines.join(" / ")}` : null,
     config.sides === "FRONT_AND_BACK" ? `Verso: ${config.backLines.join(" / ")}` : null,
@@ -180,7 +190,7 @@ export function validateEngraving(product: CatalogProduct, config: EngravingConf
   const tooLong = (lines: string[]) => lines.some((line) => charCount(line) > product.maxCharsPerLine);
   if (config.frontLines.length > product.maxLines || tooLong(config.frontLines)) {
     errors.front = `Maximum ${product.maxLines} rânduri a câte ${product.maxCharsPerLine} caractere.`;
-  } else if (usedLines(config.frontLines).length === 0 && !config.symbolKey && !config.sketch) {
+  } else if (!product.artwork && usedLines(config.frontLines).length === 0 && !config.symbolKey && !config.sketch) {
     errors.front = "Scrie cel puțin un rând pe față, sau alege un simbol ori o schiță.";
   }
   if (config.sides === "FRONT_AND_BACK") {
@@ -189,6 +199,8 @@ export function validateEngraving(product: CatalogProduct, config: EngravingConf
       errors.back = `Maximum ${product.maxLines} rânduri a câte ${product.maxCharsPerLine} caractere.`;
     } else if (usedLines(config.backLines).length === 0) errors.back = "Completează textul pentru verso sau alege „Doar față”.";
   }
+  // A work from the collection is complete without any text; a commission needs the picture to engrave.
+  if (product.artwork === CUSTOM_ARTWORK && !config.sketch) errors.sketch = "Încarcă imaginea pe care o gravăm.";
   if (config.symbolKey && !getSymbol(config.symbolKey)) errors.front = "Simbolul ales nu mai există.";
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > product.stockQuantity) {
     errors.quantity =

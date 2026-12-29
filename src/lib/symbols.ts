@@ -193,6 +193,19 @@ export const SYMBOLS: SymbolDef[] = [
       { d: circle(12, 12, 1.8), fill: true },
     ],
   },
+  {
+    key: "snowdrop",
+    name: "Ghiocel",
+    category: "jewelry",
+    paths: [
+      { d: "M7 22C6.6 13.5 7.2 6.5 10.6 3.2 12.4 1.5 15 2.2 15.4 4.8" },
+      { d: "M13.9 7.6C13.8 5.8 14.4 4.8 15.4 4.8S17 5.8 16.9 7.6Z" },
+      { d: "M13.9 7.6C10.2 9.6 8.6 13.4 9.4 17.6 12.4 16.2 14.6 12.6 15.4 7.6" },
+      { d: "M16.9 7.6C20.6 9.6 22.2 13.4 21.4 17.6 18.4 16.2 16.2 12.6 15.4 7.6" },
+      { d: "M15.4 7.6C12.9 11.6 12.8 15.6 15.4 19.2 18 15.6 17.9 11.6 15.4 7.6Z" },
+      { d: "M7 22C3.6 18.4 2.2 13.6 2.8 8.4 5.4 11.6 6.8 16.2 7 22Z" },
+    ],
+  },
   ...ZODIAC.map(([key, name, paths]): SymbolDef => ({ key: `zodiac-${key}`, name, category: "jewelry", group: "zodiac", paths })),
 
   // EDC

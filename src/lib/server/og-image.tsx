@@ -3,8 +3,12 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { Children, Fragment, createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { ImageResponse } from "next/og";
+import { ArtPieceBody } from "@/components/art/ArtPiece";
 import { MaterialDefs } from "@/components/product/MaterialDefs";
 import { ProductVisual } from "@/components/product/ProductVisual";
+import { SAMPLE_ARTWORK, isArtworkKey } from "@/lib/artwork-url";
+import { artworkLines, linesToPath } from "@/lib/artworks";
+import { artFieldMm, artOuterMm } from "@/lib/blank-geometry";
 import type { Atelier, CatalogProduct } from "@/lib/types";
 
 // Open Graph share images (1200 × 630), drawn with next/og (Satori). Satori cannot read CSS variables, so each
@@ -12,7 +16,7 @@ import type { Atelier, CatalogProduct } from "@/lib/types";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-type FontName = "Cormorant" | "Fraunces" | "Bodoni" | "SpaceGrotesk" | "ArchivoExpanded" | "Jakarta";
+type FontName = "Cormorant" | "Fraunces" | "Bodoni" | "SpaceGrotesk" | "ArchivoExpanded" | "Forum" | "Jakarta";
 
 interface Look {
   bg: string;
@@ -51,7 +55,7 @@ const LOOK: Record<Atelier, Look> = {
     bg: "#faf9f6",
     panel: "#ffffff",
     ink: "#0a0a0a",
-    muted: "#78716a",
+    muted: "#746d66",
     accent: "#c5a059",
     metal: "#8a6a2e",
     display: "Bodoni",
@@ -77,6 +81,16 @@ const LOOK: Record<Atelier, Look> = {
     display: "ArchivoExpanded",
     uppercase: true,
   },
+  art: {
+    bg: "#17263a",
+    panel: "#1f324c",
+    ink: "#f1e9da",
+    muted: "#aeb8c3",
+    accent: "#dfab6b",
+    metal: "#e6b87e",
+    display: "Forum",
+    uppercase: false,
+  },
 };
 
 // Literal paths so Vercel's file tracing ships the fonts with the function.
@@ -86,6 +100,7 @@ const FONT_FILES: Record<FontName, { file: string; weight: 400 | 500 | 700 }> = 
   Bodoni: { file: path.join(process.cwd(), "assets/og-fonts/bodoni-moda-400.ttf"), weight: 400 },
   SpaceGrotesk: { file: path.join(process.cwd(), "assets/og-fonts/space-grotesk-700.ttf"), weight: 700 },
   ArchivoExpanded: { file: path.join(process.cwd(), "assets/og-fonts/archivo-expanded-700.ttf"), weight: 700 },
+  Forum: { file: path.join(process.cwd(), "assets/og-fonts/forum-400.ttf"), weight: 400 },
   Jakarta: { file: path.join(process.cwd(), "assets/og-fonts/plus-jakarta-sans-500.ttf"), weight: 500 },
 };
 
@@ -134,6 +149,23 @@ function Drawing({ product, size }: { product: CatalogProduct; size: number }) {
     <svg width={size} height={size} viewBox="0 0 400 400">
       {defs}
       <ProductVisual product={product} />
+    </svg>,
+  );
+}
+
+/** A Maison Burin work without its title plate; the drawing is inlined because Satori cannot load /arta files. */
+function Work({ product, width, height }: { product: CatalogProduct; width: number; height: number }) {
+  const { panelColumns: columns, panelRows: rows, artwork } = product;
+  const outer = artOuterMm(columns, rows);
+  const field = artFieldMm(columns, rows);
+  const scale = Math.min(width / outer.w, height / outer.h);
+  const key = isArtworkKey(artwork) ? artwork : SAMPLE_ARTWORK;
+  const defs = (MaterialDefs() as ReactElement<{ children: ReactNode }>).props.children;
+  return plainSvg(
+    <svg width={outer.w * scale} height={outer.h * scale} viewBox={`0 0 ${outer.w} ${outer.h}`}>
+      {defs}
+      {/* No nested <svg> here: Satori would draw it a second time, at its own scale. */}
+      <ArtPieceBody product={product} path={linesToPath(artworkLines(key, field.w, field.h))} />
     </svg>,
   );
 }
@@ -360,6 +392,40 @@ function Layout(content: OgContent) {
                 }}
               >
                 {drawing}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    case "art":
+      // Gallery wall: brass rail on top, the work hung from two wires, the title as wall text.
+      return (
+        <div
+          style={{ ...base, flexDirection: "column", backgroundImage: "radial-gradient(circle at 68% 0%, #33465c, #17263a 62%)" }}
+        >
+          <div style={{ display: "flex", height: 12, backgroundColor: "#c08a4c" }} />
+          <div style={{ display: "flex", flex: 1, padding: "0 64px", gap: 56 }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                flex: 1,
+                padding: "56px 0 48px",
+              }}
+            >
+              <Text {...content} look={look} />
+              <Mark look={look} text="gravat cu vârf de diamant" />
+            </div>
+            {content.product?.artwork && (
+              <div
+                style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", width: 540 }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", width: 240, height: 130, marginTop: -130 }}>
+                  <div style={{ display: "flex", width: 1, height: 130, backgroundColor: look.accent }} />
+                  <div style={{ display: "flex", width: 1, height: 130, backgroundColor: look.accent }} />
+                </div>
+                <Work product={content.product} width={540} height={450} />
               </div>
             )}
           </div>

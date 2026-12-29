@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { CheckoutForm } from "./CheckoutForm";
 import { displayPhone } from "@/lib/account";
 import { lockersAvailable } from "@/lib/courier";
+import { fitsLocker } from "@/lib/parcel";
+import { getActiveProducts } from "@/lib/server/catalog";
 import { currentCustomer } from "@/lib/server/customer-auth";
 import { isPaymentSimulationEnabled, isStripeEnabled } from "@/lib/server/payments";
 
@@ -12,7 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ anulat?: string }> }) {
   const { anulat } = await searchParams;
-  const customer = await currentCustomer();
+  const [customer, products] = await Promise.all([currentCustomer(), getActiveProducts()]);
   return (
     <CheckoutForm
       account={
@@ -29,6 +31,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
       stripeEnabled={isStripeEnabled()}
       simulationEnabled={isPaymentSimulationEnabled()}
       lockersEnabled={lockersAvailable()}
+      courierOnlySlugs={products.filter((product) => !fitsLocker(product)).map(({ slug }) => slug)}
       cancelledOrder={typeof anulat === "string" ? anulat.slice(0, 20) : null}
     />
   );

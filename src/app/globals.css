@@ -196,7 +196,7 @@
   --b-surface: #f4f2ee;
   --b-panel: #ffffff;
   --b-ink: #0a0a0a; /* Obsidian */
-  --b-muted: #78716a;
+  --b-muted: #746d66;
   --b-line: #e6e2dd; /* Warm stone hairline */
   --b-line-strong: #cfc8bf;
   --b-grid: #e6e2dd;
@@ -323,9 +323,53 @@
   --b-shell-texture-size: 180px 180px;
 }
 
+/* 6 · MAISON BURIN — the gallery: a Prussian-blue wall that makes warm metal glow, cream museum labels */
+[data-branch="art"] {
+  --b-wordmark-case: none;
+  --b-wordmark-tracking: 0.02em;
+  --b-wordmark-weight: 400;
+  --b-wordmark-style: normal;
+  --b-hero-size: clamp(2.9rem, 6.6vw, 6rem);
+  --b-h2-size: clamp(2.2rem, 4.4vw, 3.8rem);
+  --b-card-title: 1.7rem;
+  color-scheme: dark;
+  --b-bg: #17263a; /* Prussian wall */
+  --b-surface: #1c2e46;
+  --b-panel: #1f324c;
+  --b-raised: #22364f;
+  --b-ink: #f1e9da; /* Lamplight cream */
+  --b-muted: #aeb8c3;
+  --b-line: rgb(241 233 218 / 0.16);
+  --b-line-strong: rgb(241 233 218 / 0.34);
+  --b-accent: #dfab6b; /* Lit brass */
+  --b-accent-ink: #17263a;
+  --b-metal: #dfab6b;
+  --b-metal-text: #e6b87e;
+  --b-font-display: var(--font-forum), "Forum", "Times New Roman", serif;
+  --b-font-sans: var(--font-hanken), system-ui, sans-serif;
+  --b-font-mono: var(--font-hanken), system-ui, sans-serif;
+  --b-radius: 0;
+  --b-radius-lg: 0;
+  --b-display-weight: 400;
+  --b-display-tracking: -0.012em;
+  --b-display-case: none;
+  --b-display-leading: 1;
+  --b-card-leading: 1.08;
+  --b-label-tracking: 0.12em;
+  --b-btn-radius: 0;
+  --b-btn-font: var(--b-font-sans);
+  --b-btn-weight: 600;
+  --b-btn-size: 0.92rem;
+  --b-btn-case: none;
+  --b-btn-tracking: 0;
+}
+
 /* The browser canvas follows whichever atelier is the page shell (overscroll, scrollbars). */
 html:has(.branch-shell[data-branch="umbrella"]) {
   background-color: #f7f5f0;
+}
+html:has(.branch-shell[data-branch="art"]) {
+  background-color: #17263a;
 }
 html:has(.branch-shell[data-branch="pet"]) {
   background-color: #f3ede2;

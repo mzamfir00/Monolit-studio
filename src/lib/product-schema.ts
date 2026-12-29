@@ -1,9 +1,12 @@
 // Product editor model shared by the admin form (live feedback) and the save action (the authority).
 // Prices are bani and dimensions millimetres, as everywhere else in the catalogue.
 
+import { CUSTOM_ARTWORK, isArtworkKey } from "./artwork-url";
+import { BLANK_GEOMETRY, artOuterMm } from "./blank-geometry";
 import { formatNumber, formatRon } from "./format";
+import { OCCASION_KEYS } from "./occasions";
 import { BRANCHES, type Branch, type CatalogProduct, type Material, type ProductVisualKey, type SymbolSet } from "./types";
-import { ENGRAVING_METHODS, MACHINES, MATERIAL_LABELS, machineForBranch } from "./workshop";
+import { ENGRAVING_METHODS, MACHINES, MATERIAL_LABELS, MAX_PANELS_PER_SIDE, machineForBranch } from "./workshop";
 
 /** Renderer choices for ProductVisual, labelled for the editor. */
 export const VISUAL_LABELS: Record<ProductVisualKey, string> = {
@@ -19,6 +22,18 @@ export const VISUAL_LABELS: Record<ProductVisualKey, string> = {
   keyfob: "Breloc cu gaură",
   plaque: "Plachetă / trofeu",
   nameplate: "Plăcuță de birou",
+  "bone-tag": "Medalion os",
+  "round-tag": "Medalion rotund cu inel",
+  "bar-bracelet": "Brățară cu plăcuță",
+  "bar-necklace": "Lănțișor cu plăcuță",
+  martisor: "Mărțișor cu șnur",
+  coin: "Monedă / jeton",
+  multitool: "Card multifuncțional",
+  "dog-tag": "Plăcuță tip dog-tag",
+  "tag-frame": "Ramă pentru tag de interfon",
+  cup: "Pahar",
+  "wall-plate": "Plăcuță de ușă / perete",
+  "art-panels": "Tablou din plăci",
 };
 
 export const VISUAL_KEYS = Object.keys(VISUAL_LABELS) as ProductVisualKey[];
@@ -34,6 +49,8 @@ export const MATERIAL_SWATCHES: Record<Material, string> = {
   LEATHER: "#6b4226",
   WOOD: "#8a5a32",
   CERAMIC: "#e7e1d6",
+  COPPER: "#b8694a",
+  BRONZE: "#8f6a3c",
 };
 
 /** The configurator offers three text inputs per side. */
@@ -81,6 +98,10 @@ export function emptyProduct(branch: Branch): ProductInput {
     backLineHints: [],
     backEngravingAvailable: false,
     backEngravingPriceBani: 0,
+    artwork: null,
+    panelColumns: 1,
+    panelRows: 1,
+    occasions: [],
     symbolSets: [],
     stockQuantity: 0,
     lowStockThreshold: 5,
@@ -102,6 +123,8 @@ export function slugify(value: string): string {
     .replace(/-+$/, "");
 }
 
+const validPanels = (value: number) => Number.isInteger(value) && value >= 1 && value <= MAX_PANELS_PER_SIDE;
+
 // ── Normalisation: also the shape guard for whatever a server action receives ──────────────────────
 
 type Loose = Record<string, unknown>;
@@ -117,6 +140,13 @@ const oneOf = <T extends string>(options: readonly T[], value: unknown, fallback
 export function normalizeProduct(raw: unknown): ProductInput {
   const input = asObject(raw);
   const branch = oneOf(BRANCHES, input.branch, "pet");
+  const visual = oneOf(VISUAL_KEYS, input.visual, "hex-tag");
+  // Only a mounted work has a drawing and plates; its outer size follows from the arrangement.
+  const isArt = visual === "art-panels";
+  const panels = (value: unknown) => (isArt ? number(value) : 1);
+  const panelColumns = panels(input.panelColumns);
+  const panelRows = panels(input.panelRows);
+  const outer = isArt && validPanels(panelColumns) && validPanels(panelRows) ? artOuterMm(panelColumns, panelRows) : null;
   const maxLines = number(input.maxLines);
   const lineCount = Number.isInteger(maxLines) ? Math.min(Math.max(maxLines, 1), MAX_ENGRAVE_LINES) : MAX_ENGRAVE_LINES;
   const backEngravingAvailable = input.backEngravingAvailable === true;
@@ -136,10 +166,14 @@ export function normalizeProduct(raw: unknown): ProductInput {
     isFeatured: input.isFeatured === true,
     isActive: input.isActive !== false,
     sortOrder: number(input.sortOrder),
-    visual: oneOf(VISUAL_KEYS, input.visual, "hex-tag"),
+    visual,
+    artwork: isArt ? (isArtworkKey(input.artwork) ? input.artwork : CUSTOM_ARTWORK) : null,
+    panelColumns,
+    panelRows,
+    occasions: OCCASION_KEYS.filter((key) => Array.isArray(input.occasions) && input.occasions.includes(key)),
     sampleEngraving: trimTrailing(lines(input.sampleEngraving, lineCount)),
-    widthMm: round2(number(input.widthMm)),
-    heightMm: round2(number(input.heightMm)),
+    widthMm: outer?.w ?? round2(number(input.widthMm)),
+    heightMm: outer?.h ?? round2(number(input.heightMm)),
     depthMm: round2(number(input.depthMm)),
     weightGrams: round2(number(input.weightGrams)),
     blankSku: text(input.blankSku).toUpperCase(),
@@ -270,6 +304,15 @@ export function validateProduct(product: ProductInput): ProductErrors {
     set("engraveDepthMm", "Adâncimea gravurii trebuie să fie mai mică decât grosimea piesei.");
   }
   set("toolRecommendation", checkText(product.toolRecommendation, 5, 300));
+
+  // Mounted works
+  if (product.visual === "art-panels") {
+    set("panelColumns", checkNumber(product.panelColumns, { min: 1, max: MAX_PANELS_PER_SIDE, integer: true }));
+    set("panelRows", checkNumber(product.panelRows, { min: 1, max: MAX_PANELS_PER_SIDE, integer: true }));
+    const { cartelWidthMm, cartelHeightMm } = BLANK_GEOMETRY.artPanel;
+    if (product.engraveWidthMm > cartelWidthMm) set("engraveWidthMm", `Plăcuța cu titlu are ${cartelWidthMm} mm lățime.`);
+    if (product.engraveHeightMm > cartelHeightMm) set("engraveHeightMm", `Plăcuța cu titlu are ${cartelHeightMm} mm înălțime.`);
+  }
 
   // Personalisation
   set("maxLines", checkNumber(product.maxLines, { min: 1, max: MAX_ENGRAVE_LINES, integer: true }));

@@ -1,4 +1,6 @@
 import "server-only";
+import { parseBlankSpec } from "@/lib/blank-spec";
+import { parcelFor } from "@/lib/parcel";
 import { db } from "@/lib/prisma";
 import { isLivePayments } from "@/lib/server/payments";
 import type { CourierAdapter } from "./adapter";
@@ -8,9 +10,6 @@ import type { LockerSearch, LockerSearchResult, ShipmentRequest } from "./types"
 
 // Courier entry point: Sameday when configured, the mock otherwise (or with COURIER_MOCK_MODE=true). Test orders
 // paid through the payment simulation always use the mock, so they never create real shipments.
-
-/** Parcel parameters for every AWB: a gift box with an engraved piece. */
-export const PARCEL = { weightKg: 0.3, contents: "Accesorii metalice gravate" } as const;
 
 export const courierMockMode = () => process.env.COURIER_MOCK_MODE === "true" || !samedayConfigured();
 
@@ -55,13 +54,20 @@ const shipmentSelect = {
   subtotalBani: true,
   awbNumber: true,
   courierProvider: true,
+  items: { select: { quantity: true, blankSpec: true } },
 } as const;
 
 type ShipmentOrder = NonNullable<Awaited<ReturnType<typeof loadOrder>>>;
 const loadOrder = (orderId: string) => db().order.findUnique({ where: { id: orderId }, select: shipmentSelect });
 
-/** The AWB payload, mapped from the order: recipient, door or easybox, phone, fixed weight and contents, value. */
+/** The AWB payload, mapped from the order: recipient, door or easybox, phone, parcel, declared value. */
 export function shipmentRequest(order: ShipmentOrder): ShipmentRequest {
+  const parcel = parcelFor(
+    order.items.map(({ quantity, blankSpec }) => {
+      const spec = parseBlankSpec(blankSpec);
+      return { quantity, isWork: Boolean(spec?.artwork), weightGrams: spec?.weightGrams ?? 0 };
+    }),
+  );
   const locker = order.shippingMethod === "LOCKER_EASYBOX";
   return {
     orderNumber: order.number,
@@ -74,8 +80,7 @@ export function shipmentRequest(order: ShipmentOrder): ShipmentRequest {
     postalCode: order.shippingPostalCode,
     lockerId: locker ? order.lockerId : null,
     lockerName: locker ? order.lockerName : null,
-    weightKg: PARCEL.weightKg,
-    contents: PARCEL.contents,
+    ...parcel,
     declaredValueRon: order.subtotalBani / 100,
   };
 }

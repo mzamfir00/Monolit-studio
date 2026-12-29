@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CommissionWall, EmptyBay } from "@/components/art/ArtWall";
 import { BranchHero } from "@/components/branch/BranchHero";
 import { BranchProductGrid } from "@/components/branch/BranchProductCard";
 import { BranchHeading, BranchPillars, CraftSection, OtherAteliers } from "@/components/branch/BranchSections";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { VolumeCalculator } from "@/components/storefront/VolumeCalculator";
+import { CUSTOM_ARTWORK } from "@/lib/artwork-url";
 import { ATELIERS, isBranch } from "@/lib/branches";
 import { getProduct, getProductsByBranch } from "@/lib/server/catalog";
 import { pageMetadata } from "@/lib/site";
@@ -31,6 +33,9 @@ export default async function BranchStorefront({ params }: { params: Promise<{ b
   const atelier = ATELIERS[branch];
   const products = await getProductsByBranch(branch);
   const hero = (await getProduct(branch, atelier.heroProductSlug!)) ?? products[0];
+  // Commissions have their own section; the gallery hangs finished works.
+  const commissions = products.filter((product) => product.artwork === CUSTOM_ARTWORK);
+  const collection = products.filter((product) => product.artwork !== CUSTOM_ARTWORK);
   const tiered = products.filter((product) => product.volumeTiers.length > 0);
 
   // Numbered sections (01 / 04): collection, volume calculator when the atelier sells in series, craft, siblings.
@@ -67,13 +72,19 @@ export default async function BranchStorefront({ params }: { params: Promise<{ b
             branch={branch}
             index={1}
             total={total}
-            eyebrow={`${products.length} piese · gravate la comandă`}
+            eyebrow={
+              branch === "art"
+                ? `${collection.length} lucrări, gravate la comandă`
+                : `${collection.length} piese · gravate la comandă`
+            }
             title={atelier.collectionTitle}
             lead={atelier.collectionLead}
           />
-          <BranchProductGrid branch={branch} products={products} />
+          <BranchProductGrid branch={branch} products={collection} last={commissions.length > 0 && <EmptyBay />} />
         </div>
       </section>
+
+      {commissions.length > 0 && <CommissionWall sizes={commissions} />}
 
       {tiered.length > 0 && (
         <section id="volum" className="scroll-mt-16">

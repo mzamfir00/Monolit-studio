@@ -180,7 +180,7 @@ export default async function OrderPage({
                       )}
                     </div>
                   </div>
-                  <EngravingDetails config={engravingFromOrderItem(item)} />
+                  <EngravingDetails config={engravingFromOrderItem(item)} isWork={item.branch === "art"} />
                 </li>
               );
             })}

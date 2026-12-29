@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Ruler, X } from "lucide-react";
 import { cn } from "@/lib/format";
 import type { Branch, ProductVisualKey } from "@/lib/types";
@@ -14,12 +14,17 @@ export interface SizeGuideProduct {
   visual: ProductVisualKey;
   widthMm: number;
   heightMm: number;
+  /** Plates of a Maison Burin work. */
+  arrangement?: { columns: number; rows: number };
 }
 
 /** ISO/IEC 7810 ID-1, the size of every bank card. */
 const CARD = { width: 85.6, height: 53.98 };
 /** Romanian 50 bani coin (BNR): 23.75 mm. */
 const COIN_50_BANI = 23.75;
+
+/** Medallions sized by the dog or cat that wears them. */
+const TAG_VISUALS: ReadonlySet<ProductVisualKey> = new Set(["hex-tag", "round-tag", "bone-tag"]);
 
 const mm = (value: number) => value.toLocaleString("ro-RO", { maximumFractionDigits: 1 });
 
@@ -42,7 +47,7 @@ function PetGuide({ product }: { product: SizeGuideProduct }) {
     { size: 28, use: "Câini medii, 8–25 kg" },
     { size: 35, use: "Câini mari, peste 25 kg" },
   ];
-  const isTag = product.visual === "hex-tag";
+  const isTag = TAG_VISUALS.has(product.visual);
   const closest = isTag
     ? sizes.reduce((best, entry) =>
         Math.abs(entry.size - product.widthMm) < Math.abs(best.size - product.widthMm) ? entry : best,
@@ -201,6 +206,44 @@ function JewelryGuide({ product }: { product: SizeGuideProduct }) {
   );
 }
 
+/** Bracelets: how to measure the wrist, and how loose the chain should sit. */
+function BraceletGuide({ product }: { product: SizeGuideProduct }) {
+  const wrists = [
+    ["14–15 cm", "16–17 cm"],
+    ["15–16 cm", "17–18 cm"],
+    ["16–17 cm", "18–19 cm"],
+    ["17–19 cm", "19–21 cm"],
+  ];
+  return (
+    <div className="grid gap-6">
+      <CardComparison product={product} />
+      <div className="grid gap-2">
+        <p className="text-sm font-medium">Lungimea brățării</p>
+        <p className="text-sm text-muted">
+          Înfășoară o bandă de hârtie pe încheietură, unde o vei purta, și măsoar-o cu rigla. Lasă încă 1,5–2 cm, ca brățara să se
+          miște ușor.
+        </p>
+        <table className="w-full max-w-sm text-sm">
+          <thead>
+            <tr className="text-left text-xs text-muted">
+              <th className="py-1 font-normal">Încheietura</th>
+              <th className="py-1 font-normal">Brățara</th>
+            </tr>
+          </thead>
+          <tbody>
+            {wrists.map(([wrist, chain]) => (
+              <tr key={wrist} className="border-t border-line">
+                <td className="py-1.5">{wrist}</td>
+                <td className="py-1.5">{chain}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 /** The piece's footprint next to a bank card, both to the same scale. */
 function CardComparison({ product }: { product: SizeGuideProduct }) {
   const gap = 10;
@@ -257,18 +300,95 @@ function CardComparison({ product }: { product: SizeGuideProduct }) {
   );
 }
 
-const INTRO: Record<Branch, string> = {
-  pet: "Medalioanele noastre, la scară, lângă o monedă de 50 de bani.",
-  jewelry: "Lungimi de lanț, butoni și inele, în centimetri și milimetri.",
-  vault: "Piesa, la scară, lângă cardul din portofel.",
-  corporate: "Piesa, la scară, lângă un card bancar.",
+/** The work above a two-metre sofa, both to the same scale (viewBox in centimetres). */
+function ArtGuide({ product }: { product: SizeGuideProduct }) {
+  const [w, h] = [product.widthMm / 10, product.heightMm / 10];
+  const { columns, rows } = product.arrangement ?? { columns: 1, rows: 1 };
+  const floor = 190;
+  const sofa = { x: 30, w: 200, seat: 42, back: 82 };
+  const work = { x: 130 - w / 2, y: floor - sofa.back - 26 - h };
+  const furniture = { fill: "none", stroke: "currentColor", strokeWidth: 0.7 } as const;
+  const text = { fontSize: 6.5, fill: "currentColor", fontFamily: "var(--b-font-sans), sans-serif" } as const;
+  return (
+    <div className="grid gap-4">
+      <Figure caption={`${product.name}: ${mm(w)} × ${mm(h)} cm, la 26 cm deasupra unei canapele de 2 metri.`}>
+        <svg
+          viewBox="0 0 260 204"
+          className="h-auto max-h-[52vh] w-full"
+          role="img"
+          aria-label={`${product.name} pe perete, deasupra unei canapele de 2 metri`}
+        >
+          <g className="text-metal">
+            <rect x={work.x} y={work.y} width={w} height={h} fill="currentColor" fillOpacity={0.16} />
+            {Array.from({ length: columns * rows }, (_, index) => (
+              <rect
+                key={index}
+                x={work.x + 1.8 + (index % columns) * 10}
+                y={work.y + 1.8 + Math.floor(index / columns) * 10}
+                width={9.6}
+                height={9.6}
+                fill="currentColor"
+                fillOpacity={0.6}
+              />
+            ))}
+            <text x={130 + w / 2 + 5} y={work.y + h / 2 + 2} {...text}>
+              {mm(w)} × {mm(h)} cm
+            </text>
+          </g>
+          <g className="text-muted">
+            <path d={`M4 ${floor}H256`} {...furniture} />
+            <rect
+              x={sofa.x + 14}
+              y={floor - sofa.back}
+              width={sofa.w - 28}
+              height={sofa.back - sofa.seat + 4}
+              rx={5}
+              {...furniture}
+            />
+            <rect x={sofa.x} y={floor - 62} width={20} height={56} rx={6} {...furniture} />
+            <rect x={sofa.x + sofa.w - 20} y={floor - 62} width={20} height={56} rx={6} {...furniture} />
+            <rect x={sofa.x + 20} y={floor - sofa.seat} width={sofa.w - 40} height={18} rx={4} {...furniture} />
+            <path d={`M130 ${floor - sofa.seat}v18M${sofa.x + 20} ${floor - 8}h${sofa.w - 40}`} {...furniture} />
+            <text x={130} y={floor + 10} textAnchor="middle" {...text}>
+              canapea de 2 m
+            </text>
+          </g>
+        </svg>
+      </Figure>
+      <p className="text-sm text-muted">
+        Un truc simplu: decupează un ziar la mărimea lucrării și prinde-l pe perete cu bandă de hârtie. Marginea de jos arată bine
+        la 20–30 cm deasupra canapelei sau a comodei.
+      </p>
+    </div>
+  );
+}
+
+type GuideKey = "art" | "tag" | "jewelry" | "bracelet" | "card";
+
+const GUIDES: Record<GuideKey, { intro: string; Guide: ComponentType<{ product: SizeGuideProduct }> }> = {
+  art: { intro: "Lucrarea, la scară, deasupra unei canapele.", Guide: ArtGuide },
+  tag: { intro: "Medalioanele noastre, la scară, lângă o monedă de 50 de bani.", Guide: PetGuide },
+  jewelry: { intro: "Lungimi de lanț, butoni și inele, în centimetri și milimetri.", Guide: JewelryGuide },
+  bracelet: { intro: "Plăcuța la scară și cum îți măsori încheietura.", Guide: BraceletGuide },
+  card: { intro: "Piesa, la scară, lângă un card bancar.", Guide: CardComparison },
 };
+
+/** The reference that helps most for this kind of piece. */
+function guideFor({ branch, visual, arrangement }: SizeGuideProduct): GuideKey {
+  if (arrangement) return "art";
+  if (visual === "bar-bracelet") return "bracelet";
+  if (TAG_VISUALS.has(visual) || visual === "collar") return "tag";
+  if (branch === "jewelry" && (visual === "coin-pendant" || visual === "bar-necklace" || visual === "cufflinks"))
+    return "jewelry";
+  return "card";
+}
 
 /** Trigger + native modal dialog; themed by the atelier around it. */
 export function SizeGuideModal({ product, className }: { product: SizeGuideProduct; className?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   // The drawings are only built once someone opens the guide.
   const [opened, setOpened] = useState(false);
+  const { intro, Guide } = GUIDES[guideFor(product)];
   return (
     <>
       <button
@@ -297,9 +417,7 @@ export function SizeGuideModal({ product, className }: { product: SizeGuideProdu
               <h2 id="size-guide-title" className="display text-2xl">
                 Cât de mare este, de fapt?
               </h2>
-              <p className="text-sm text-muted">
-                {INTRO[product.branch]} Proporțiile sunt exacte; mărimea pe ecran depinde de dispozitiv.
-              </p>
+              <p className="text-sm text-muted">{intro} Proporțiile sunt exacte; mărimea pe ecran depinde de dispozitiv.</p>
             </div>
             <button
               type="button"
@@ -310,14 +428,7 @@ export function SizeGuideModal({ product, className }: { product: SizeGuideProdu
               <X className="size-5" strokeWidth={1.5} aria-hidden="true" />
             </button>
           </header>
-          {opened &&
-            (product.branch === "pet" ? (
-              <PetGuide product={product} />
-            ) : product.branch === "jewelry" ? (
-              <JewelryGuide product={product} />
-            ) : (
-              <CardComparison product={product} />
-            ))}
+          {opened && <Guide product={product} />}
         </div>
       </dialog>
     </>

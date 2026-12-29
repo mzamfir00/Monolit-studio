@@ -6,6 +6,7 @@ import { Box, Building2, CircleUserRound, CreditCard, FlaskConical, Loader2, Loc
 import { EngravingDetails } from "@/components/engraving/EngravingDetails";
 import { PASSWORD_MIN } from "@/lib/account";
 import { getAddon } from "@/lib/addons";
+import { BRANCHES } from "@/lib/types";
 import { ATELIERS } from "@/lib/branches";
 import { COUNTIES, type CheckoutErrors, type CheckoutField, type CustomerType } from "@/lib/checkout";
 import { cn, formatRon } from "@/lib/format";
@@ -274,12 +275,15 @@ export function CheckoutForm({
   stripeEnabled,
   simulationEnabled,
   lockersEnabled,
+  courierOnlySlugs,
   cancelledOrder,
 }: {
   account: CheckoutAccount | null;
   stripeEnabled: boolean;
   simulationEnabled: boolean;
   lockersEnabled: boolean;
+  /** Works too large for an easybox drawer. */
+  courierOnlySlugs: string[];
   cancelledOrder: string | null;
 }) {
   const hydrated = useHydrated();
@@ -287,7 +291,7 @@ export function CheckoutForm({
   const addons = useCartStore((state) => state.addons);
   const openCart = useCartStore((state) => state.open);
   const reprice = useCartStore((state) => state.reprice);
-  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>("COURIER_STANDARD");
+  const [chosenMethod, setShippingMethod] = useState<ShippingMethod>("COURIER_STANDARD");
   const [customerType, setCustomerType] = useState<CustomerType>("INDIVIDUAL");
   const [sameShipping, setSameShipping] = useState(true);
   const [createAccount, setCreateAccount] = useState(false);
@@ -295,6 +299,8 @@ export function CheckoutForm({
   const [pending, startTransition] = useTransition();
   const [intent, setIntent] = useState<"stripe" | "simulate" | null>(null);
 
+  const courierOnly = items.find(({ slug }) => courierOnlySlugs.includes(slug));
+  const shippingMethod = courierOnly ? "COURIER_STANDARD" : chosenMethod;
   const subtotal = cartSubtotal(items, addons);
   const shipping = shippingFor(subtotal, shippingMethod);
   const addonLines = Object.entries(addons).flatMap(([code, quantity]) => {
@@ -361,7 +367,7 @@ export function CheckoutForm({
           <ShoppingBag className="size-8 text-metal" strokeWidth={1.25} aria-hidden="true" />
           <p>Coșul tău este gol. Alege o piesă și configureaz-o înainte de a finaliza comanda.</p>
           <div className="flex flex-wrap gap-2">
-            {(["pet", "jewelry", "vault", "corporate"] as const).map((branch) => (
+            {BRANCHES.map((branch) => (
               <Link key={branch} href={ATELIERS[branch].href} className="btn btn-ghost">
                 {ATELIERS[branch].shortName}
               </Link>
@@ -545,7 +551,7 @@ export function CheckoutForm({
                     ["LOCKER_EASYBOX", Box],
                   ] as const
                 )
-                  .filter(([value]) => lockersEnabled || value !== "LOCKER_EASYBOX")
+                  .filter(([value]) => value !== "LOCKER_EASYBOX" || (lockersEnabled && !courierOnly))
                   .map(([value, Icon]) => {
                     const method = SHIPPING_METHODS[value];
                     const fee = shippingFor(subtotal, value);
@@ -574,6 +580,11 @@ export function CheckoutForm({
                     );
                   })}
               </div>
+              {lockersEnabled && courierOnly && (
+                <p className="text-sm text-muted">
+                  „{courierOnly.name}” nu încape într-un easybox, așa că trimitem comanda prin curier, la adresă.
+                </p>
+              )}
               {locker ? (
                 <LockerPicker error={errors.lockerId} initialCounty={account?.county} />
               ) : (
@@ -750,7 +761,7 @@ export function CheckoutForm({
                           )}
                         </div>
                       </div>
-                      <EngravingDetails config={item.engraving} />
+                      <EngravingDetails config={item.engraving} isWork={item.branch === "art"} />
                     </li>
                   );
                 })}

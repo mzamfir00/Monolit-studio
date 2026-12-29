@@ -8,7 +8,7 @@
 //   GRAVURA  black: the vector symbol and the customer's text lines, centred with the same layout as the
 //            storefront preview (src/lib/engraving.ts).
 
-import { BLANK_GEOMETRY as G } from "./blank-geometry";
+import { BLANK_GEOMETRY as G, bonePath } from "./blank-geometry";
 import type { BlankSpec } from "./blank-spec";
 import { fitTextSize, splitEngraveArea, usedLines, type EngravingFont, type Rect } from "./engraving";
 import type { SymbolDef } from "./symbols";
@@ -32,15 +32,15 @@ export interface GravostyleJob {
 export const GUIDE_COLOR = "#00AEEF";
 
 /** Millimetre number, dot decimal, at most three decimals. */
-const mm = (value: number) => String(Math.round(value * 1000) / 1000);
+export const mm = (value: number) => String(Math.round(value * 1000) / 1000);
 
-const xml = (value: string) =>
+export const xml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 
 const circle = (cx: number, cy: number, r: number) =>
   `M${mm(cx - r)} ${mm(cy)}a${mm(r)} ${mm(r)} 0 1 0 ${mm(2 * r)} 0a${mm(r)} ${mm(r)} 0 1 0 ${mm(-2 * r)} 0Z`;
 
-function roundedRect(x: number, y: number, w: number, h: number, r: number) {
+export function roundedRect(x: number, y: number, w: number, h: number, r: number) {
   const k = Math.min(r, w / 2, h / 2);
   return [
     `M${mm(x + k)} ${mm(y)}H${mm(x + w - k)}`,
@@ -136,6 +136,68 @@ export function blankGuidePath(spec: BlankSpec): string {
       const plate = G.plates[spec.visual];
       const [x, y] = origin(plate.widthMm / 2, plate.heightMm / 2);
       return roundedRect(x, y, plate.widthMm, plate.heightMm, spec.visual === "collar" ? 1.5 : 0);
+    }
+    case "bone-tag": {
+      const [x, y] = origin(w / 2, h / 2 + 2.4);
+      const [cx, cy] = [x + w / 2, y + h / 2];
+      return bonePath(cx, cy, w, h) + circle(cx, cy - h * 0.29 + 4.2, G.boneTag.holeDiameterMm / 2);
+    }
+    case "round-tag":
+    case "martisor": {
+      const hole = spec.visual === "round-tag" ? G.roundTag : G.martisor;
+      const [x, y] = origin(w / 2, w / 2 + (spec.visual === "round-tag" ? 1.6 : 1.2));
+      return circle(x + w / 2, y + w / 2, w / 2) + circle(x + w / 2, y + hole.holeFromTopMm, hole.holeDiameterMm / 2);
+    }
+    case "coin":
+      return circle(W / 2, H / 2, w / 2);
+    case "bar-bracelet":
+    case "bar-necklace": {
+      const { cornerRadiusMm, holeInsetMm, holeDiameterMm } = G.bar;
+      const [x, y] = origin(w / 2, h / 2);
+      return (
+        roundedRect(x, y, w, h, cornerRadiusMm) +
+        circle(x + holeInsetMm, y + h / 2, holeDiameterMm / 2) +
+        circle(x + w - holeInsetMm, y + h / 2, holeDiameterMm / 2)
+      );
+    }
+    case "multitool": {
+      // Outline only: the opener bite and the hex slot sit at the other end, away from the engraving.
+      const [x, y] = origin(w - G.multitool.engraveFromRightMm - W / 2, h / 2);
+      return roundedRect(x, y, w, h, G.multitool.cornerRadiusMm);
+    }
+    case "dog-tag": {
+      const [x, y] = origin(w / 2 + G.dogTag.engraveOffsetXMm, h / 2);
+      return roundedRect(x, y, w, h, h * 0.42) + circle(x + G.dogTag.holeFromLeftMm, y + h / 2, G.dogTag.holeDiameterMm / 2);
+    }
+    case "tag-frame": {
+      const { ringDiameterMm, openingDiameterMm, engraveFromBottomMm } = G.tagFrame;
+      const [x, y] = origin(w / 2, h - engraveFromBottomMm - H / 2);
+      const [cx, R] = [x + w / 2, ringDiameterMm / 2];
+      const half = w * 0.42;
+      const join = y + R + Math.sqrt(R * R - half * half);
+      return (
+        `M${mm(cx - half)} ${mm(join)}A${mm(R)} ${mm(R)} 0 1 1 ${mm(cx + half)} ${mm(join)}V${mm(y + h)}H${mm(cx - half)}Z` +
+        circle(cx, y + R, openingDiameterMm / 2)
+      );
+    }
+    case "cup":
+      // The flat facet lies in the plane of the cutter; the rest of the cup curves away from it.
+      return roundedRect(-3, -3, W + 6, H + 6, 4);
+    case "wall-plate": {
+      const { cornerRadiusMm, screwInsetMm, screwDiameterMm } = G.wallPlate;
+      const [x, y] = origin(w / 2, h / 2);
+      return (
+        roundedRect(x, y, w, h, cornerRadiusMm) +
+        [screwInsetMm, w - screwInsetMm]
+          .flatMap((dx) => [screwInsetMm, h - screwInsetMm].map((dy) => circle(x + dx, y + dy, screwDiameterMm / 2)))
+          .join("")
+      );
+    }
+    case "art-panels": {
+      // The title plate; the picture's own plates are exported by gravostyle-art.ts.
+      const { cartelWidthMm, cartelHeightMm } = G.artPanel;
+      const [x, y] = origin(cartelWidthMm / 2, cartelHeightMm / 2);
+      return roundedRect(x, y, cartelWidthMm, cartelHeightMm, 0);
     }
   }
 }

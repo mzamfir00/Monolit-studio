@@ -100,13 +100,21 @@ function emailOrder(order: OrderForEmail): EmailOrder {
     invoiceLabel: order.invoiceNumber ? `${order.invoiceSeries ?? ""} ${order.invoiceNumber}`.trim() : null,
     pieces: order.items.map((item) => {
       const symbol = getSymbol(item.symbolKey);
+      const front = item.frontLines.filter(Boolean).join(" / ");
+      const isWork = item.branch === "art";
       const details: Array<[string, string]> = [
-        ["Față", item.frontLines.filter(Boolean).join(" / ") || "—"],
+        [isWork ? "Plăcuță cu titlu" : "Față", front || (isWork ? "fără text" : "—")],
         ...(item.engravingSides === "FRONT_AND_BACK"
           ? [["Verso", item.backLines.filter(Boolean).join(" / ") || "—"] as [string, string]]
           : []),
-        ["Font", getFont(item.fontKey as FontKey).label],
-        ...(item.sketchName ? [["Schiță proprie", `${item.sketchName} (vectorizată în atelier)`] as [string, string]] : []),
+        ...(front || !isWork ? [["Font", getFont(item.fontKey as FontKey).label] as [string, string]] : []),
+        ...(item.sketchName
+          ? [
+              (isWork
+                ? ["Imaginea ta", `${item.sketchName} (redesenată din linii)`]
+                : ["Schiță proprie", `${item.sketchName} (vectorizată în atelier)`]) as [string, string],
+            ]
+          : []),
         ...(item.giftPackaging ? [["Ambalare", "Cutie rigidă cu inserție de catifea + certificat"] as [string, string]] : []),
       ];
       return {

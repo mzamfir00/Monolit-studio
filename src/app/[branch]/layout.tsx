@@ -12,6 +12,7 @@ const THEME_COLORS: Record<Branch, string> = {
   jewelry: "#faf9f6",
   vault: "#0b0c0e",
   corporate: "#e8e6e1",
+  art: "#17263a",
 };
 
 export const dynamicParams = false;

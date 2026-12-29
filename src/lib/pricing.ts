@@ -1,6 +1,7 @@
 // Price rules for configured engravings. Pure functions, used by the configurator, the cart drawer and,
 // later, server-side checkout (which recomputes from the catalogue instead of trusting the client).
 
+import { CUSTOM_ARTWORK } from "./artwork-url";
 import type { EngravingConfig } from "./engraving";
 import type { CatalogProduct, ShippingMethod, VolumeTier } from "./types";
 
@@ -74,7 +75,8 @@ export function linePricing(product: CatalogProduct, config: EngravingConfig): L
   return {
     baseUnitBani: product.priceBani + (variant?.priceDeltaBani ?? 0),
     extrasUnitBani: back + (config.giftPackaging ? GIFT_BOX_FEE_BANI : 0),
-    setupFeeBani: config.sketch ? SKETCH_VECTORIZATION_FEE_BANI : 0,
+    // A commissioned plate is priced with the preparation of the picture included.
+    setupFeeBani: config.sketch && product.artwork !== CUSTOM_ARTWORK ? SKETCH_VECTORIZATION_FEE_BANI : 0,
     volumeTiers: product.volumeTiers,
   };
 }

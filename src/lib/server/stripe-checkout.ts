@@ -18,7 +18,7 @@ export async function createCheckoutSession(order: PendingOrder, origin: string)
         unit_amount: line.quote.unitBani,
         product_data: {
           name: `${line.product.name} — ${line.engraving.variantName}`,
-          description: describeEngraving(line.engraving).slice(0, 480),
+          description: describeEngraving(line.engraving, line.product).slice(0, 480),
         },
       },
     },

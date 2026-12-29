@@ -16,6 +16,10 @@ export interface BlankSpec {
   engraveDepthMm: number;
   engravingMethod: EngravingMethod;
   toolRecommendation: string;
+  /** Maison Burin only; missing on every other piece and on older orders. */
+  artwork?: CatalogProduct["artwork"];
+  panelColumns?: number;
+  panelRows?: number;
 }
 
 export function blankSpecOf(product: CatalogProduct): BlankSpec {
@@ -32,6 +36,7 @@ export function blankSpecOf(product: CatalogProduct): BlankSpec {
     engraveDepthMm: product.engraveDepthMm,
     engravingMethod: product.engravingMethod,
     toolRecommendation: product.toolRecommendation,
+    ...(product.artwork && { artwork: product.artwork, panelColumns: product.panelColumns, panelRows: product.panelRows }),
   };
 }
 

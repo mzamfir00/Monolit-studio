@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Ban, CreditCard, ShieldCheck } from "lucide-react";
 import { ProofOfCraft } from "@/components/craft/ProofOfCraft";
+import { OccasionList } from "@/components/gifts/OccasionList";
 import { AtelierSelector, type AtelierEntry } from "@/components/home/AtelierSelector";
 import { EngravingDiagram } from "@/components/home/EngravingDiagram";
 import { Guilloche } from "@/components/home/Guilloche";
@@ -9,7 +10,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { ProductVisual } from "@/components/product/ProductVisual";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ATELIERS } from "@/lib/branches";
-import { getFeaturedProducts, getProduct, getProductsByBranch } from "@/lib/server/catalog";
+import { getActiveProducts, getFeaturedProducts, getProduct, getProductsByBranch } from "@/lib/server/catalog";
 import { formatRon } from "@/lib/format";
 import { pageMetadata } from "@/lib/site";
 import { websiteLd } from "@/lib/structured-data";
@@ -120,7 +121,7 @@ async function Ateliers() {
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
         <div className="mb-12 grid gap-6 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <p className="eyebrow text-metal-text">Patru ateliere, o singură mână</p>
+            <p className="eyebrow text-metal-text">Cinci ateliere, o singură mână</p>
             <h2 className="display mt-4 text-h2">Fiecare atelier are limba lui.</h2>
           </div>
           <p className="self-end text-muted lg:col-span-5">
@@ -212,6 +213,22 @@ async function Masterpieces() {
             <ProductCard key={product.slug} product={product} showBranch />
           ))}
         </div>
+      </div>
+    </section>
+  );
+}
+
+async function Gifts() {
+  return (
+    <section id="cadouri" className="scroll-mt-16 border-b border-line bg-surface">
+      <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+          <h2 className="display max-w-2xl text-h2">Cadouri, după ocazie.</h2>
+          <p className="max-w-md text-muted">
+            Piese din toate atelierele, adunate pe motivul pentru care le dăruiești. Le poți pune în același coș.
+          </p>
+        </div>
+        <OccasionList products={await getActiveProducts()} heading="h3" />
       </div>
     </section>
   );
@@ -320,6 +337,7 @@ export default function HomePage() {
       <Machines />
       <Craft />
       <Masterpieces />
+      <Gifts />
       <Process />
       <Payment />
     </>

@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { SymbolGlyph } from "@/components/engraving/SymbolGlyph";
+import { ARTWORK_LABELS } from "@/lib/artwork-url";
 import { formatDay, formatDayTime } from "@/lib/admin-ui";
 import { getFont, initialsFrom, type FontKey } from "@/lib/engraving";
 import { formatGrams, formatMm } from "@/lib/format";
+import { artPlates } from "@/lib/gravostyle-art";
 import { customerName, dueDate, specForItem, type AdminOrder } from "@/lib/server/admin";
 import { getSymbol } from "@/lib/symbols";
 import { ENGRAVING_METHODS, MACHINES, MATERIAL_LABELS } from "@/lib/workshop";
@@ -55,6 +57,8 @@ export function JobSheet({ order }: { order: AdminOrder }) {
         const spec = specForItem(item);
         const font = getFont(item.fontKey as FontKey);
         const symbol = getSymbol(item.symbolKey);
+        const plates = artPlates(spec);
+        const frontLabel = plates.length > 0 ? "Plăcuța cu titlu" : "Față";
         const method = spec ? ENGRAVING_METHODS[spec.engravingMethod] : null;
         const textStyle = { fontFamily: font.cssFamily, textTransform: font.uppercase ? ("uppercase" as const) : undefined };
         return (
@@ -97,7 +101,7 @@ export function JobSheet({ order }: { order: AdminOrder }) {
                 if (side === "back" && item.engravingSides !== "FRONT_AND_BACK") return null;
                 return (
                   <div key={side} className="grid content-start gap-2">
-                    <p className="eyebrow text-[10px] text-muted">{side === "front" ? "Față" : "Verso"}</p>
+                    <p className="eyebrow text-[10px] text-muted">{side === "front" ? frontLabel : "Verso"}</p>
                     <div className="grid gap-1 rounded-branch border border-line px-3 py-2 text-xl" style={textStyle}>
                       {lines.length > 0 ? (
                         lines.map((line, i) => <span key={i}>{line || " "}</span>)
@@ -108,13 +112,41 @@ export function JobSheet({ order }: { order: AdminOrder }) {
                     {/* eslint-disable-next-line @next/next/no-img-element -- generated, authenticated SVG */}
                     <img
                       src={`/api/admin/svg/${item.id}/${side === "front" ? "fata" : "verso"}`}
-                      alt={`Fișierul SVG pentru ${side === "front" ? "față" : "verso"}`}
+                      alt={`Fișierul SVG: ${side === "front" ? frontLabel : "Verso"}`}
                       className="max-h-40 w-full rounded-branch border border-dashed border-line bg-white object-contain p-2"
                     />
                   </div>
                 );
               })}
             </div>
+
+            {spec?.artwork && (
+              <div className="grid gap-2">
+                <p className="eyebrow text-[10px] text-muted">
+                  Lucrarea „{ARTWORK_LABELS[spec.artwork]}” · {spec.panelColumns} × {spec.panelRows} plăci de 96 mm, gravate în
+                  ordinea numerelor
+                </p>
+                <div
+                  className="grid w-fit gap-1"
+                  style={{ gridTemplateColumns: `repeat(${spec.panelColumns ?? 1}, minmax(0, 5.5rem))` }}
+                >
+                  {plates.map((plate) => (
+                    <figure key={plate.number} className="relative aspect-square border border-line-strong bg-white">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- generated, authenticated SVG */}
+                      <img
+                        src={`/api/admin/svg/${item.id}/placa-${plate.number}`}
+                        alt={`Placa ${plate.number}`}
+                        className="size-full"
+                      />
+                      <figcaption className="absolute left-0 top-0 flex items-center gap-1 bg-white/90 px-1 font-mono text-[11px]">
+                        <span aria-hidden="true" className="inline-block size-2.5 border border-ink" />
+                        {plate.number}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <Field label="Simbol">

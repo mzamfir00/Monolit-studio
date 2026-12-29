@@ -1,10 +1,13 @@
 // Domain types shared by the storefront, the seed and (later) the admin portal.
 // String unions mirror the Prisma enums in prisma/schema.prisma so client bundles never import the Prisma runtime.
 
-export const BRANCHES = ["pet", "jewelry", "vault", "corporate"] as const;
+import type { ArtworkKey, CUSTOM_ARTWORK } from "./artwork-url";
+import type { OccasionKey } from "./occasions";
+
+export const BRANCHES = ["pet", "jewelry", "vault", "corporate", "art"] as const;
 export type Branch = (typeof BRANCHES)[number];
 
-/** A themed atelier: the umbrella hub plus the four commercial branches. */
+/** A themed atelier: the umbrella hub plus the five commercial branches. */
 export type Atelier = "umbrella" | Branch;
 
 export type Machine = "M20_NEW_GEN" | "M20_OLD_GEN_1" | "M20_OLD_GEN_2";
@@ -19,7 +22,8 @@ export type OrderStatus =
   | "CANCELLED";
 export type EngravingMethod = "DIAMOND_DRAG" | "ROTARY_MILLING";
 export type ShippingMethod = "COURIER_STANDARD" | "LOCKER_EASYBOX";
-export type Material = "BRASS" | "STAINLESS_316L" | "SILVER_925" | "TITANIUM" | "LEATHER" | "WOOD" | "CERAMIC";
+export type Material =
+  "BRASS" | "STAINLESS_316L" | "SILVER_925" | "TITANIUM" | "LEATHER" | "WOOD" | "CERAMIC" | "COPPER" | "BRONZE";
 
 export type SymbolSet = "pet" | "jewelry" | "edc";
 
@@ -36,7 +40,19 @@ export type ProductVisualKey =
   | "flask"
   | "keyfob"
   | "plaque"
-  | "nameplate";
+  | "nameplate"
+  | "bone-tag"
+  | "round-tag"
+  | "bar-bracelet"
+  | "bar-necklace"
+  | "martisor"
+  | "coin"
+  | "multitool"
+  | "dog-tag"
+  | "tag-frame"
+  | "cup"
+  | "wall-plate"
+  | "art-panels";
 
 export interface ProductVariant {
   name: string;
@@ -87,6 +103,12 @@ export interface CatalogProduct {
   backEngravingAvailable: boolean;
   backEngravingPriceBani: number;
   symbolSets: SymbolSet[];
+  /** Maison Burin: the work engraved across the plates, CUSTOM_ARTWORK for the customer's picture, null otherwise. */
+  artwork: ArtworkKey | typeof CUSTOM_ARTWORK | null;
+  panelColumns: number;
+  panelRows: number;
+  /** Gift pages that list the product. */
+  occasions: OccasionKey[];
   stockQuantity: number;
   lowStockThreshold: number;
   leadTimeDays: number;

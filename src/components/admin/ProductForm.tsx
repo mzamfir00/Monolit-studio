@@ -14,6 +14,7 @@ import {
 import { Check, ExternalLink, Loader2, Plus, Trash2 } from "lucide-react";
 import { saveProduct } from "@/app/admin/(portal)/products/actions";
 import { ProductVisual } from "@/components/product/ProductVisual";
+import { ARTWORK_KEYS, ARTWORK_LABELS, CUSTOM_ARTWORK } from "@/lib/artwork-url";
 import { ATELIERS } from "@/lib/branches";
 import { cn, formatMm, formatRon } from "@/lib/format";
 import {
@@ -28,9 +29,17 @@ import {
   type ProductErrors,
   type ProductInput,
 } from "@/lib/product-schema";
+import { OCCASIONS, OCCASION_KEYS } from "@/lib/occasions";
 import { SYMBOL_CATEGORIES } from "@/lib/symbols";
 import { BRANCHES, type Branch, type CatalogProduct, type EngravingMethod, type Machine, type Material } from "@/lib/types";
-import { ENGRAVING_METHODS, MACHINES, MACHINE_ORDER, MATERIAL_LABELS, machineForBranch } from "@/lib/workshop";
+import {
+  ENGRAVING_METHODS,
+  M20_ENGRAVE_LIMIT_MM,
+  MACHINES,
+  MACHINE_ORDER,
+  MATERIAL_LABELS,
+  machineForBranch,
+} from "@/lib/workshop";
 
 const inputClass =
   "h-10 w-full min-w-0 rounded-branch border border-line-strong bg-bg px-3 text-sm text-ink placeholder:text-muted aria-invalid:border-metal-text";
@@ -354,6 +363,7 @@ export function ProductForm({ productId, initial }: { productId: string | null; 
   const preview = useMemo(() => previewOf(normalized), [normalized]);
   const lineCount =
     Number.isInteger(draft.maxLines) && draft.maxLines >= 1 ? Math.min(draft.maxLines, MAX_ENGRAVE_LINES) : MAX_ENGRAVE_LINES;
+  const isArt = draft.visual === "art-panels";
   const suggested = machineForBranch(draft.branch);
   const atelier = ATELIERS[draft.branch];
 
@@ -551,6 +561,24 @@ export function ProductForm({ productId, initial }: { productId: string | null; 
           </div>
         </Section>
 
+        <Section id="sectiune-ocazii" title="Ocazii" description="Produsul apare și pe paginile de cadouri bifate aici.">
+          <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {OCCASION_KEYS.map((key) => (
+              <Toggle
+                key={key}
+                id={`occasion-${key}`}
+                label={OCCASIONS[key].label}
+                checked={draft.occasions.includes(key)}
+                onChange={(checked) =>
+                  update({
+                    occasions: OCCASION_KEYS.filter((other) => (other === key ? checked : draft.occasions.includes(other))),
+                  })
+                }
+              />
+            ))}
+          </div>
+        </Section>
+
         <Section id="sectiune-pret" title="Preț, stoc și termen">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <NumberField
@@ -676,11 +704,56 @@ export function ProductForm({ productId, initial }: { productId: string | null; 
               id="visual"
               label="Desen produs"
               value={draft.visual}
-              onValue={(visual) => update({ visual })}
+              onValue={(visual) =>
+                update(
+                  visual === "art-panels" && !isArt
+                    ? { visual, artwork: CUSTOM_ARTWORK, engraveWidthMm: 50, engraveHeightMm: 14 }
+                    : { visual },
+                )
+              }
               options={VISUAL_KEYS.map((visual) => ({ value: visual, label: VISUAL_LABELS[visual] }))}
               hint="Până la fotografii."
             />
           </div>
+          {Math.max(draft.engraveWidthMm, draft.engraveHeightMm) > M20_ENGRAVE_LIMIT_MM && (
+            <p role="status" className="rounded-branch border border-metal bg-surface px-4 py-3 text-sm">
+              Masa unui Gravograph M20 gravează cel mult {M20_ENGRAVE_LIMIT_MM} × {M20_ENGRAVE_LIMIT_MM} mm dintr-o prindere.
+              Micșorează zona de gravură sau împarte piesa pe plăci.
+            </p>
+          )}
+          {isArt && (
+            <div className="grid gap-4 rounded-branch border border-line bg-surface p-4 sm:grid-cols-3">
+              <SelectField
+                id="artwork"
+                label="Lucrarea"
+                value={draft.artwork ?? CUSTOM_ARTWORK}
+                onValue={(artwork: NonNullable<ProductInput["artwork"]>) => update({ artwork })}
+                options={([...ARTWORK_KEYS, CUSTOM_ARTWORK] as const).map((key) => ({
+                  value: key,
+                  label: key === CUSTOM_ARTWORK ? "Comandă: imaginea clientului" : ARTWORK_LABELS[key],
+                }))}
+              />
+              <NumberField
+                id="panelColumns"
+                label="Plăci pe lățime"
+                value={draft.panelColumns}
+                error={err("panelColumns")}
+                onValue={(panelColumns) => update({ panelColumns })}
+              />
+              <NumberField
+                id="panelRows"
+                label="Plăci pe înălțime"
+                value={draft.panelRows}
+                error={err("panelRows")}
+                onValue={(panelRows) => update({ panelRows })}
+              />
+              <p className="text-xs text-muted sm:col-span-3">
+                Plăci de 96 × 96 mm. Dimensiunea lucrării se calculează singură:{" "}
+                {formatMm(normalized.widthMm, normalized.heightMm)}. Zona de gravură de mai sus este cea de pe plăcuța cu titlu
+                (cel mult 60 × 20 mm).
+              </p>
+            </div>
+          )}
 
           <fieldset className="grid gap-2">
             <legend className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">

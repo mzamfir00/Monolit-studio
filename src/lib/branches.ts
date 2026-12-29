@@ -14,7 +14,10 @@ export interface Pillar {
     | "hourglass"
     | "calculator"
     | "receipt"
-    | "factory";
+    | "factory"
+    | "pen"
+    | "grid"
+    | "hammer";
   title: string;
   body: string;
 }
@@ -215,6 +218,44 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
     seoTitle: "Brelocuri de hotel și plachete gravate",
     seoDescription:
       "Brelocuri grele pentru hoteluri și cabane, plachete de onoare și plăcuțe nominale gravate în serie, cu reduceri de volum și factură pe firmă (CUI).",
+  },
+  art: {
+    key: "art",
+    href: "/art",
+    name: "Maison Burin",
+    shortName: "Burin",
+    category: "Tablouri din metal",
+    tagline: "Tablouri desenate numai din linii, în alamă, cupru și bronz.",
+    eyebrow: "Galeria de gravură în metal",
+    heroTitle: "Tablouri trase linie cu linie în alamă.",
+    heroAccent: "linie cu linie",
+    heroLead:
+      "Fiecare lucrare e desenată ca o gravură veche: numai din linii, fără cerneală și fără print. Vârful de diamant le trage în plăci de alamă, cupru sau bronz, iar lumina din cameră face restul.",
+    typePairing: "Forum · Hanken Grotesk",
+    heroProductSlug: "tablou-marea-8-placi",
+    machine: "M20_OLD_GEN_2",
+    pillars: [
+      {
+        icon: "pen",
+        title: "Doar linii",
+        body: "Fără print și fără vopsea care se decolorează. Desenul e făcut din mii de linii trase în metal și se schimbă odată cu lumina.",
+      },
+      {
+        icon: "grid",
+        title: "Plăci de 96 mm",
+        body: "Lucrările mari sunt împărțite pe plăci gravate una câte una. Desenul continuă de la o placă la alta, până la jumătate de metru lățime.",
+      },
+      {
+        icon: "hammer",
+        title: "Gata de agățat",
+        body: "Plăcile vin montate pe un panou de stejar închis la culoare, cu agățătoare pe spate și o plăcuță pentru titlu sau dedicație.",
+      },
+    ],
+    collectionTitle: "Lucrările din galerie",
+    collectionLead: "Desene originale, gravate la comandă. Alegi metalul și textul de pe plăcuța cu titlu.",
+    seoTitle: "Tablouri gravate în alamă, cupru și bronz",
+    seoDescription:
+      "Tablouri din metal gravate mecanic cu vârf de diamant: munți, păduri, marea sau fotografia ta, pe plăci de alamă, cupru și bronz montate pe stejar.",
   },
 };
 

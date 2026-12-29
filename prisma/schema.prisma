@@ -16,6 +16,7 @@ enum Branch {
   jewelry
   vault
   corporate
+  art
 }
 
 /// The three physical Gravograph M20 units in the workshop.
@@ -43,6 +44,8 @@ enum Material {
   LEATHER
   WOOD
   CERAMIC
+  COPPER
+  BRONZE
 }
 
 enum OrderStatus {
@@ -114,6 +117,14 @@ model Product {
   backEngravingPriceBani Int             @default(0)
   /// Vector symbol libraries offered in the configurator ("pet", "jewelry", "edc").
   symbolSets             String[]
+  /// Maison Burin: work engraved across the plates (key in src/lib/artwork-url.ts), "comanda" for the customer's own
+  /// picture, null for every other product. The engraving area above is then the title plate ("cartel").
+  artwork                String?
+  /// Plates in the arrangement, each within the M20's 100 × 100 mm reach.
+  panelColumns           Int             @default(1)
+  panelRows              Int             @default(1)
+  /// Gift pages (/cadouri/[ocazie]) that list the product; keys in src/lib/occasions.ts.
+  occasions              String[]        @default([])
   stockQuantity          Int             @default(0)
   lowStockThreshold      Int             @default(5)
   leadTimeDays           Int             @default(3)
@@ -389,4 +400,11 @@ model OrderAddon {
 model EmailOptOut {
   email     String   @id
   createdAt DateTime @default(now())
+}
+
+/// Catalogue additions shipped with a release (src/lib/seed-data.ts), each applied once per database, so products the
+/// owner deletes or edits afterwards are left alone.
+model SeedBatch {
+  id        String   @id
+  appliedAt DateTime @default(now())
 }

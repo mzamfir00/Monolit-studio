@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { Check, ChevronRight, PawPrint } from "lucide-react";
+import { sizeCm } from "@/components/art/ArtWall";
 import { lowestUnitPrice } from "@/components/product/ProductCard";
 import { SizeGuideModal } from "@/components/product/SizeGuideModal";
+import { isArtworkKey } from "@/lib/artwork-url";
+import { artworkLengthMeters } from "@/lib/artworks";
+import { BLANK_GEOMETRY, artFieldMm } from "@/lib/blank-geometry";
 import { ATELIERS } from "@/lib/branches";
 import { cn, formatGrams, formatMm, formatRon } from "@/lib/format";
 import type { Branch, CatalogProduct } from "@/lib/types";
@@ -38,6 +42,11 @@ const CRUMBS: Record<Branch, { list: string; item: string; separator: ReactNode 
     list: "flex flex-wrap border-l border-t border-grid font-mono text-[11px] uppercase tracking-[0.1em]",
     item: "border-b border-r border-grid px-3 py-2",
     separator: null,
+  },
+  art: {
+    list: "flex flex-wrap items-center gap-2 text-sm text-muted",
+    item: "",
+    separator: <span aria-hidden="true">/</span>,
   },
 };
 
@@ -84,6 +93,7 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
         visual: product.visual,
         widthMm: product.widthMm,
         heightMm: product.heightMm,
+        arrangement: product.artwork ? { columns: product.panelColumns, rows: product.panelRows } : undefined,
       }}
       className={product.branch === "vault" ? "font-mono text-xs uppercase tracking-[0.1em]" : undefined}
     />
@@ -189,10 +199,52 @@ export function ProductHeader({ product }: { product: CatalogProduct }) {
           <div className="border-b border-r border-grid px-5 py-3">{sizeGuide}</div>
         </header>
       );
+    case "art":
+      // The work's museum label, read next to the piece itself.
+      return (
+        <header data-branch="art" className="wall-label mb-8 grid gap-4 p-6 sm:p-8">
+          <h1 className="display text-h2">{product.name}</h1>
+          <p className="text-lg text-muted">{product.subtitle}</p>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-t border-line pt-4">
+            <p className="display text-3xl">{formatRon(product.priceBani)}</p>
+            <p className="text-sm text-muted">montat pe panou, cu plăcuța cu titlu inclusă</p>
+          </div>
+          {lowStock && (
+            <p className="text-sm font-semibold text-metal-text">
+              Mai putem executa {product.stockQuantity} din stocul de plăci.
+            </p>
+          )}
+          {sizeGuide}
+        </header>
+      );
   }
 }
 
+function artRows(product: CatalogProduct): Array<[string, string]> {
+  const { panelColumns: columns, panelRows: rows, artwork } = product;
+  const plate = BLANK_GEOMETRY.artPanel;
+  const field = artFieldMm(columns, rows);
+  return [
+    ["Dimensiuni", `${sizeCm(product)}, grosime ${formatMm(product.depthMm)}`],
+    ["Greutate", formatGrams(product.weightGrams)],
+    ["Plăci", `${columns} × ${rows}, câte ${formatMm(plate.plateMm, plate.plateMm)}`],
+    ...(isArtworkKey(artwork)
+      ? ([["Linie gravată", `aproximativ ${artworkLengthMeters(artwork, field.w, field.h)} m`]] as Array<[string, string]>)
+      : []),
+    ["Metal", MATERIAL_LABELS[product.material]],
+    ["Suport", "panou de stejar închis la culoare, cu agățătoare"],
+    ["Tehnică", ENGRAVING_METHODS[product.engravingMethod].label],
+    ["Mașină", MACHINES[product.recommendedMachine].label],
+    [
+      "Plăcuță cu titlu",
+      `${formatMm(plate.cartelWidthMm, plate.cartelHeightMm)}, până la ${product.maxLines} rânduri × ${product.maxCharsPerLine} caractere`,
+    ],
+    ["Execuție", `${product.leadTimeDays} zile lucrătoare de la plată`],
+  ];
+}
+
 function specRows(product: CatalogProduct): Array<[string, string]> {
+  if (product.artwork) return artRows(product);
   return [
     ["Material gravat", MATERIAL_LABELS[product.material]],
     ["Dimensiuni", formatMm(product.widthMm, product.heightMm, product.depthMm)],
@@ -241,6 +293,14 @@ const DETAIL_SKIN: Record<Branch, { section: string; column: string; row: string
       tier: "grid gap-1 border-b border-r border-grid p-4",
       check: "text-accent",
     },
+    art: {
+      section: "border-t border-line",
+      column: "grid content-start gap-6",
+      row: "grid grid-cols-[9rem_1fr] gap-4 border-b border-line py-3 sm:grid-cols-[10rem_1fr]",
+      tiers: "grid grid-cols-2 gap-2 sm:grid-cols-4",
+      tier: "grid gap-1 border border-line bg-surface p-4",
+      check: "text-accent",
+    },
   };
 
 /** "Despre piesă" and the technical sheet, in the atelier's frame. */
@@ -253,7 +313,7 @@ export function ProductDetails({ product }: { product: CatalogProduct }) {
         <div className={skin.column}>
           {branch === "vault" && <Crosshairs className="text-line-strong" />}
           <h2 id="detalii" className="display text-h2">
-            Despre piesă
+            {branch === "art" ? "Despre lucrare" : "Despre piesă"}
           </h2>
           <p className="leading-relaxed">{product.description}</p>
           <ul className="grid gap-2.5">
@@ -309,6 +369,7 @@ const RELATED_TITLE: Record<Branch, string> = {
   jewelry: "Din aceeași colecție",
   vault: "Inventar asociat",
   corporate: "Specificații înrudite",
+  art: "Alte lucrări din galerie",
 };
 
 export function RelatedProducts({ branch, products }: { branch: Branch; products: CatalogProduct[] }) {

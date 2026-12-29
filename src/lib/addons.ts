@@ -12,6 +12,8 @@ export interface Addon {
   priceBani: number;
   /** Only suggested when the cart holds pieces from these ateliers. */
   suggestedWith?: Branch[];
+  /** Holds hand-sized pieces: not suggested when the cart has only mounted works. */
+  smallPiecesOnly?: boolean;
 }
 
 export const ADDONS: Addon[] = [
@@ -33,6 +35,7 @@ export const ADDONS: Addon[] = [
     name: "Cutie Cadou Rigidă cu Închidere Magnetică & Panglică",
     description: "Pentru întreaga comandă, gata de oferit.",
     priceBani: 2900,
+    smallPiecesOnly: true,
   },
 ];
 
@@ -45,7 +48,12 @@ export type AddonQuantities = Partial<Record<AddonCode, number>>;
 
 /** Add-ons worth showing for a cart, in catalogue order. */
 export function suggestedAddons(branches: Branch[]): Addon[] {
-  return ADDONS.filter((addon) => !addon.suggestedWith || addon.suggestedWith.some((branch) => branches.includes(branch)));
+  const onlyWorks = branches.every((branch) => branch === "art");
+  return ADDONS.filter(
+    (addon) =>
+      (!addon.suggestedWith || addon.suggestedWith.some((branch) => branches.includes(branch))) &&
+      !(addon.smallPiecesOnly && onlyWorks),
+  );
 }
 
 export function addonsSubtotal(quantities: AddonQuantities): number {
