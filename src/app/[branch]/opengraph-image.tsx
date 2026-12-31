@@ -1,8 +1,9 @@
 import { ATELIERS, isBranch } from "@/lib/branches";
+import { BRAND_NAME } from "@/lib/brand";
 import { getProduct, getProductsByBranch } from "@/lib/server/catalog";
 import { OG_SIZE, renderOgImage } from "@/lib/server/og-image";
 
-export const alt = "Atelier Maison Gravure";
+export const alt = `Atelier ${BRAND_NAME}`;
 export const size = OG_SIZE;
 export const contentType = "image/png";
 export const dynamic = "force-dynamic";

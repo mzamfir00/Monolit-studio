@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { OccasionList } from "@/components/gifts/OccasionList";
 import { ProductCard } from "@/components/product/ProductCard";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { BRAND_NAME } from "@/lib/brand";
 import { OCCASIONS, isOccasion, occasionHref } from "@/lib/occasions";
 import { getActiveProducts, getProductsForOccasion } from "@/lib/server/catalog";
 import { pageMetadata } from "@/lib/site";
@@ -36,7 +37,7 @@ export default async function OccasionPage({ params }: { params: Params }) {
         data={[
           occasionLd(occasion, products),
           breadcrumbLd([
-            ["Maison Gravure", "/"],
+            [BRAND_NAME, "/"],
             ["Cadouri", "/cadouri"],
             [occasion.label, occasionHref(ocazie)],
           ]),

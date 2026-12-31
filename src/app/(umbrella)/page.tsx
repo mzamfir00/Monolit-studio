@@ -10,6 +10,7 @@ import { ProductCard, lowestUnitPrice } from "@/components/product/ProductCard";
 import { ProductVisual, engravingSpot } from "@/components/product/ProductVisual";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ATELIERS } from "@/lib/branches";
+import { BRAND_NAME } from "@/lib/brand";
 import { DEFAULT_FONT, getFont } from "@/lib/engraving";
 import { formatRon } from "@/lib/format";
 import { getActiveProducts } from "@/lib/server/catalog";
@@ -282,7 +283,7 @@ function Payment() {
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMetadata({
-  title: `${ATELIERS.umbrella.seoTitle} · Maison Gravure`,
+  title: `${ATELIERS.umbrella.seoTitle} · ${BRAND_NAME}`,
   absoluteTitle: true,
   description: ATELIERS.umbrella.seoDescription,
   path: "/",

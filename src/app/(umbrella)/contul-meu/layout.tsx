@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 import { LogOut } from "lucide-react";
 import { signOut } from "@/app/(umbrella)/autentificare/actions";
 import { AccountNav } from "@/components/account/AccountNav";
+import { BRAND_NAME } from "@/lib/brand";
 import { currentCustomer } from "@/lib/server/customer-auth";
 
 export const metadata: Metadata = {
-  title: { default: "Contul meu", template: "%s · Contul meu · Maison Gravure" },
+  title: { default: "Contul meu", template: `%s · Contul meu · ${BRAND_NAME}` },
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";

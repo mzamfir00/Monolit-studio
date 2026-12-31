@@ -1,4 +1,5 @@
 import "server-only";
+import { TRADING_NAME } from "@/lib/brand";
 
 // The seller's legal identity, required on the site (Legea 365/2002), on invoices and in the legal pages. It is
 // read from the environment so it is never guessed in code; anything not configured shows a visible
@@ -40,7 +41,7 @@ export function company(): Company {
   const latitude = Number(env("COMPANY_LATITUDE"));
   const longitude = Number(env("COMPANY_LONGITUDE"));
   return {
-    brand: env("BRAND_NAME") ?? "Monolit Studio",
+    brand: env("BRAND_NAME") ?? TRADING_NAME,
     legalName: fields.legalName ?? missing("COMPANY_LEGAL_NAME"),
     cui: fields.cui ?? missing("COMPANY_CUI"),
     regCom: fields.regCom ?? missing("COMPANY_REG_COM"),

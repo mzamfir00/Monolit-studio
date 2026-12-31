@@ -1,3 +1,4 @@
+import { BRAND_NAME } from "./brand";
 import type { Atelier, Branch, Machine } from "./types";
 import { BRANCHES } from "./types";
 
@@ -52,8 +53,8 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
   umbrella: {
     key: "umbrella",
     href: "/",
-    name: "Maison Gravure",
-    shortName: "Maison Gravure",
+    name: BRAND_NAME,
+    shortName: BRAND_NAME,
     category: "Atelierul-mamă",
     tagline: "Gravură mecanică pentru o viață întreagă.",
     eyebrow: "Atelier de gravură mecanică · România",

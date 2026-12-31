@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import { AuthPanel } from "@/components/account/AuthPanel";
 import { Guilloche } from "@/components/home/Guilloche";
 import { safeNext } from "@/lib/account";
+import { BRAND_NAME } from "@/lib/brand";
 import { currentCustomer } from "@/lib/server/customer-auth";
 
 export const metadata: Metadata = { title: "Contul tău", robots: { index: false, follow: false } };
@@ -25,7 +26,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
     <div className="mx-auto grid max-w-6xl items-start gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:gap-20 lg:py-20">
       <section className="relative grid gap-8 overflow-hidden">
         <Guilloche className="pointer-events-none absolute -right-24 -top-16 size-80 text-metal opacity-30" />
-        <p className="eyebrow text-metal-text">Maison Gravure · Contul tău</p>
+        <p className="eyebrow text-metal-text">{BRAND_NAME} · Contul tău</p>
         <h1 className="display text-h2">Gravurile tale, de la atelier până la ușa ta.</h1>
         <ul className="grid max-w-lg gap-4">
           {BENEFITS.map((benefit) => (

@@ -4,7 +4,7 @@ import type { EmailBrand, EmailOrder, EmailReview } from "./types";
 
 // Sent once, about a week after delivery (cron or the owner's button): how the piece wears, plus a review.
 
-export const reviewRequestSubject = () => "Cum se simte noua piesă Monolit?";
+export const reviewRequestSubject = (brand: string) => `Cum se simte noua piesă ${brand}?`;
 
 export default function ReviewRequest({ brand, order, review }: { brand: EmailBrand; order: EmailOrder; review: EmailReview }) {
   return (

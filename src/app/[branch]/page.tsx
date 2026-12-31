@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { VolumeCalculator } from "@/components/storefront/VolumeCalculator";
 import { CUSTOM_ARTWORK } from "@/lib/artwork-url";
 import { ATELIERS, isBranch } from "@/lib/branches";
+import { BRAND_NAME } from "@/lib/brand";
 import { getProduct, getProductsByBranch } from "@/lib/server/catalog";
 import { pageMetadata } from "@/lib/site";
 import { breadcrumbLd, collectionLd } from "@/lib/structured-data";
@@ -51,7 +52,7 @@ export default async function BranchStorefront({ params }: { params: Promise<{ b
         data={[
           collectionLd(branch, products),
           breadcrumbLd([
-            ["Maison Gravure", "/"],
+            [BRAND_NAME, "/"],
             [atelier.name, atelier.href],
           ]),
         ]}

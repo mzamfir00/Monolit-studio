@@ -4,6 +4,7 @@ import { ProductBreadcrumb, ProductDetails, ProductHeader, RelatedProducts } fro
 import { EngravingConfigurator } from "@/components/engraving/EngravingConfigurator";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ATELIERS, isBranch } from "@/lib/branches";
+import { BRAND_NAME } from "@/lib/brand";
 import { getProduct, getProductsByBranch } from "@/lib/server/catalog";
 import { company } from "@/lib/server/company";
 import { pageMetadata } from "@/lib/site";
@@ -42,7 +43,7 @@ export default async function ProductPage({ params }: { params: Params }) {
         data={[
           productLd(product, company().brand),
           breadcrumbLd([
-            ["Maison Gravure", "/"],
+            [BRAND_NAME, "/"],
             [atelier.name, atelier.href],
             [product.name, productPath(product)],
           ]),

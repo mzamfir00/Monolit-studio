@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BranchShell } from "@/components/shell/BranchShell";
+import { BRAND_NAME } from "@/lib/brand";
 
 export default function NotFound() {
   return (
@@ -9,7 +10,7 @@ export default function NotFound() {
         <h1 className="display text-h2">Această piesă nu există în atelier.</h1>
         <p className="text-muted">Poate a fost mutată în alt atelier. Alege unul din bara de sus sau întoarce-te la început.</p>
         <Link href="/" className="btn btn-primary mx-auto">
-          Înapoi la Maison Gravure
+          Înapoi la {BRAND_NAME}
         </Link>
       </section>
     </BranchShell>

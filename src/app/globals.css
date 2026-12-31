@@ -102,7 +102,7 @@
   --b-display-fvs: normal;
   /* Sample engravings in the product drawings. */
   --b-font-engraving: var(--b-font-display);
-  --grain: url("./grain.png"); /* fractal noise at 6 %, rendered once: a live feTurbulence tile costs phones ~1 s */
+  --grain: url("./grain.svg"); /* vector specks, drawn once per tile: a live feTurbulence filter costs phones ~1 s */
 }
 
 /* 1 · MAISON GRAVURE — heritage European engraving studio */

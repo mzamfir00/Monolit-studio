@@ -9,6 +9,7 @@ import { ProductVisual } from "@/components/product/ProductVisual";
 import { SAMPLE_ARTWORK, isArtworkKey } from "@/lib/artwork-url";
 import { artworkLines, linesToPath } from "@/lib/artworks";
 import { artFieldMm, artOuterMm } from "@/lib/blank-geometry";
+import { BRAND_NAME } from "@/lib/brand";
 import type { Atelier, CatalogProduct } from "@/lib/types";
 
 // Open Graph share images (1200 × 630), drawn with next/og (Satori). Satori cannot read CSS variables, so each
@@ -250,7 +251,7 @@ function Layout(content: OgContent) {
         <div style={{ ...base, padding: "56px 64px", alignItems: "center", gap: 40 }}>
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", flex: 1 }}>
             <Text {...content} look={look} />
-            <Mark look={look} text="maison gravure · gravură mecanică" />
+            <Mark look={look} text={`${BRAND_NAME.toLowerCase()} · gravură mecanică`} />
           </div>
           {drawing && (
             <div

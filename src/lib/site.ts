@@ -1,10 +1,9 @@
 // Absolute URLs and shared page metadata (canonical, Open Graph, Twitter) for search engines and link previews.
 
 import type { Metadata } from "next";
+import { BRAND_NAME } from "./brand";
 
-export const SITE_NAME = "Maison Gravure";
-
-const HUB_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: "Maison Gravure — atelier de gravură mecanică" };
+const HUB_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: `${BRAND_NAME} — atelier de gravură mecanică` };
 
 /**
  * Public origin of the shop: NEXT_PUBLIC_SITE_URL when set (custom domain), otherwise the Vercel production
@@ -45,7 +44,7 @@ export function pageMetadata({
     alternates: { canonical: path },
     openGraph: {
       type: "website",
-      siteName: SITE_NAME,
+      siteName: BRAND_NAME,
       locale: "ro_RO",
       url: path,
       title,

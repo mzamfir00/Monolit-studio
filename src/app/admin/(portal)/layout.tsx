@@ -4,11 +4,12 @@ import type { ReactNode } from "react";
 import { ExternalLink, LogOut } from "lucide-react";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { BranchMark } from "@/components/shell/BranchMark";
+import { BRAND_NAME } from "@/lib/brand";
 import { requireAdmin } from "@/lib/server/admin-auth";
 import { logout } from "../actions";
 
 export const metadata: Metadata = {
-  title: { default: "Atelier", template: "%s · Atelier · Maison Gravure" },
+  title: { default: "Atelier", template: `%s · Atelier · ${BRAND_NAME}` },
   robots: { index: false, follow: false },
 };
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <Link href="/admin" className="flex items-center gap-3 px-2">
           <BranchMark atelier="umbrella" className="size-8 shrink-0 text-metal" />
           <span className="grid gap-0.5">
-            <span className="wordmark text-sm">Maison Gravure</span>
+            <span className="wordmark text-sm">{BRAND_NAME}</span>
             <span className="eyebrow text-[10px] text-muted">Atelier · M20</span>
           </span>
         </Link>

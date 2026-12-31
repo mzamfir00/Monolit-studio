@@ -221,7 +221,10 @@ function compose(kind: OrderEmail, order: OrderForEmail): { subject: string; ele
     case "shipped":
       return { subject: orderShippedSubject(order), element: <OrderShipped {...data} shipment={shipment(order)} /> };
     case "review":
-      return { subject: reviewRequestSubject(), element: <ReviewRequest {...data} review={{ reviewUrl: reviewUrl(order) }} /> };
+      return {
+        subject: reviewRequestSubject(data.brand.brand),
+        element: <ReviewRequest {...data} review={{ reviewUrl: reviewUrl(order) }} />,
+      };
   }
 }
 

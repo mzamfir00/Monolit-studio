@@ -3,7 +3,8 @@
 import { ATELIERS } from "./branches";
 import { SHIPPING_METHODS, shippingFor } from "./pricing";
 import { formatRon } from "./format";
-import { SITE_NAME, absoluteUrl, clampDescription } from "./site";
+import { BRAND_NAME } from "./brand";
+import { absoluteUrl, clampDescription } from "./site";
 import { occasionHref, type Occasion } from "./occasions";
 import { BRANCHES, type Branch, type CatalogProduct } from "./types";
 import { ENGRAVING_METHODS, MATERIAL_LABELS } from "./workshop";
@@ -53,7 +54,7 @@ export function organizationLd(seller: SellerIdentity): Json {
     "@type": local ? ["Organization", "LocalBusiness"] : "Organization",
     "@id": absoluteUrl("/#organizatie"),
     name: seller.brand,
-    alternateName: SITE_NAME,
+    alternateName: BRAND_NAME,
     url: absoluteUrl("/"),
     logo: absoluteUrl("/icon.svg"),
     image: absoluteUrl("/opengraph-image"),
@@ -94,7 +95,7 @@ export function websiteLd(): Json {
   return {
     "@context": CONTEXT,
     "@type": "WebSite",
-    name: SITE_NAME,
+    name: BRAND_NAME,
     url: absoluteUrl("/"),
     inLanguage: "ro-RO",
     publisher: { "@id": absoluteUrl("/#organizatie") },
@@ -135,7 +136,7 @@ export function collectionLd(branch: Branch, products: CatalogProduct[]): Json {
     description: atelier.seoDescription,
     url: absoluteUrl(atelier.href),
     inLanguage: "ro-RO",
-    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/") },
+    isPartOf: { "@type": "WebSite", name: BRAND_NAME, url: absoluteUrl("/") },
     mainEntity: itemList(products),
   };
 }
@@ -149,7 +150,7 @@ export function occasionLd(occasion: Occasion, products: CatalogProduct[]): Json
     description: occasion.seoDescription,
     url: absoluteUrl(occasionHref(occasion.key)),
     inLanguage: "ro-RO",
-    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: absoluteUrl("/") },
+    isPartOf: { "@type": "WebSite", name: BRAND_NAME, url: absoluteUrl("/") },
     mainEntity: itemList(products),
   };
 }

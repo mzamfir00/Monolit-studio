@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { OccasionList } from "@/components/gifts/OccasionList";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { BRAND_NAME } from "@/lib/brand";
 import { getActiveProducts } from "@/lib/server/catalog";
 import { pageMetadata } from "@/lib/site";
 import { breadcrumbLd } from "@/lib/structured-data";
@@ -21,7 +22,7 @@ export default async function GiftsPage() {
     <>
       <JsonLd
         data={breadcrumbLd([
-          ["Maison Gravure", "/"],
+          [BRAND_NAME, "/"],
           ["Cadouri", "/cadouri"],
         ])}
       />
