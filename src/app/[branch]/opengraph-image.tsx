@@ -16,7 +16,7 @@ export default async function Image({ params }: { params: Promise<{ branch: stri
     : undefined;
   return renderOgImage({
     atelier: atelier.key,
-    kicker: atelier.name,
+    kicker: isBranch(branch) ? atelier.name : undefined,
     title: atelier.seoTitle,
     detail: atelier.tagline,
     product,

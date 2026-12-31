@@ -75,7 +75,7 @@ export default function TermsPage() {
           title: "Comanda și încheierea contractului",
           body: (
             <p>
-              Contractul se încheie în momentul în care plata cu cardul este confirmată. Primești numărul comenzii (MG-…), o
+              Contractul se încheie în momentul în care plata cu cardul este confirmată. Primești numărul comenzii (BR-…), o
               pagină de urmărire și, prin e-mail, confirmarea comenzii și factura. Dacă ți-ai creat cont, comanda apare și în{" "}
               <Link href="/contul-meu/comenzi">Comenzile mele</Link>.
             </p>

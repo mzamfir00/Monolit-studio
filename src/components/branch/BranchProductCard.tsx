@@ -12,7 +12,7 @@ import { Crosshairs, JEWELRY_CUT, PET_MATERIAL_TAG, VAULT_MACHINE_TAG, corporate
 
 interface CardProps {
   product: CatalogProduct;
-  /** Position in the collection, for indexed systems (Bespoke's N° 01). */
+  /** Position in the collection, for indexed systems (Business's N° 01). */
   index: number;
 }
 
@@ -188,7 +188,7 @@ function CorporateProductCard({ product, index }: CardProps) {
         <ProductVisual product={product} className="h-full transition-transform duration-700 group-hover:scale-[1.03]" />
       </div>
       <div className="grid gap-2">
-        <h3 className="display text-sm leading-snug sm:text-card">{product.name}</h3>
+        <h3 className="display text-[13px] leading-snug min-[360px]:text-sm sm:text-card">{product.name}</h3>
         <p className="text-sm text-muted max-sm:hidden">{product.subtitle}</p>
       </div>
       <div className="mt-auto">

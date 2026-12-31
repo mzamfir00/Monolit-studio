@@ -16,7 +16,6 @@ export default async function Image({ params }: { params: Promise<{ branch: stri
   if (!product) {
     return renderOgImage({
       atelier: "umbrella",
-      kicker: BRAND_NAME,
       title: "Gravură mecanică personalizată",
       detail: ATELIERS.umbrella.tagline,
     });

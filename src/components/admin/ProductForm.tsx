@@ -328,7 +328,7 @@ function previewOf(input: ProductInput): CatalogProduct | null {
   const sample = input.sampleEngraving.filter(Boolean);
   return {
     ...input,
-    sampleEngraving: sample.length > 0 ? sample : [input.name.toUpperCase().slice(0, lineLimit) || "MAISON"],
+    sampleEngraving: sample.length > 0 ? sample : [input.name.toUpperCase().slice(0, lineLimit) || "BURIN"],
     variants: input.variants.map((variant) => ({
       ...variant,
       swatch: /^#[0-9a-f]{6}$/.test(variant.swatch) ? variant.swatch : "#b5945b",

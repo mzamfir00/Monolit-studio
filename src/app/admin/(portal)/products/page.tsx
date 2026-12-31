@@ -138,7 +138,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                             data-branch={product.branch}
                             className="eyebrow rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] text-ink"
                           >
-                            {ATELIERS[product.branch].shortName}
+                            {ATELIERS[product.branch].name}
                           </span>
                           {product.isFeatured && <span className="text-metal-text">Capodoperă</span>}
                           {!isActive && <span>Ascuns din magazin</span>}

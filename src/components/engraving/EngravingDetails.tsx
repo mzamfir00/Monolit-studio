@@ -35,7 +35,7 @@ export function EngravingDetails({
   isWork = false,
 }: {
   config: EngravingConfig;
-  /** Maison Burin work: the text goes on the title plate, and a file is the picture itself. */
+  /** Tablouri work: the text goes on the title plate, and a file is the picture itself. */
   isWork?: boolean;
 }) {
   const font = getFont(config.fontKey);

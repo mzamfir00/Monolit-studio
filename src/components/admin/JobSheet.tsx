@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { SymbolGlyph } from "@/components/engraving/SymbolGlyph";
+import { LogoWordmark } from "@/components/shell/Logo";
 import { ARTWORK_LABELS } from "@/lib/artwork-url";
 import { formatDay, formatDayTime } from "@/lib/admin-ui";
-import { BRAND_NAME } from "@/lib/brand";
 import { getFont, initialsFrom, type FontKey } from "@/lib/engraving";
 import { formatGrams, formatMm } from "@/lib/format";
 import { artPlates } from "@/lib/gravostyle-art";
@@ -40,7 +40,10 @@ export function JobSheet({ order }: { order: AdminOrder }) {
     <article className="grid gap-6 text-ink">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-ink pb-4">
         <div className="grid gap-1">
-          <p className="eyebrow text-muted">Fișă tehnică de atelier · {BRAND_NAME}</p>
+          <p className="eyebrow flex items-center gap-3 text-muted">
+            <LogoWordmark className="h-3 text-ink" />
+            Fișă tehnică de atelier
+          </p>
           <h2 className="font-mono text-2xl font-semibold">{order.number}</h2>
           <p className="text-sm">
             {customerName(order)} · livrare {order.shippingCity}, jud. {order.shippingCounty}

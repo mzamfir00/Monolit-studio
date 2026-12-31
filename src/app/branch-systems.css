@@ -100,7 +100,7 @@
   border-color: var(--b-grid);
 }
 
-/* ── Configurator: Maison Pedigree ──────────────────────────────────────────────────────────── */
+/* ── Configurator: Animale ──────────────────────────────────────────────────────────── */
 
 [data-branch="pet"] .cfg-steps {
   gap: 1.25rem;
@@ -176,7 +176,7 @@
   background-color: color-mix(in srgb, var(--b-panel) 95%, transparent);
 }
 
-/* ── Configurator: Maison Aurum ─────────────────────────────────────────────────────────────── */
+/* ── Configurator: Bijuterii ─────────────────────────────────────────────────────────────── */
 
 [data-branch="jewelry"] .cfg-steps {
   gap: 0;
@@ -261,7 +261,7 @@
   outline-offset: -14px;
 }
 
-/* ── Configurator: The Brass Vault ──────────────────────────────────────────────────────────── */
+/* ── Configurator: EDC & Bar ──────────────────────────────────────────────────────────── */
 
 [data-branch="vault"] .cfg-steps {
   gap: 1rem;
@@ -416,7 +416,7 @@
   border-top-color: var(--b-accent);
 }
 
-/* ── Configurator: Maison Bespoke ───────────────────────────────────────────────────────────── */
+/* ── Configurator: Business ───────────────────────────────────────────────────────────── */
 
 [data-branch="corporate"] .cfg-steps {
   gap: 0;
@@ -510,13 +510,13 @@
   border-top-color: var(--b-grid);
 }
 
-/* Volume calculator on the Bespoke grid: its 1px gaps become the architectural rules. */
+/* Volume calculator on the Business grid: its 1px gaps become the architectural rules. */
 [data-branch="corporate"] .vol-calc {
   border-color: var(--b-grid);
   background-color: var(--b-grid);
 }
 
-/* ── Maison Burin: the gallery wall ─────────────────────────────────────────────────────────── */
+/* ── Tablouri: the gallery wall ─────────────────────────────────────────────────────────── */
 
 /* Wall moulding: a second hairline inside the panel's edge. */
 .moulding {
@@ -653,7 +653,7 @@
 
 /* ── Atelier Switcher ───────────────────────────────────────────────────────────────────────── */
 
-/* Pedigree's bar is the atelier inverted: forest-green ground, cream type, pills and cart badge.
+/* Animale's bar is the atelier inverted: forest-green ground, cream type, pills and cart badge.
    Setting the base tokens on a [data-branch] element makes every derived token (muted, lines) follow. */
 .switcher-inverted[data-branch="pet"] {
   --b-bg: #1b3b2b;
@@ -677,10 +677,8 @@
   background-color: var(--b-panel);
   box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.45);
 }
-/* These wordmarks need the whole line on a phone, so only the icon shows; the word stays for screen readers. */
-[data-branch="umbrella"] .menu-word,
-[data-branch="jewelry"] .menu-word,
-[data-branch="corporate"] .menu-word {
+/* This logo is centred on the phone's line, so only the icon fits beside it; the word stays for screen readers. */
+[data-branch="jewelry"] .menu-word {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -705,7 +703,7 @@
 
 /* ── Series pricing folded under a collection ───────────────────────────────────────────────── */
 
-/* Aurum keeps gold in the details: its result panel is white with a gold rule, not a gold block. */
+/* Bijuterii keeps gold in the details: its result panel is white with a gold rule, not a gold block. */
 [data-branch="jewelry"] .vol-result {
   background-color: var(--b-panel);
   color: var(--b-ink);

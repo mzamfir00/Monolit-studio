@@ -90,7 +90,7 @@ export function Stamp({ id, text, className }: { id: string; text: string; class
   );
 }
 
-/** Durability tag shown on Pedigree cards, by the material of the engraved surface. */
+/** Durability tag shown on Animale cards, by the material of the engraved surface. */
 export const PET_MATERIAL_TAG: Record<Material, string> = {
   BRASS: "Alamă greu-uzură",
   STAINLESS_316L: "Inox anti-rugină",
@@ -103,7 +103,7 @@ export const PET_MATERIAL_TAG: Record<Material, string> = {
   BRONZE: "Bronz masiv",
 };
 
-/** Cut description used by Aurum's lookbook captions. */
+/** Cut description used by Bijuterii's lookbook captions. */
 export const JEWELRY_CUT: Record<EngravingMethod, string> = {
   DIAMOND_DRAG: "Tăietură diamant",
   ROTARY_MILLING: "Frezare fină",
@@ -115,7 +115,7 @@ export const VAULT_MACHINE_TAG: Record<EngravingMethod, string> = {
   ROTARY_MILLING: "M20-ROTATIV",
 };
 
-/** B2B segment shown on Bespoke cards, by the kind of blank. */
+/** B2B segment shown on Business cards, by the kind of blank. */
 export function corporateCategory(visual: ProductVisualKey): string {
   switch (visual) {
     case "keyfob":

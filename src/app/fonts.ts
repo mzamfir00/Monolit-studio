@@ -81,7 +81,7 @@ const archivo = localFont({
   preload: false,
 });
 
-/** Archivo at 125 % width, bold: the Bespoke headlines and wordmark. */
+/** Archivo at 125 % width, bold: the Business headlines and wordmark. */
 const archivoExpanded = localFont({
   src: "../../assets/fonts/archivo-expanded-700.woff2",
   weight: "700",
@@ -100,7 +100,7 @@ const plexMono = localFont({
   preload: false,
 });
 
-/** Maison Burin: Roman inscription capitals for the titles, a plain grotesque for the museum labels. */
+/** Tablouri: Roman inscription capitals for the titles, a plain grotesque for the museum labels. */
 const forum = localFont({
   src: "../../assets/fonts/forum-400.woff2",
   weight: "400",

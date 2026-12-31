@@ -14,7 +14,7 @@ export interface SizeGuideProduct {
   visual: ProductVisualKey;
   widthMm: number;
   heightMm: number;
-  /** Plates of a Maison Burin work. */
+  /** Plates of a Tablouri work. */
   arrangement?: { columns: number; rows: number };
 }
 

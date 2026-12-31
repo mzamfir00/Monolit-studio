@@ -369,7 +369,7 @@ export function CheckoutForm({
           <div className="flex flex-wrap gap-2">
             {BRANCHES.map((branch) => (
               <Link key={branch} href={ATELIERS[branch].href} className="btn btn-ghost">
-                {ATELIERS[branch].shortName}
+                {ATELIERS[branch].name}
               </Link>
             ))}
           </div>
@@ -746,7 +746,7 @@ export function CheckoutForm({
                             data-branch={item.branch}
                             className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-ink"
                           >
-                            {atelier.shortName}
+                            {atelier.name}
                           </span>
                           <p className="font-medium">{item.name}</p>
                         </div>

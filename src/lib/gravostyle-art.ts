@@ -1,4 +1,4 @@
-// Gravostyle export for Maison Burin. A work larger than the M20's table is engraved plate by plate, so each
+// Gravostyle export for Tablouri. A work larger than the M20's table is engraved plate by plate, so each
 // plate gets its own file: the canvas is the plate's engraving area in millimetres, the GRAVURA layer holds the
 // part of the drawing that falls on it as open single-stroke lines for the diamond, and GHID the plate's outline.
 // The drawing continues behind the gaps, so the plates line up once mounted.

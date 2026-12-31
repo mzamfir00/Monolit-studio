@@ -47,7 +47,7 @@ const PILLAR_ICONS: Record<Pillar["icon"], LucideIcon> = {
 
 interface HeadingProps {
   branch: Branch;
-  /** Position of the section on the page and how many there are; Aurum and Bespoke number their sections. */
+  /** Position of the section on the page and how many there are; Bijuterii and Business number their sections. */
   index: number;
   total: number;
   title: ReactNode;
@@ -319,7 +319,7 @@ export function OtherAteliers({ current, index, total }: { current: Branch; inde
                 </div>
               </Link>
             );
-            // On the Bespoke grid every atelier card sits in a ruled cell, like a sample in a specification binder.
+            // On the Business grid every atelier card sits in a ruled cell, like a sample in a specification binder.
             return current === "corporate" ? (
               <div key={branch} className="border-b border-r border-grid p-3">
                 {card}

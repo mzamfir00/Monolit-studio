@@ -1,4 +1,4 @@
-// The artworks of Maison Burin by name, and where the storefront loads their drawings from. Kept apart from the
+// The artworks of Tablouri by name, and where the storefront loads their drawings from. Kept apart from the
 // drawing engine (src/lib/artworks.ts) so client components never bundle it.
 
 export const ARTWORK_KEYS = ["creste", "nivel", "bradet", "marea", "eclipsa", "inele", "feriga", "interferenta"] as const;

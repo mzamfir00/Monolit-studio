@@ -16,7 +16,7 @@ interface HeroProps {
   products: CatalogProduct[];
 }
 
-/** MAISON PEDIGREE — warm magazine split, signature tag in an arch with a rotating lifetime seal. */
+/** ANIMALE — warm magazine split, signature tag in an arch with a rotating lifetime seal. */
 function PetHero({ branch, product }: HeroProps) {
   const atelier = ATELIERS[branch];
   const pills = [
@@ -30,7 +30,7 @@ function PetHero({ branch, product }: HeroProps) {
         <div className="grid animate-rise content-start gap-7">
           <p className="inline-flex w-fit items-center gap-2 rounded-full border-2 border-dashed border-accent/25 bg-panel px-4 py-2 text-sm font-semibold text-accent">
             <PawPrint className="size-4 text-metal" aria-hidden="true" />
-            Atelier Pedigree, București
+            {atelier.eyebrow}
           </p>
           <h1 className="display text-hero">
             <AccentTitle text={atelier.heroTitle} accent={atelier.heroAccent} className="italic text-metal-text" />
@@ -85,7 +85,7 @@ function PetHero({ branch, product }: HeroProps) {
   );
 }
 
-/** MAISON AURUM — museum-quiet centred title over an asymmetric, razor-edged diptych. */
+/** BIJUTERII — museum-quiet centred title over an asymmetric, razor-edged diptych. */
 function JewelryHero({ branch, product, products }: HeroProps) {
   const atelier = ATELIERS[branch];
   const companion = products.find((other) => other.slug !== product.slug);
@@ -147,7 +147,7 @@ function JewelryHero({ branch, product, products }: HeroProps) {
   );
 }
 
-/** THE BRASS VAULT — CNC heads-up display: telemetry strip, heavy headline, blueprint frame with rulers. */
+/** EDC & BAR — CNC heads-up display: telemetry strip, heavy headline, blueprint frame with rulers. */
 function VaultHero({ branch, product }: HeroProps) {
   const atelier = ATELIERS[branch];
   const telemetry: Array<[string, string]> = [
@@ -237,7 +237,7 @@ function VaultHero({ branch, product }: HeroProps) {
   );
 }
 
-/** MAISON BESPOKE — a hospitality specification sheet: exposed 1px grid, headline cell, live volume tiers. */
+/** BUSINESS — a hospitality specification sheet: exposed 1px grid, headline cell, live volume tiers. */
 function CorporateHero({ branch, product }: HeroProps) {
   const atelier = ATELIERS[branch];
   const tiers = product.volumeTiers;
@@ -334,7 +334,7 @@ function CorporateHero({ branch, product }: HeroProps) {
   );
 }
 
-/** MAISON BURIN — a gallery wall: the title on the left, five real works hung at one scale on the right. */
+/** TABLOURI — a gallery wall: the title on the left, five real works hung at one scale on the right. */
 function ArtHero({ branch, product, products }: HeroProps) {
   const atelier = ATELIERS[branch];
   return (

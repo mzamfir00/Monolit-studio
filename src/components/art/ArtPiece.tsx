@@ -2,7 +2,7 @@ import { CUSTOM_ARTWORK, SAMPLE_ARTWORK, artworkUrl, type ArtworkKey } from "@/l
 import { BLANK_GEOMETRY as G, artFieldMm, artOuterMm } from "@/lib/blank-geometry";
 import type { CatalogProduct } from "@/lib/types";
 
-// A Maison Burin work as an object: square metal plates on a dark oak board, one drawing across all of them.
+// A Tablouri work as an object: square metal plates on a dark oak board, one drawing across all of them.
 // Everything is in millimetres (viewBox = outer size), so pieces drawn at the same scale compare truthfully.
 // No hooks: the share images (og-image.tsx) call these as plain functions.
 

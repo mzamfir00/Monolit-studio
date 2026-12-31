@@ -9,7 +9,7 @@ const ron = (lei: number) => Math.round(lei * 100);
 
 /** The first twelve pieces, three per original atelier. */
 export const coreProducts: CatalogProduct[] = [
-  // ───────────────────────────── Maison Pedigree (pet) ─────────────────────────────
+  // ───────────────────────────── Animale (pet) ─────────────────────────────
   {
     slug: "medalion-hexagonal-alama-masiva",
     branch: "pet",
@@ -164,7 +164,7 @@ export const coreProducts: CatalogProduct[] = [
     volumeTiers: [],
   },
 
-  // ───────────────────────────── Maison Aurum (jewelry) ─────────────────────────────
+  // ───────────────────────────── Bijuterii (jewelry) ─────────────────────────────
   {
     slug: "pandantiv-banut-argint-925",
     branch: "jewelry",
@@ -330,7 +330,7 @@ export const coreProducts: CatalogProduct[] = [
     volumeTiers: [],
   },
 
-  // ───────────────────────────── The Brass Vault (vault) ─────────────────────────────
+  // ───────────────────────────── EDC & Bar (vault) ─────────────────────────────
   {
     slug: "bricheta-alama-masiva",
     branch: "vault",
@@ -497,7 +497,7 @@ export const coreProducts: CatalogProduct[] = [
     volumeTiers: [],
   },
 
-  // ───────────────────────────── Maison Bespoke (corporate) ─────────────────────────────
+  // ───────────────────────────── Business (corporate) ─────────────────────────────
   {
     slug: "breloc-greu-cabana-montana",
     branch: "corporate",

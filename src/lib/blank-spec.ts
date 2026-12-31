@@ -16,7 +16,7 @@ export interface BlankSpec {
   engraveDepthMm: number;
   engravingMethod: EngravingMethod;
   toolRecommendation: string;
-  /** Maison Burin only; missing on every other piece and on older orders. */
+  /** Tablouri only; missing on every other piece and on older orders. */
   artwork?: CatalogProduct["artwork"];
   panelColumns?: number;
   panelRows?: number;

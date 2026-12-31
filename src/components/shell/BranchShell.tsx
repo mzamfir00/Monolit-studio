@@ -9,7 +9,7 @@ import { CookieNotice } from "@/components/legal/CookieNotice";
 import { company } from "@/lib/server/company";
 import { AtelierSwitcher } from "./AtelierSwitcher";
 import { MobileMenu } from "./MobileMenu";
-import { BranchMark } from "./BranchMark";
+import { LogoSymbol, LogoWordmark } from "./Logo";
 
 function navFor(atelier: Atelier): Array<[href: string, label: string]> {
   if (atelier === "umbrella") {
@@ -31,14 +31,19 @@ function navFor(atelier: Atelier): Array<[href: string, label: string]> {
   ];
 }
 
+/** The shop's logo with the section's label under it, set in that atelier's own typeface. */
 function Brand({ atelier, className }: { atelier: Atelier; className?: string }) {
   const config = ATELIERS[atelier];
   return (
     <Link href={config.href} className={cn("flex min-w-0 items-center gap-3", className)}>
-      <BranchMark atelier={atelier} className="size-8 shrink-0 text-metal" />
-      <span className="grid gap-1">
-        <span className="wordmark text-[clamp(0.8rem,4.3vw,1.125rem)] sm:text-xl">{config.name}</span>
-        <span className="eyebrow text-muted">{config.category}</span>
+      <LogoSymbol className="h-9 text-metal" />
+      <span className="grid gap-2">
+        <LogoWordmark className="h-3.5 sm:h-4" />
+        {atelier === "umbrella" ? (
+          <span className="eyebrow whitespace-nowrap leading-none text-muted">{config.category}</span>
+        ) : (
+          <span className="wordmark text-[15px] sm:text-[16px]">{config.name}</span>
+        )}
       </span>
     </Link>
   );
@@ -48,7 +53,7 @@ function Brand({ atelier, className }: { atelier: Atelier; className?: string })
 function Masthead({ atelier }: { atelier: Atelier }) {
   const config = ATELIERS[atelier];
   const links = navFor(atelier);
-  const label = `Navigare ${config.name}`;
+  const label = `Navigare ${atelier === "umbrella" ? "principală" : config.name}`;
   // Phones get the same links, plus the gift pages, behind one button.
   const menu = (
     <MobileMenu
@@ -59,14 +64,15 @@ function Masthead({ atelier }: { atelier: Atelier }) {
 
   switch (atelier) {
     case "jewelry":
-      // Centred couture masthead: mark, spaced wordmark, then a whisper of navigation.
+      // Centred couture masthead: logo, spaced section label, then a whisper of navigation.
       return (
         <header className="border-b-[0.5px] border-line">
           <div className="relative mx-auto grid max-w-7xl justify-items-center gap-5 px-4 py-6 sm:px-6 md:py-7">
-            <Link href={config.href} className="grid justify-items-center gap-2.5">
-              <BranchMark atelier={atelier} className="size-7 text-metal" />
-              <span className="wordmark text-[clamp(0.9rem,5vw,1.25rem)] sm:text-2xl">{config.name}</span>
-              <span className="text-xs uppercase tracking-[0.14em] text-muted">{config.category}</span>
+            <Link href={config.href} className="grid justify-items-center gap-3">
+              <LogoSymbol className="h-8 text-metal" />
+              <LogoWordmark className="h-4 sm:h-[18px]" />
+              {/* The indent balances the tracking after the last letter, so the label stays centred. */}
+              <span className="wordmark indent-[0.34em] text-sm">{config.name}</span>
             </Link>
             <nav aria-label={label} className="hidden items-center gap-10 text-xs uppercase tracking-[0.14em] md:flex">
               {links.map(([href, text]) => (
@@ -105,15 +111,15 @@ function Masthead({ atelier }: { atelier: Atelier }) {
         </header>
       );
     case "art":
-      // Gallery entrance: the name large on the wall, visitor links beside it, the brass rail below.
+      // Gallery entrance: the section label large on the wall, visitor links beside it, the brass rail below.
       return (
         <header>
           <div className="mx-auto flex max-w-7xl items-end justify-between gap-6 px-4 pb-6 pt-7 sm:px-6">
-            <Link href={config.href} className="flex min-w-0 items-end gap-4">
-              <BranchMark atelier={atelier} className="size-10 shrink-0 text-metal" />
-              <span className="grid gap-1.5">
-                <span className="wordmark text-2xl leading-none sm:text-[2rem]">{config.name}</span>
-                <span className="text-sm leading-none text-muted">{config.category}</span>
+            <Link href={config.href} className="flex min-w-0 items-center gap-4">
+              <LogoSymbol className="h-12 text-metal" />
+              <span className="grid gap-2">
+                <LogoWordmark className="h-3.5" />
+                <span className="wordmark text-2xl leading-none sm:text-[1.75rem]">{config.name}</span>
               </span>
             </Link>
             <nav aria-label={label} className="hidden items-center gap-7 text-[15px] md:flex">
@@ -202,8 +208,8 @@ function SiteFooter({ atelier }: { atelier: Atelier }) {
     <footer className={cn("mt-24", FOOTER_RULE[atelier])}>
       <div className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
         <div className="grid content-start gap-4">
-          <BranchMark atelier={atelier} className="size-10 text-metal" />
-          <p className="wordmark text-lg">{config.name}</p>
+          <LogoSymbol className="h-11 justify-self-start text-metal" />
+          <LogoWordmark className="h-4" />
           <p className="max-w-xs text-sm text-muted">{config.tagline}</p>
         </div>
         <div className="grid content-start gap-3 text-sm">

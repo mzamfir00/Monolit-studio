@@ -54,7 +54,7 @@ export const MACHINES: Record<Machine, MachineInfo> = {
 
 /**
  * Largest area an M20 engraves without moving the piece, per side. Anything bigger has to be split into plates
- * (Maison Burin) or repositioned by hand; the product editor warns above it.
+ * (Tablouri) or repositioned by hand; the product editor warns above it.
  */
 /** Largest arrangement of plates the shop offers in one direction. */
 export const MAX_PANELS_PER_SIDE = 6;

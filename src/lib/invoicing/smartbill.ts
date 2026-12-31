@@ -4,7 +4,7 @@ import { invoiceLines, invoicePath, type InvoiceProvider, type OrderWithItems } 
 // SmartBill Cloud REST API (https://api.smartbill.ro). SmartBill numbers the invoice in the configured series and,
 // when e-Factura is enabled in the SmartBill account, reports it to ANAF's SPV.
 //   SMARTBILL_USERNAME   account e-mail          SMARTBILL_TOKEN   API token (Contul meu → Integrări)
-//   SMARTBILL_CIF        the seller's CIF        SMARTBILL_SERIES  invoice series, e.g. "MG"
+//   SMARTBILL_CIF        the seller's CIF        SMARTBILL_SERIES  invoice series, e.g. "BR"
 //   SMARTBILL_TAX_NAME   VAT quota name (default "Normala")   SMARTBILL_TAX_PERCENT (default 21)
 
 const API = () => (process.env.SMARTBILL_API_URL || "https://ws.smartbill.ro/SBORO/api").replace(/\/$/, "");

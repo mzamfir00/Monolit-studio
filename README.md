@@ -1,15 +1,17 @@
-# Maison Gravure
+# Burin
 
 Multi-branch luxury engraving storefront (Romanian, RON, card-only payments) and the owner's workshop portal for three Gravograph M20 machines. The full product specification lives in [CLAUDE.md](./CLAUDE.md).
 
-| Atelier              | Route        | Identity                                                                         |
-| -------------------- | ------------ | -------------------------------------------------------------------------------- |
-| Maison Gravure (hub) | `/`          | Cormorant Garamond + Plus Jakarta Sans · ivory, imperial green, brushed brass    |
-| Maison Pedigree      | `/pet`       | Fraunces + Plus Jakarta Sans · warm sand, forest green, terracotta               |
-| Maison Aurum         | `/jewelry`   | Bodoni Moda + Inter · pure ivory, champagne gold                                 |
-| The Brass Vault      | `/vault`     | Space Grotesk + JetBrains Mono · charcoal obsidian, aged copper                  |
-| Maison Bespoke       | `/corporate` | Archivo Expanded + IBM Plex Mono · travertine, architectural navy, satin brass   |
-| Maison Burin         | `/art`       | Forum + Hanken Grotesk · midnight gallery blue, lamplit brass, cream wall labels |
+| Section     | Route        | Identity                                                                         |
+| ----------- | ------------ | -------------------------------------------------------------------------------- |
+| Burin (hub) | `/`          | Cormorant Garamond + Plus Jakarta Sans · ivory, imperial green, brushed brass    |
+| Animale     | `/pet`       | Fraunces + Plus Jakarta Sans · warm sand, forest green, terracotta               |
+| Bijuterii   | `/jewelry`   | Bodoni Moda + Inter · pure ivory, champagne gold                                 |
+| EDC & Bar   | `/vault`     | Space Grotesk + JetBrains Mono · charcoal obsidian, aged copper                  |
+| Business    | `/corporate` | Archivo Expanded + IBM Plex Mono · travertine, architectural navy, satin brass   |
+| Tablouri    | `/art`       | Forum + Hanken Grotesk · midnight gallery blue, lamplit brass, cream wall labels |
+
+The logo is in `assets/logo` as SVG outlines (symbol, wordmark, and the two together), ready for print, packaging and engraving.
 
 ## Stack
 
@@ -107,7 +109,7 @@ ADMIN_EMAIL="atelier@exemplu.ro"
 Then sign in at `/admin/login`.
 
 - **Panou** — revenue per atelier, the load on each M20 by workshop stage, urgent orders and blanks running low.
-- **Producție M20** — the queue as a board, one column per stage, filterable by machine and stage. Each piece shows its text in the chosen font, can be moved to another M20, and has **Descarcă SVG (mm) · Față / Verso**: a Gravostyle-ready file whose `width`/`height` are the blank's engraving area in millimetres, with a cyan guide outline of the blank, the vector symbol and the centred text. Pictures from Maison Burin have one file per plate, numbered as they sit on the board, plus the title plate. **Fișă tehnică de atelier** opens the printable job sheet.
+- **Producție M20** — the queue as a board, one column per stage, filterable by machine and stage. Each piece shows its text in the chosen font, can be moved to another M20, and has **Descarcă SVG (mm) · Față / Verso**: a Gravostyle-ready file whose `width`/`height` are the blank's engraving area in millimetres, with a cyan guide outline of the blank, the vector symbol and the centred text. Pictures from Tablouri have one file per plate, numbered as they sit on the board, plus the title plate. **Fișă tehnică de atelier** opens the printable job sheet.
 - **Comenzi** — search, PF/PJ billing and shipping details (easybox included), accessories, the status history, the AWB tools, the invoice (download or retry) and the four customer e-mails with their send times, a preview and a manual send.
 - **Clienți** — registered customer accounts with their number of paid orders, lifetime spend and sign-up date.
 - **Produse** — add, edit, duplicate, hide or delete products: prices, stock (also editable inline in the list), finishes, volume tiers and the M20 parameters (blank SKU, material, engraving area and depth, machine, diamond or rotary, tool). Changes appear in the shop immediately. Products that were already ordered can only be hidden.

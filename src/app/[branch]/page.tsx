@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ branch: s
   if (!isBranch(branch)) return {};
   const atelier = ATELIERS[branch];
   return pageMetadata({
-    title: `${atelier.seoTitle} · ${atelier.name}`,
+    title: `${atelier.seoTitle} · ${BRAND_NAME}`,
     absoluteTitle: true,
     description: atelier.seoDescription,
     path: atelier.href,
@@ -40,10 +40,10 @@ export default async function BranchStorefront({ params }: { params: Promise<{ b
   const collection = products.filter((product) => product.artwork !== CUSTOM_ARTWORK);
   const tiered = products.filter((product) => product.volumeTiers.length > 0);
 
-  // Series pricing is Bespoke's subject and gets its own section; elsewhere it folds away under the collection.
+  // Series pricing is Business's subject and gets its own section; elsewhere it folds away under the collection.
   const series = tiered.map(({ slug, name, priceBani, volumeTiers }) => ({ slug, name, priceBani, volumeTiers }));
   const seriesSection = branch === "corporate" && series.length > 0;
-  // Numbered sections (01 / 04): collection, volume calculator on Bespoke, craft, siblings.
+  // Numbered sections (01 / 04): collection, volume calculator on Business, craft, siblings.
   const total = seriesSection ? 4 : 3;
 
   return (

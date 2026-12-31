@@ -1,28 +1,10 @@
-import type { Atelier } from "@/lib/types";
+import type { Branch } from "@/lib/types";
 
-/** Small geometric emblem for each atelier, drawn in currentColor. */
-export function BranchMark({ atelier, className }: { atelier: Atelier; className?: string }) {
+/** Small emblem telling the ateliers apart in lists and cards, in currentColor. The shop's own logo is in Logo.tsx. */
+export function BranchMark({ atelier, className }: { atelier: Branch; className?: string }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.2 } as const;
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
-      {atelier === "umbrella" && (
-        <>
-          <circle cx="16" cy="16" r="14.5" {...common} />
-          <circle cx="16" cy="16" r="11" {...common} strokeDasharray="1 2" />
-          {Array.from({ length: 6 }, (_, i) => (
-            <ellipse
-              key={i}
-              cx="16"
-              cy="16"
-              rx="7.5"
-              ry="3"
-              {...common}
-              strokeWidth={0.8}
-              transform={`rotate(${i * 30} 16 16)`}
-            />
-          ))}
-        </>
-      )}
       {atelier === "pet" && (
         <>
           <polygon points="16,2.5 27.7,9.25 27.7,22.75 16,29.5 4.3,22.75 4.3,9.25" {...common} strokeLinejoin="round" />
@@ -57,16 +39,11 @@ export function BranchMark({ atelier, className }: { atelier: Atelier; className
       )}
       {atelier === "art" && (
         <>
-          {/* A burin cutting its line. */}
-          <path d="M27.5 4.5 13.2 18.8l-2.6 5.2 5.2-2.6L30 7" {...common} strokeLinejoin="round" />
-          <path d="M13.2 18.8l2.6 2.6" {...common} />
-          <path d="M2 28.5c3.4-3.6 5.4-4.3 8.6-4.5" {...common} strokeLinecap="round" />
-          <path
-            d="M2 23.5c2-2.2 3.6-3.1 5.6-3.4M2 18.5c1.6-1.8 2.9-2.6 4.4-2.9"
-            {...common}
-            strokeWidth={0.8}
-            strokeLinecap="round"
-          />
+          {/* A framed landscape on its wire. */}
+          <path d="M8.5 10 16 3l7.5 7" {...common} strokeWidth={0.8} strokeLinejoin="round" />
+          <rect x="3" y="10" width="26" height="19" {...common} />
+          <path d="M6 25l6.5-8 4 4.5 3-3L26 25" {...common} strokeLinejoin="round" />
+          <circle cx="22" cy="15" r="1.5" fill="currentColor" />
         </>
       )}
     </svg>

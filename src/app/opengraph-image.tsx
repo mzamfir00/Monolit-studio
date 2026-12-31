@@ -12,7 +12,6 @@ export default async function Image() {
   const [signature] = await getFeaturedProducts().catch(() => []);
   return renderOgImage({
     atelier: "umbrella",
-    kicker: BRAND_NAME,
     title: "Gravură mecanică, pentru o viață întreagă.",
     detail: ATELIERS.umbrella.seoDescription,
     product: signature,

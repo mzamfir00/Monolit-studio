@@ -25,7 +25,7 @@ const signatureOf = (products: CatalogProduct[], branch: Branch) =>
   products.find((product) => product.branch === branch && product.slug === ATELIERS[branch].heroProductSlug) ??
   products.find((product) => product.branch === branch);
 
-/** Nouns of the pieces a visitor can try a name on; works of art carry only a small title plate, so Burin is absent. */
+/** Nouns of the pieces a visitor can try a name on; works of art carry only a small title plate, so Tablouri is absent. */
 const TRY_ON: Partial<Record<Branch, { label: string; cta: string }>> = {
   pet: { label: "Medalion", cta: "Continuă cu medalionul" },
   jewelry: { label: "Pandantiv", cta: "Continuă cu pandantivul" },

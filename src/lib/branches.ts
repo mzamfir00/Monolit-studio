@@ -26,9 +26,9 @@ export interface Pillar {
 export interface AtelierConfig {
   key: Atelier;
   href: string;
+  /** Plain section label; the hub carries the shop's own name. */
   name: string;
-  /** Label in the Atelier Switcher. */
-  shortName: string;
+  /** What the section sells, beside its name. */
   category: string;
   tagline: string;
   eyebrow: string;
@@ -44,7 +44,7 @@ export interface AtelierConfig {
   pillars: Pillar[];
   collectionTitle: string;
   collectionLead: string;
-  /** Search result title (before the "· Atelier" suffix) and meta description, with the terms people search for. */
+  /** Search result title (before the "· Burin" suffix) and meta description, with the terms people search for. */
   seoTitle: string;
   seoDescription: string;
 }
@@ -54,8 +54,7 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
     key: "umbrella",
     href: "/",
     name: BRAND_NAME,
-    shortName: BRAND_NAME,
-    category: "Atelierul-mamă",
+    category: "Gravură mecanică",
     tagline: "Gravură mecanică pentru o viață întreagă.",
     eyebrow: "Atelier de gravură mecanică · România",
     heroTitle: "Gravură mecanică, pentru o viață întreagă.",
@@ -71,9 +70,8 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
   pet: {
     key: "pet",
     href: "/pet",
-    name: "Maison Pedigree",
-    shortName: "Pedigree",
-    category: "Animale de companie",
+    name: "Animale",
+    category: "Medalioane, zgărzi și boluri",
     tagline: "Identitate în alamă masivă pentru cei care nu pot spune cine sunt.",
     eyebrow: "Atelier pentru animale de companie",
     heroTitle: "Numele lor, gravat în alamă masivă.",
@@ -102,7 +100,7 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
         body: "Pe spate: telefonul tău și „Cip: Da” — tot ce are nevoie cine îl găsește.",
       },
     ],
-    collectionTitle: "Colecția Pedigree",
+    collectionTitle: "Colecția pentru animale",
     collectionLead: "Piese de identificare și de casă, gândite pentru câini care trăiesc afară, la apă și în noroi.",
     seoTitle: "Medalioane gravate pentru câini",
     seoDescription:
@@ -111,9 +109,8 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
   jewelry: {
     key: "jewelry",
     href: "/jewelry",
-    name: "Maison Aurum",
-    shortName: "Aurum",
-    category: "Bijuterii & ceremonii",
+    name: "Bijuterii",
+    category: "Pandantive, brățări și butoni",
     tagline: "Argint 925 și lumina unei linii trase cu diamantul.",
     eyebrow: "Bijuterii fine & obiecte de ceremonie",
     heroTitle: "Lumina unei linii trase cu diamantul.",
@@ -142,7 +139,7 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
         body: "La cerere: cutie rigidă de atelier cu inserție de catifea și certificat de gravură mecanică.",
       },
     ],
-    collectionTitle: "Colecția Aurum",
+    collectionTitle: "Colecția de bijuterii",
     collectionLead: "Bijuterii și obiecte de ceremonie, gravate cu diamantul pe suprafețe de câțiva milimetri.",
     seoTitle: "Bijuterii gravate din argint 925",
     seoDescription:
@@ -151,9 +148,8 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
   vault: {
     key: "vault",
     href: "/vault",
-    name: "The Brass Vault",
-    shortName: "Brass Vault",
-    category: "EDC · Barware · Executive",
+    name: "EDC & Bar",
+    category: "Brichete, port-carduri și ploști",
     tagline: "Obiecte grele de purtat zilnic. Gravuri care se simt.",
     eyebrow: "EDC · Barware · Executive",
     heroTitle: "Obiecte grele. Gravuri care se simt.",
@@ -182,7 +178,7 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
         body: "Alama brută se închide la culoare în buzunar. Gravura rămâne, doar devine a ta.",
       },
     ],
-    collectionTitle: "Inventarul Vault",
+    collectionTitle: "Inventarul de buzunar și bar",
     collectionLead: "Unelte de buzunar și de bar, cântărite în grame și gravate în sutimi de milimetru.",
     seoTitle: "Brichete și cadouri gravate pentru bărbați",
     seoDescription:
@@ -191,9 +187,8 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
   corporate: {
     key: "corporate",
     href: "/corporate",
-    name: "Maison Bespoke",
-    shortName: "Bespoke",
-    category: "B2B · HoReCa · Cabane",
+    name: "Business",
+    category: "Hoteluri, cabane și companii",
     tagline: "Identitate gravată, la scară, pentru hoteluri, cabane și companii.",
     eyebrow: "B2B · HoReCa · Cabane montane",
     heroTitle: "Identitate gravată, la scară.",
@@ -221,7 +216,7 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
         body: "Un M20 e rezervat seriilor: același fișier, aceeași sculă, piese identice.",
       },
     ],
-    collectionTitle: "Catalog Bespoke",
+    collectionTitle: "Catalogul pentru companii",
     collectionLead: "Piese pentru recepții, cabane și ceremonii de companie — cu tarife pe tranșe de volum.",
     seoTitle: "Brelocuri de hotel și plachete gravate",
     seoDescription:
@@ -230,9 +225,8 @@ export const ATELIERS: Record<Atelier, AtelierConfig> = {
   art: {
     key: "art",
     href: "/art",
-    name: "Maison Burin",
-    shortName: "Burin",
-    category: "Tablouri din metal",
+    name: "Tablouri",
+    category: "Alamă, cupru și bronz",
     tagline: "Tablouri desenate numai din linii, în alamă, cupru și bronz.",
     eyebrow: "Galeria de gravură în metal",
     heroTitle: "Tablouri trase linie cu linie în alamă.",

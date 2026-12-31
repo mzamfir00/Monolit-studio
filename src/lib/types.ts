@@ -103,7 +103,7 @@ export interface CatalogProduct {
   backEngravingAvailable: boolean;
   backEngravingPriceBani: number;
   symbolSets: SymbolSet[];
-  /** Maison Burin: the work engraved across the plates, CUSTOM_ARTWORK for the customer's picture, null otherwise. */
+  /** Tablouri: the work engraved across the plates, CUSTOM_ARTWORK for the customer's picture, null otherwise. */
   artwork: ArtworkKey | typeof CUSTOM_ARTWORK | null;
   panelColumns: number;
   panelRows: number;

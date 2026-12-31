@@ -105,7 +105,7 @@
   --grain: url("./grain.svg"); /* vector specks, drawn once per tile: a live feTurbulence filter costs phones ~1 s */
 }
 
-/* 1 · MAISON GRAVURE — heritage European engraving studio */
+/* 1 · THE SHOP — heritage European engraving studio */
 [data-branch="umbrella"] {
   --b-wordmark-case: uppercase;
   --b-wordmark-tracking: 0.3em;
@@ -141,7 +141,7 @@
   --b-texture: var(--grain);
 }
 
-/* 2 · MAISON PEDIGREE — warm heritage, tactile country-club nostalgia */
+/* 2 · ANIMALE — warm heritage, tactile country-club nostalgia */
 [data-branch="pet"] {
   --b-wordmark-case: none;
   --b-wordmark-tracking: -0.01em;
@@ -183,7 +183,7 @@
   --b-shell-texture-size: auto, auto, 180px 180px;
 }
 
-/* 3 · MAISON AURUM — haute joaillerie editorial: alabaster, hairlines, zero radius */
+/* 3 · BIJUTERII — haute joaillerie editorial: alabaster, hairlines, zero radius */
 [data-branch="jewelry"] {
   --b-wordmark-case: uppercase;
   --b-wordmark-tracking: 0.34em;
@@ -226,7 +226,7 @@
   --b-btn-tracking: 0.2em;
 }
 
-/* 4 · THE BRASS VAULT — dark tactical industrial, CNC spec sheet */
+/* 4 · EDC & BAR — dark tactical industrial, CNC spec sheet */
 [data-branch="vault"] {
   --b-wordmark-case: uppercase;
   --b-wordmark-tracking: -0.02em;
@@ -276,7 +276,7 @@
   --b-shell-texture-size: 4rem 4rem;
 }
 
-/* 5 · MAISON BESPOKE — Swiss architectural grid, monolithic brutalism */
+/* 5 · BUSINESS — Swiss architectural grid, monolithic brutalism */
 [data-branch="corporate"] {
   --b-wordmark-case: uppercase;
   --b-wordmark-tracking: 0.06em;
@@ -323,7 +323,7 @@
   --b-shell-texture-size: 180px 180px;
 }
 
-/* 6 · MAISON BURIN — the gallery: a Prussian-blue wall that makes warm metal glow, cream museum labels */
+/* 6 · TABLOURI — the gallery: a Prussian-blue wall that makes warm metal glow, cream museum labels */
 [data-branch="art"] {
   --b-wordmark-case: none;
   --b-wordmark-tracking: 0.02em;

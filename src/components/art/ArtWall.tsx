@@ -8,7 +8,7 @@ import type { CatalogProduct } from "@/lib/types";
 import { MATERIAL_LABELS } from "@/lib/workshop";
 import { ArtPiece } from "./ArtPiece";
 
-// Maison Burin's wall: works hung on wires from the brass rail, with cream museum labels beside them.
+// Tablouri's wall: works hung on wires from the brass rail, with cream museum labels beside them.
 
 const hrefOf = (product: CatalogProduct) => `/art/produs/${product.slug}`;
 

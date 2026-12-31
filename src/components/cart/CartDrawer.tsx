@@ -19,7 +19,7 @@ function CartLine({ item, onNavigate }: { item: CartItem; onNavigate: () => void
       <div className="flex items-start justify-between gap-4">
         <div className="grid gap-1.5">
           <span data-branch={item.branch} className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-ink">
-            {atelier.shortName}
+            {atelier.name}
           </span>
           <Link href={`${atelier.href}/produs/${item.slug}`} onClick={onNavigate} className="font-medium hover:underline">
             {item.name}
@@ -161,10 +161,10 @@ function CartDialog() {
                     href={ATELIERS[branch].href}
                     onClick={close}
                     data-branch={branch}
-                    className="flex items-center justify-between rounded-branch border border-line bg-bg px-4 py-3 text-ink transition-colors hover:bg-surface"
+                    className="grid gap-1 rounded-branch border border-line bg-bg px-4 py-3 text-ink transition-colors hover:bg-surface"
                   >
-                    <span className="wordmark text-sm">{ATELIERS[branch].name}</span>
-                    <span className="eyebrow text-muted">{ATELIERS[branch].category}</span>
+                    <span className="wordmark text-base">{ATELIERS[branch].name}</span>
+                    <span className="text-sm text-muted">{ATELIERS[branch].category}</span>
                   </Link>
                 </li>
               ))}

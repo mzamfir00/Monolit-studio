@@ -110,7 +110,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                           data-branch={branch}
                           className="eyebrow rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] text-ink"
                         >
-                          {ATELIERS[branch].shortName}
+                          {ATELIERS[branch].name}
                         </span>
                       ))}
                     </span>

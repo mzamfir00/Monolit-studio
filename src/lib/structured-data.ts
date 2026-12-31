@@ -6,7 +6,7 @@ import { formatRon } from "./format";
 import { BRAND_NAME } from "./brand";
 import { absoluteUrl, clampDescription } from "./site";
 import { occasionHref, type Occasion } from "./occasions";
-import { BRANCHES, type Branch, type CatalogProduct } from "./types";
+import { type Branch, type CatalogProduct } from "./types";
 import { ENGRAVING_METHODS, MATERIAL_LABELS } from "./workshop";
 
 type Json = Record<string, unknown>;
@@ -54,20 +54,13 @@ export function organizationLd(seller: SellerIdentity): Json {
     "@type": local ? ["Organization", "LocalBusiness"] : "Organization",
     "@id": absoluteUrl("/#organizatie"),
     name: seller.brand,
-    alternateName: BRAND_NAME,
+    ...(seller.brand !== BRAND_NAME && { alternateName: BRAND_NAME }),
     url: absoluteUrl("/"),
     logo: absoluteUrl("/icon.svg"),
     image: absoluteUrl("/opengraph-image"),
     description: ATELIERS.umbrella.seoDescription,
     areaServed: { "@type": "Country", name: "România" },
-    brand: [
-      { "@type": "Brand", name: seller.brand },
-      ...BRANCHES.map((branch) => ({
-        "@type": "Brand",
-        name: ATELIERS[branch].name,
-        url: absoluteUrl(ATELIERS[branch].href),
-      })),
-    ],
+    brand: { "@type": "Brand", name: seller.brand },
     ...(seller.complete && {
       legalName: seller.legalName,
       vatID: seller.cui,
@@ -132,7 +125,7 @@ export function collectionLd(branch: Branch, products: CatalogProduct[]): Json {
   return {
     "@context": CONTEXT,
     "@type": "CollectionPage",
-    name: `${atelier.seoTitle} · ${atelier.name}`,
+    name: `${atelier.seoTitle} · ${BRAND_NAME}`,
     description: atelier.seoDescription,
     url: absoluteUrl(atelier.href),
     inLanguage: "ro-RO",

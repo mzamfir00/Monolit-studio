@@ -17,7 +17,7 @@ const SIZES = new Set(
   }),
 );
 
-/** GET /arta/{work}-{w}x{h}-{tone}-v{n}.svg → a Maison Burin drawing, one user unit per millimetre. See artworkUrl(). */
+/** GET /arta/{work}-{w}x{h}-{tone}-v{n}.svg → a Tablouri drawing, one user unit per millimetre. See artworkUrl(). */
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
   const match = FILE.exec((await params).file);
   if (!match || !KEYS.includes(match[1]) || !SIZES.has(`${match[2]}x${match[3]}`)) {

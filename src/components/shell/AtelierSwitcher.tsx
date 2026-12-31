@@ -19,8 +19,8 @@ interface BarStyle {
 
 /**
  * The bar morphs with the atelier it sits in: imperial hairline on the hub, an inverted forest-green band
- * with cream pills on Pedigree, whisper-quiet serif on Aurum, a carbon HUD on the Vault, ruled cells on Bespoke,
- * a brass-lit gallery wall on Burin.
+ * with cream pills on Animale, whisper-quiet serif on Bijuterii, a carbon HUD on EDC & Bar, ruled cells on Business,
+ * a brass-lit gallery wall on Tablouri.
  */
 const BAR: Record<Atelier, BarStyle> = {
   umbrella: {
@@ -105,7 +105,7 @@ export function AtelierSwitcher({ current }: { current: Atelier }) {
                 key={key}
                 href={atelier.href}
                 aria-current={active ? "page" : undefined}
-                title={`${atelier.name} — ${atelier.category}`}
+                title={atelier.category}
                 className={cn(
                   "group relative flex shrink-0 items-center gap-2 transition-colors",
                   style.link,
@@ -118,7 +118,7 @@ export function AtelierSwitcher({ current }: { current: Atelier }) {
                   className={cn("size-2.5 ring-1 ring-[rgb(128_128_128/0.5)]", style.swatch)}
                   style={{ background: "linear-gradient(135deg, var(--b-bg) 0 50%, var(--b-accent) 50% 100%)" }}
                 />
-                {current === "vault" && active ? `[ ${atelier.shortName} ]` : atelier.shortName}
+                {current === "vault" && active ? `[ ${atelier.name} ]` : atelier.name}
                 {style.indicator && (
                   <span
                     aria-hidden="true"

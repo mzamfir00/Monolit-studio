@@ -116,7 +116,7 @@ export default function ReturnPolicyPage() {
           body: (
             <>
               <p>
-                Scrie-ne la <strong>{seller.email}</strong> sau sună la {seller.phone}, cu numărul comenzii (MG-…) și câteva
+                Scrie-ne la <strong>{seller.email}</strong> sau sună la {seller.phone}, cu numărul comenzii (BR-…) și câteva
                 fotografii ale piesei. Răspundem în cel mult 2 zile lucrătoare.
               </p>
               <CompanyBlock company={seller} />

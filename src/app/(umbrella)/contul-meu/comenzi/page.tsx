@@ -227,7 +227,7 @@ export default async function MyOrdersPage({ searchParams }: { searchParams: Pro
           <div className="flex flex-wrap gap-2">
             {BRANCHES.map((branch) => (
               <Link key={branch} href={ATELIERS[branch].href} className="btn btn-ghost min-h-10 px-4">
-                {ATELIERS[branch].shortName}
+                {ATELIERS[branch].name}
               </Link>
             ))}
           </div>

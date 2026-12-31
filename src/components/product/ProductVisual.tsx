@@ -20,7 +20,7 @@ interface Drawing {
   engrave: Box;
   /** Baseline of the zone's label, when a hole sits right above the zone. */
   labelY?: number;
-  /** Artwork across the plates (Maison Burin), painted over the metal and under the title. */
+  /** Artwork across the plates (Tablouri), painted over the metal and under the title. */
   art?: ReactNode;
 }
 

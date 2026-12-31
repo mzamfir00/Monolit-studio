@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { BranchMark } from "@/components/shell/BranchMark";
-import { BRAND_NAME } from "@/lib/brand";
+import { LogoSymbol, LogoWordmark } from "@/components/shell/Logo";
 import { isAdminConfigured } from "@/lib/server/owner-credentials";
 import { LoginForm } from "./LoginForm";
 
@@ -16,8 +15,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div data-branch="umbrella" className="branch-shell texture flex min-h-dvh items-center justify-center px-4 py-16">
       <main className="grid w-full max-w-sm gap-8 rounded-branch-lg border border-line bg-bg p-8 shadow-sm">
         <div className="grid justify-items-center gap-3 text-center">
-          <BranchMark atelier="umbrella" className="size-12 text-metal" />
-          <p className="wordmark text-lg">{BRAND_NAME}</p>
+          <LogoSymbol className="h-12 text-metal" />
+          <p>
+            <LogoWordmark className="h-4" />
+          </p>
           <h1 className="eyebrow text-muted">Atelierul · acces proprietar</h1>
         </div>
         {isAdminConfigured() ? (

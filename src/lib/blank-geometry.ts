@@ -21,7 +21,7 @@ export const BLANK_GEOMETRY = {
   /** Flat facet on the front of the cup. */
   cup: { engraveFromTopMm: 40 },
   wallPlate: { cornerRadiusMm: 2, screwInsetMm: 6, screwDiameterMm: 3.6 },
-  /** Maison Burin: square plates on a dark oak board, plus the engraved title plate. */
+  /** Tablouri: square plates on a dark oak board, plus the engraved title plate. */
   artPanel: { plateMm: 96, engraveMm: 94, gapMm: 4, boardMm: 18, cartelWidthMm: 60, cartelHeightMm: 20 },
   /** Engraved plate mounted on a larger object (the plate is the workshop blank). */
   plates: {

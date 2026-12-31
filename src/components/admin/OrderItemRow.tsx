@@ -86,7 +86,7 @@ export function OrderItemRow({ item, compact = false }: { item: AdminOrderItem; 
             data-branch={item.branch}
             className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-[10px] text-ink"
           >
-            {ATELIERS[item.branch].shortName}
+            {ATELIERS[item.branch].name}
           </span>
           <p className="text-sm font-medium leading-snug">
             {item.productName} <span className="text-muted">× {item.quantity}</span>

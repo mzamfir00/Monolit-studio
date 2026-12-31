@@ -1,4 +1,4 @@
-// Starter catalogue of Maison Burin. Prices, stock and lead times are proposals for the owner to confirm in
+// Starter catalogue of Tablouri. Prices, stock and lead times are proposals for the owner to confirm in
 // /admin/products. Plates are 96 × 96 mm, so each one fits the M20's 100 × 100 mm engraving area.
 
 import type { ArtworkKey, CUSTOM_ARTWORK } from "./artwork-url";

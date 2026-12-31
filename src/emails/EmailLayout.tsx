@@ -53,9 +53,10 @@ export function EmailLayout({ brand, preview, children }: { brand: EmailBrand; p
             <Link href={brand.siteUrl} style={{ textDecoration: "none" }}>
               <Text
                 style={{
-                  fontFamily: SERIF,
-                  fontSize: "22px",
-                  letterSpacing: "0.32em",
+                  fontFamily: SANS,
+                  fontSize: "24px",
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
                   textTransform: "uppercase",
                   color: COLORS.ink,
                   margin: 0,

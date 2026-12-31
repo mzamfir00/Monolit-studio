@@ -53,11 +53,12 @@ export class StaleCartError extends CheckoutError {
 
 // No 0/O/1/I, so numbers survive being read out over the phone.
 const ORDER_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const ORDER_NUMBER_PATTERN = /^MG-\d{4}-[A-HJ-NP-Z2-9]{6}$/;
+// Orders placed before the shop was renamed keep their MG- number.
+export const ORDER_NUMBER_PATTERN = /^(?:BR|MG)-\d{4}-[A-HJ-NP-Z2-9]{6}$/;
 
 function orderNumber() {
   const suffix = Array.from({ length: 6 }, () => ORDER_ALPHABET[randomInt(ORDER_ALPHABET.length)]).join("");
-  return `MG-${new Date().getFullYear()}-${suffix}`;
+  return `BR-${new Date().getFullYear()}-${suffix}`;
 }
 
 /** Re-prices and re-validates every line against the database; client prices are never trusted. */

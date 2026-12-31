@@ -1,4 +1,4 @@
-// Engraved artworks of Maison Burin: original line drawings generated as polylines in millimetres. Each one is a
+// Engraved artworks of Tablouri: original line drawings generated as polylines in millimetres. Each one is a
 // function of the image field, so the same work fits any arrangement of plates, and always comes out identical
 // (seeded noise, no randomness). A diamond tip draws single lines, so there are no fills and no line weights.
 //

@@ -13,7 +13,7 @@ const CHARACTERS = `${range(0x20, 0x7e)}${range(0xa0, 0xff)}ĂăȘșȚțŞşŢţ
 const FONTS = {
   "fraunces-400": "Fraunces:opsz,wght,SOFT,WONK@9..144,400,100,1",
   "fraunces-italic-400": "Fraunces:ital,opsz,wght,SOFT,WONK@1,9..144,400,100,1",
-  // Only the Pedigree wordmark (18–24 px), shown on every atelier's page.
+  // Only the Animale wordmark (18–24 px), shown on every atelier's page.
   "fraunces-wordmark-italic-500": "Fraunces:ital,opsz,wght,SOFT,WONK@1,18,500,100,1",
   "bodoni-moda-400": "Bodoni Moda:opsz,wght@6..96,400",
   "bodoni-moda-italic-400": "Bodoni Moda:ital,opsz,wght@1,6..96,400",

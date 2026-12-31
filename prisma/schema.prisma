@@ -1,4 +1,4 @@
-// Maison Gravure — multi-branch luxury engraving storefront + Gravograph M20 workshop ERP.
+// Burin — multi-branch luxury engraving storefront + Gravograph M20 workshop ERP.
 // See CLAUDE.md for the business rules behind these models.
 
 generator client {
@@ -117,7 +117,7 @@ model Product {
   backEngravingPriceBani Int             @default(0)
   /// Vector symbol libraries offered in the configurator ("pet", "jewelry", "edc").
   symbolSets             String[]
-  /// Maison Burin: work engraved across the plates (key in src/lib/artwork-url.ts), "comanda" for the customer's own
+  /// Tablouri: work engraved across the plates (key in src/lib/artwork-url.ts), "comanda" for the customer's own
   /// picture, null for every other product. The engraving area above is then the title plate ("cartel").
   artwork                String?
   /// Plates in the arrangement, each within the M20's 100 × 100 mm reach.
@@ -168,7 +168,7 @@ model VolumeTier {
 
 model Order {
   id          String      @id @default(cuid())
-  /// Human-facing order number, e.g. MG-2026-7KQ4XZ (random, so it reveals nothing about volume).
+  /// Human-facing order number, e.g. BR-2026-7KQ4XZ (random, so it reveals nothing about volume).
   number      String      @unique
   /// Secret for the customer's tracking link (/comanda/[number]?cheie=…).
   accessToken String      @unique

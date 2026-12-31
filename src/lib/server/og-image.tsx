@@ -9,7 +9,7 @@ import { ProductVisual } from "@/components/product/ProductVisual";
 import { SAMPLE_ARTWORK, isArtworkKey } from "@/lib/artwork-url";
 import { artworkLines, linesToPath } from "@/lib/artworks";
 import { artFieldMm, artOuterMm } from "@/lib/blank-geometry";
-import { BRAND_NAME } from "@/lib/brand";
+import { LOGO_SYMBOL, LOGO_WORDMARK, type Outline } from "@/lib/logo";
 import type { Atelier, CatalogProduct } from "@/lib/types";
 
 // Open Graph share images (1200 × 630), drawn with next/og (Satori). Satori cannot read CSS variables, so each
@@ -154,7 +154,7 @@ function Drawing({ product, size }: { product: CatalogProduct; size: number }) {
   );
 }
 
-/** A Maison Burin work without its title plate; the drawing is inlined because Satori cannot load /arta files. */
+/** A Tablouri work without its title plate; the drawing is inlined because Satori cannot load /arta files. */
 function Work({ product, width, height }: { product: CatalogProduct; width: number; height: number }) {
   const { panelColumns: columns, panelRows: rows, artwork } = product;
   const outer = artOuterMm(columns, rows);
@@ -173,8 +173,8 @@ function Work({ product, width, height }: { product: CatalogProduct; width: numb
 
 export interface OgContent {
   atelier: Atelier;
-  /** Small line above the title (atelier name, category). */
-  kicker: string;
+  /** Section label beside the logo; the hub shows the logo alone. */
+  kicker?: string;
   title: string;
   /** One line under the title (material and size, or the tagline). */
   detail: string;
@@ -185,6 +185,14 @@ export interface OgContent {
 
 const caps = (look: Look, text: string) => (look.uppercase ? text.toUpperCase() : text);
 
+function LogoGlyph({ outline, height, fill }: { outline: Outline; height: number; fill: string }) {
+  return (
+    <svg width={(height * outline.width) / outline.height} height={height} viewBox={`0 0 ${outline.width} ${outline.height}`}>
+      <path fill={fill} fillRule="evenodd" d={outline.path} />
+    </svg>
+  );
+}
+
 function Text({ look, kicker, title, detail, price, align = "left" }: OgContent & { look: Look; align?: "left" | "center" }) {
   const longTitle = title.length > 34;
   return (
@@ -192,13 +200,16 @@ function Text({ look, kicker, title, detail, price, align = "left" }: OgContent 
       <div
         style={{
           display: "flex",
+          alignItems: "center",
+          gap: 18,
           fontFamily: "Jakarta",
-          fontSize: 20,
-          letterSpacing: 5,
-          textTransform: "uppercase",
+          fontSize: 24,
           color: look.metal,
         }}
       >
+        <LogoGlyph outline={LOGO_SYMBOL} height={46} fill={look.metal} />
+        <LogoGlyph outline={LOGO_WORDMARK} height={24} fill={look.ink} />
+        {kicker && <div style={{ display: "flex", width: 1, height: 28, backgroundColor: look.muted }} />}
         {kicker}
       </div>
       <div
@@ -251,7 +262,7 @@ function Layout(content: OgContent) {
         <div style={{ ...base, padding: "56px 64px", alignItems: "center", gap: 40 }}>
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", flex: 1 }}>
             <Text {...content} look={look} />
-            <Mark look={look} text={`${BRAND_NAME.toLowerCase()} · gravură mecanică`} />
+            <Mark look={look} text="gravură mecanică în adâncime" />
           </div>
           {drawing && (
             <div
@@ -433,7 +444,7 @@ function Layout(content: OgContent) {
         </div>
       );
     default:
-      // Maison Gravure hub: ivory, brass ring around the piece.
+      // Hub: ivory, brass ring around the piece.
       return (
         <div style={{ ...base, padding: "56px 64px", alignItems: "center", gap: 48 }}>
           <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", height: "100%", flex: 1 }}>

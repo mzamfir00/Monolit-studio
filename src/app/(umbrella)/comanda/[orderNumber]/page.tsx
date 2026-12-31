@@ -159,7 +159,7 @@ export default async function OrderPage({
                         data-branch={item.branch}
                         className="eyebrow w-fit rounded-full border border-line bg-bg px-2 py-0.5 text-ink"
                       >
-                        {atelier.shortName}
+                        {atelier.name}
                       </span>
                       <p className="font-medium">{item.productName}</p>
                       {item.assignedMachine && (

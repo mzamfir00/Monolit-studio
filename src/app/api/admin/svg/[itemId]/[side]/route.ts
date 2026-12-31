@@ -21,7 +21,7 @@ const svgDownload = (svg: string, filename: string) =>
 
 /**
  * GET /api/admin/svg/{itemId}/fata|verso → Gravostyle-ready SVG sized in millimetres.
- * GET /api/admin/svg/{itemId}/placa-{n} → one plate of a Maison Burin work.
+ * GET /api/admin/svg/{itemId}/placa-{n} → one plate of a Tablouri work.
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ itemId: string; side: string }> }) {
   if (!(await adminSession())) return Response.json({ error: "Neautorizat." }, { status: 401 });

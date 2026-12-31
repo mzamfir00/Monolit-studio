@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { BranchShell } from "@/components/shell/BranchShell";
 import { ATELIERS, isBranch } from "@/lib/branches";
+import { BRAND_NAME } from "@/lib/brand";
 import { BRANCHES, type Branch } from "@/lib/types";
 
 type Params = Promise<{ branch: string }>;
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const atelier = ATELIERS[branch];
   // Page-level metadata (canonical, previews) lives in each page; the layout only sets the title suffix.
   return {
-    title: { default: `${atelier.seoTitle} · ${atelier.name}`, template: `%s · ${atelier.name}` },
+    title: { default: `${atelier.seoTitle} · ${BRAND_NAME}`, template: `%s · ${BRAND_NAME}` },
     description: atelier.seoDescription,
   };
 }

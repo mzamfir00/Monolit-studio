@@ -36,7 +36,7 @@ const ROTARY = "Freză conică din carbură 30°, vârf 0,2 mm";
 const DIAMOND = "Vârf de diamant 120°, fără rotație";
 
 export const giftProducts: CatalogProduct[] = [
-  // ───────────────────────────── Maison Pedigree (pet) ─────────────────────────────
+  // ───────────────────────────── Animale (pet) ─────────────────────────────
   piece({
     slug: "medalion-os-alama",
     branch: "pet",
@@ -164,7 +164,7 @@ export const giftProducts: CatalogProduct[] = [
     ],
   }),
 
-  // ───────────────────────────── Maison Aurum (jewelry) ─────────────────────────────
+  // ───────────────────────────── Bijuterii (jewelry) ─────────────────────────────
   piece({
     slug: "martisor-banut-alama",
     branch: "jewelry",
@@ -536,7 +536,7 @@ export const giftProducts: CatalogProduct[] = [
     ],
   }),
 
-  // ───────────────────────────── The Brass Vault (vault) ─────────────────────────────
+  // ───────────────────────────── EDC & Bar (vault) ─────────────────────────────
   piece({
     slug: "rama-tag-interfon",
     branch: "vault",
@@ -789,7 +789,7 @@ export const giftProducts: CatalogProduct[] = [
     ],
   }),
 
-  // ───────────────────────────── Maison Bespoke (corporate) ─────────────────────────────
+  // ───────────────────────────── Business (corporate) ─────────────────────────────
   piece({
     slug: "placuta-usa-alama",
     branch: "corporate",
